@@ -1,4 +1,4 @@
-import { and, desc, eq, gte } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { mentions } from '@/lib/db/schema';
 
@@ -30,7 +30,8 @@ export async function podcastData(projectId: number, days = 90) {
     community: mentions.community, author: mentions.author, language: mentions.language,
     publishedAt: mentions.publishedAt,
   }).from(mentions)
-    .where(and(eq(mentions.projectId, projectId), eq(mentions.source, 'podcastindex'), gte(mentions.publishedAt, since)))
+    // Podcast Index (keresés) + a projekt saját podcast-csatornái (RSS, átirattal).
+    .where(and(eq(mentions.projectId, projectId), inArray(mentions.source, ['podcastindex', 'podcast']), gte(mentions.publishedAt, since)))
     .orderBy(desc(mentions.publishedAt)).limit(2000);
 
   const shows = new Map<string, ShowRow>();

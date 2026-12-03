@@ -123,7 +123,46 @@ nagybetűtől, illetve ékezettől függetlenül: a „MOL” megtalálja a „M
 „kamoly” szót már nem. A rövid nevek hamis találatai (pl. „Molnár”) a projekt **kizáró szavaival**
 szűrhetők. (`lib/text-match.ts`)
 
+## 3. fázis: podcastfigyelés
+
+### Podcast-csatornák
+
+A podcastok RSS-csatornáit ugyanabba a **RSS/Atom feeds** mezőbe kell beírni, mint a hírportálokét. A
+Radar a hangfájl-melléklet alapján felismeri az epizódokat, és **„Podcasts”** forrásként veszi fel őket
+(„Műsor · 60 min” formában). Ajánlott lista: [`podcast-forrasok.txt`](podcast-forrasok.txt), 27
+ellenőrzött magyar műsor (közélet, rádió, gazdaság, tudomány). Ez nagyjából heti 80 óra hanganyag.
+
+Az epizód **leírását** a Radar azonnal átnézi, ugyanúgy, mint egy cikkét. Ez beállítás nélkül működik.
+
+### Átirat: ami az adásban elhangzik
+
+Ha be van állítva egy beszédfelismerő szolgáltatás (`STT_*`), a Radar **le is írja az adásokat**, és
+megkeresi, hol hangzanak el a projekt kulcsszavai:
+
+- 10 percenként fut (`/api/cron/transcribe`, az ütemező hívja), a legfrissebb epizódokkal kezdve.
+- Minden epizódot csak egyszer ír le, akárhány projekt figyeli.
+- A találat a környezetével és **időbélyeggel** kerül az említésbe:
+  `🎧 3 említés az adásban — [12:34] …`. A teljes szöveg az elemzéshez is átmegy.
+- A kizáró és kötelező szavakat a találat környezetében nézi, nem a teljes adásban.
+- Napi perckeret: `PODCAST_DAILY_MINUTES` (alapértelmezés 600 perc). Ami nem fér bele, másnap kerül sorra.
+- Állapot: **Tények és ellenőrzések → Podcastok** oldal, „Átirat” blokk (átírt, sorban álló, hibás
+  epizódok, mai felhasználás).
+
+Bármilyen OpenAI-kompatibilis beszédfelismerő működik:
+
+| Szolgáltatás | Beállítás |
+|---|---|
+| Groq | `STT_BASE_URL=https://api.groq.com/openai/v1`, `STT_API_KEY=…`, `STT_MODEL=whisper-large-v3` |
+| OpenAI | `STT_API_KEY=…`, `STT_MODEL=whisper-1` |
+| Saját szerver (faster-whisper alapú, OpenAI-kompatibilis) | `STT_BASE_URL=http://szerver:8000/v1`, kulcs nélkül |
+
+Olyan modellt válassz, amely szakaszonkénti időbélyeget ad (`verbose_json`): ilyen a Whisper-család.
+Ahol ez nincs, az időbélyeg csak 10 perces pontosságú. Magyar beszédhez nagy (large-v3) modell
+ajánlott: a tesztben a kis („small”) modell érthető, de hibás szöveget adott.
+
+A hang darabolásához **ffmpeg** kell. A Docker-kép tartalmazza.
+
 ## Következő lépések
 
-- OCR a szkennelt oldalakhoz (pl. Tesseract magyar nyelvi modellel, külön szolgáltatásként).
+- OCR a szkennelt PDF-oldalakhoz.
 - A felület további részeinek fordítása.

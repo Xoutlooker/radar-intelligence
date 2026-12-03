@@ -45,6 +45,12 @@ export interface RawMention {
   country?: string;
   engagement?: Engagement;
   reach?: number;
+  /**
+   * Hang- vagy videofájl (podcast-epizód mellékelt fájlja). Nem kerül az
+   * adatbázisba: a podcast-átirat (lib/podcast-transcribe.ts) ebből tudja,
+   * mit kell letöltenie.
+   */
+  media?: { url: string; durationSec?: number; feedUrl: string; show: string };
 }
 
 export interface Connector {

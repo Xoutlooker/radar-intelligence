@@ -8,6 +8,7 @@
 //   /api/cron/collect  ogni RADAR_COLLECT_MINUTES minuti (default 15)
 //   /api/cron/daily    ogni giorno alle RADAR_DAILY_AT (default 05:00)
 //   /api/cron/reports  ogni giorno alle RADAR_REPORTS_AT (default 07:00)
+//   /api/cron/transcribe ogni RADAR_TRANSCRIBE_MINUTES minuti (default 10): podcast
 //
 // Gli orari sono nel fuso RADAR_TZ (default Europe/Budapest).
 // ---------------------------------------------------------------------------
@@ -18,6 +19,7 @@ const EVERY_MIN = Math.max(5, Number(process.env.RADAR_COLLECT_MINUTES) || 15);
 const DAILY_AT = process.env.RADAR_DAILY_AT ?? '05:00';
 const REPORTS_AT = process.env.RADAR_REPORTS_AT ?? '07:00';
 const TZ = process.env.RADAR_TZ ?? 'Europe/Budapest';
+const TRANSCRIBE_MIN = Math.max(5, Number(process.env.RADAR_TRANSCRIBE_MINUTES) || 10);
 
 if (!SECRET) {
   console.warn('[scheduler] CRON_SECRET non impostato: gli endpoint cron sono aperti a chiunque raggiunga il server.');
@@ -63,6 +65,7 @@ const lastRun = { daily: '', reports: '' };
 const RETRY_MS = 10 * 60_000;
 const retryAt = { daily: 0, reports: 0 };
 let lastCollect = 0;
+let lastTranscribe = 0;
 
 async function tick() {
   const { date, time } = localNow();
@@ -80,6 +83,11 @@ async function tick() {
     lastCollect = Date.now();
     void call('/api/cron/collect');
   }
+  // Podcast-átiratok: külön zárral fut, nem akad össze a gyűjtéssel.
+  if (Date.now() - lastTranscribe >= TRANSCRIBE_MIN * 60_000) {
+    lastTranscribe = Date.now();
+    void call('/api/cron/transcribe');
+  }
   if (time >= REPORTS_AT && lastRun.reports !== date && lastRun.daily === date
     && !running.has('/api/cron/daily') && Date.now() >= retryAt.reports) {
     lastRun.reports = date;
@@ -95,7 +103,9 @@ async function tick() {
   if (time >= REPORTS_AT) lastRun.reports = date;
 }
 
-console.log(`[scheduler] ${BASE} — raccolta ogni ${EVERY_MIN} min, giornaliero ${DAILY_AT}, report ${REPORTS_AT} (${TZ})`);
+console.log(`[scheduler] ${BASE} — raccolta ogni ${EVERY_MIN} min, podcast ogni ${TRANSCRIBE_MIN} min, giornaliero ${DAILY_AT}, report ${REPORTS_AT} (${TZ})`);
+// Prima trascrizione dopo due minuti.
+lastTranscribe = Date.now() - TRANSCRIBE_MIN * 60_000 + 120_000;
 // Prima raccolta dopo un minuto: si lascia all'app il tempo di avviarsi.
 lastCollect = Date.now() - EVERY_MIN * 60_000 + 60_000;
 setInterval(tick, 30_000);

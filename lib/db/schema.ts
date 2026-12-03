@@ -618,3 +618,30 @@ export const clinicalTrials = pgTable('clinical_trials', {
   news: jsonb('news').$type<TrialNews>(),
   fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Átirat egy szakasza: kezdet és vég másodpercben, a kimondott szöveg. */
+export type TranscriptSegment = { s: number; e: number; t: string };
+
+/**
+ * Podcast-epizódok átirata (lib/podcast-transcribe.ts). Nem projekthez kötött:
+ * egy epizód egyszer íródik át, és minden projekt a saját kifejezéseivel keres benne.
+ * status: pending → done | error | skipped (túl hosszú, túl régi, keret elfogyott).
+ */
+export const podcastEpisodes = pgTable('podcast_episodes', {
+  id: serial('id').primaryKey(),
+  episodeKey: text('episode_key').notNull(),
+  feedUrl: text('feed_url').notNull(),
+  show: text('show').notNull(),
+  title: text('title').notNull(),
+  link: text('link'),
+  audioUrl: text('audio_url').notNull(),
+  publishedAt: timestamp('published_at', { withTimezone: true }).notNull(),
+  durationSec: integer('duration_sec'),
+  status: text('status').notNull().default('pending'),
+  attempts: integer('attempts').notNull().default(0),
+  error: text('error'),
+  segments: jsonb('segments').$type<TranscriptSegment[]>(),
+  minutes: real('minutes'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  transcribedAt: timestamp('transcribed_at', { withTimezone: true }),
+});

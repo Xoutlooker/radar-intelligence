@@ -33,6 +33,8 @@ export async function enrichArticles(projectId: number, limit = 150): Promise<{
       eq(mentions.kind, 'article'),
       isNull(mentions.articleAt),
       isNotNull(mentions.url),
+      // Podcast: a "cikk" az átirat (lib/podcast-transcribe.ts), nem az epizód weboldala.
+      sql`${mentions.source} <> 'podcast'`,
     ))
     .orderBy(desc(mentions.publishedAt))
     .limit(limit);
