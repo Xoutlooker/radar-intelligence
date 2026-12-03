@@ -1,3 +1,4 @@
+import { tr, pickf, trTo } from '@/lib/tr';
 import { headers } from 'next/headers';
 import { Plug, PlugZap } from 'lucide-react';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
@@ -19,7 +20,7 @@ import { L, Section } from '@/components/facts-ui';
 // offriva bisognava leggere il codice. Qui si accende, si prova, si collega.
 // ---------------------------------------------------------------------------
 
-export const metadata = { title: 'MCP' };
+export const metadata = { title: tr("MCP") };
 
 function Code({ text }: { text: string }) {
   return (
@@ -31,7 +32,7 @@ function Code({ text }: { text: string }) {
 }
 
 export default async function McpPage() {
-  const lang: Lang = (await getLocale()) === 'it' ? 'it' : 'en';
+  const lang: Lang = await getLocale();
   // Nella demo pubblica la pagina si vede, ma il token non si può generare.
   if (!isAdmin(await getCurrentUser()) && process.env.DEMO_MODE !== '1') {
     return <EmptyState message={L(lang, 'Pagina riservata agli amministratori.', 'Available to admins.')} />;
@@ -60,7 +61,7 @@ export default async function McpPage() {
   return (
     <>
       <PageHeader
-        title="MCP"
+        title={tr("MCP")}
         subtitle={L(lang,
           'Radar dentro Claude e Copilot: gli stessi dati, interrogati in conversazione.',
           'Radar inside Claude and Copilot: the same data, queried in conversation.')}
@@ -93,20 +94,20 @@ export default async function McpPage() {
       </Section>
 
       <Section className="mb-4" title={L(lang, 'Come collegarlo', 'How to connect it')}
-        hint={L(lang, `Sostituisci ${TOKEN} con il token. Se lo hai perso, generane uno nuovo.`, `Replace ${TOKEN} with the token. If you lost it, generate a new one.`)}>
+        hint={pickf(lang, `Sostituisci ${TOKEN} con il token. Se lo hai perso, generane uno nuovo.`, "Replace {0} with the token. If you lost it, generate a new one.", TOKEN)}>
         <div className="grid gap-4 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold text-slate-200">Claude Code</p>
+            <p className="text-xs font-semibold text-slate-200">{tr("Claude Code")}</p>
             <Code text={claudeCode} />
             <p className="mt-1 text-[11px] text-slate-500">{L(lang, 'Poi, dentro Claude Code, /mcp mostra se è collegato.', 'Then, inside Claude Code, /mcp shows whether it is connected.')}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-200">Claude Desktop</p>
+            <p className="text-xs font-semibold text-slate-200">{tr("Claude Desktop")}</p>
             <Code text={claudeDesktop} />
             <p className="mt-1 text-[11px] text-slate-500">{L(lang, 'Nel file claude_desktop_config.json (Impostazioni → Sviluppatore). Serve Node.js.', 'In claude_desktop_config.json (Settings → Developer). Requires Node.js.')}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-200">Microsoft Copilot Studio</p>
+            <p className="text-xs font-semibold text-slate-200">{tr("Microsoft Copilot Studio")}</p>
             <ol className="mt-1.5 list-decimal pl-4 text-[11px] leading-relaxed text-slate-400">
               <li>{L(lang, 'Agente → Strumenti → Aggiungi strumento → Model Context Protocol → Nuovo.', 'Agent → Tools → Add a tool → Model Context Protocol → New.')}</li>
               <li>{L(lang, 'URL del server: l’indirizzo qui sopra.', 'Server URL: the address above.')}</li>
@@ -126,21 +127,21 @@ export default async function McpPage() {
         </div>
       </Section>
 
-      <Section className="mb-4 overflow-x-auto" title={L(lang, `Strumenti (${MCP_TOOLS.length})`, `Tools (${MCP_TOOLS.length})`)}
+      <Section className="mb-4 overflow-x-auto" title={pickf(lang, `Strumenti (${MCP_TOOLS.length})`, "Tools ({0})", MCP_TOOLS.length)}
         hint={L(lang, 'Tutti in sola lettura e a costo zero.', 'All read-only and free.')}>
         <table className="w-full min-w-[36rem] text-left text-xs">
           <tbody>
             {MCP_TOOLS.map((t) => (
               <tr key={t.name} className="border-b border-[var(--border)]/60 align-top last:border-0">
-                <td className="py-2 pr-3"><code className="text-sky-200">{t.name}</code><span className="block text-[10px] text-slate-500">{t.title}</span></td>
-                <td className="py-2 text-[11px] leading-relaxed text-slate-400">{t.description}</td>
+                <td className="py-2 pr-3"><code className="text-sky-200">{t.name}</code><span className="block text-[10px] text-slate-500">{trTo(lang, t.title)}</span></td>
+                <td className="py-2 text-[11px] leading-relaxed text-slate-400">{trTo(lang, t.description)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </Section>
 
-      <Section title={L(lang, `Libreria di prompt (${MCP_PROMPTS.length})`, `Prompt library (${MCP_PROMPTS.length})`)}
+      <Section title={pickf(lang, `Libreria di prompt (${MCP_PROMPTS.length})`, "Prompt library ({0})", MCP_PROMPTS.length)}
         hint={L(lang,
           'I client MCP li mostrano già nel loro menù dei prompt. Qui si possono leggere e copiare, per chi usa un assistente che non li supporta. Le regole sui dati sono le stesse che Radar applica nelle sue pagine.',
           'MCP clients already show them in their prompt menu. Here you can read and copy them, for assistants that do not support them. The data rules are the same Radar applies in its pages.')}>
@@ -153,9 +154,9 @@ export default async function McpPage() {
             <li key={p.name}>
               <details className="rounded-lg border border-[var(--border)] px-3 py-2">
                 <summary className="cursor-pointer text-xs">
-                  <span className="font-semibold text-slate-200">{p.title}</span>
+                  <span className="font-semibold text-slate-200">{trTo(lang, p.title)}</span>
                   <span className="ml-2 text-slate-500">{p.audience} · {p.cadence}</span>
-                  <span className="block pl-3 text-[11px] text-slate-400">{p.description}</span>
+                  <span className="block pl-3 text-[11px] text-slate-400">{trTo(lang, p.description)}</span>
                 </summary>
                 <p className="mt-2 text-[11px] text-slate-500">
                   <code>{p.name}</code>

@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useState } from 'react';
 import { AlertTriangle, Check, FileSearch, Loader2, X } from 'lucide-react';
@@ -45,14 +46,12 @@ export function SpotCheck({ fileId, projectId }: { fileId: number; projectId: nu
     return (
       <div className="mt-3 rounded-lg border border-dashed border-[var(--border)] px-3 py-3">
         <p className="mb-2 text-[11px] leading-relaxed text-slate-500">
-          Non sei sicuro che sia andata bene? Prendo tre righe del tuo foglio — la prima, una in
-          mezzo e l&rsquo;ultima — e ti faccio vedere che cosa Radar ha in archivio per ognuna.
-          Tu confronti con il file aperto davanti.
+          {tr("Non sei sicuro che sia andata bene? Prendo tre righe del tuo foglio — la prima, una in mezzo e l’ultima — e ti faccio vedere che cosa Radar ha in archivio per ognuna. Tu confronti con il file aperto davanti.")}
         </p>
         <button onClick={run} disabled={busy}
           className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-200 hover:bg-sky-500/20 disabled:opacity-50">
           {busy ? <Loader2 className="size-3.5 animate-spin" /> : <FileSearch className="size-3.5" />}
-          {busy ? 'Sto confrontando…' : 'Controlla tre righe a campione'}
+          {busy ? tr("Sto confrontando…") : tr("Controlla tre righe a campione")}
         </button>
         {error && <p className="mt-2 text-[11px] text-amber-300">{error}</p>}
       </div>
@@ -74,18 +73,16 @@ export function SpotCheck({ fileId, projectId }: { fileId: number; projectId: nu
         <p className="mb-2 flex items-start gap-1.5 text-xs font-medium text-amber-300">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
           <span>
-            In archivio c&rsquo;è una lettura più vecchia di questo foglio: con le colonne
-            assegnate adesso verrebbero fuori <b>{stale} righe in più</b>.
-            <span className="font-normal text-slate-400"> Premi &ldquo;Reimporta&rdquo; qui sopra
-              e questo foglio tornerà allineato al file.</span>
+            {tr("In archivio c’è una lettura più vecchia di questo foglio: con le colonne assegnate adesso verrebbero fuori")} <b>{stale} {tr("righe in più")}</b>.
+            <span className="font-normal text-slate-400"> {tr("Premi “Reimporta” qui sopra e questo foglio tornerà allineato al file.")}</span>
           </span>
         </p>
       ) : (
         <p className={`mb-2 flex items-center gap-1.5 text-xs font-medium ${allOk ? 'text-emerald-300' : 'text-amber-300'}`}>
           {allOk ? <Check className="size-3.5" /> : <AlertTriangle className="size-3.5" />}
           {allOk
-            ? `Le ${data.checked} righe che ho controllato sono in archivio identiche al foglio.`
-            : `${data.matched} righe su ${data.checked} ritrovate. Guarda sotto quali valori non corrispondono.`}
+            ? trf("Le {0} righe che ho controllato sono in archivio identiche al foglio.", data.checked)
+            : trf("{0} righe su {1} ritrovate. Guarda sotto quali valori non corrispondono.", data.matched, data.checked)}
         </p>
       )}
 
@@ -93,12 +90,12 @@ export function SpotCheck({ fileId, projectId }: { fileId: number; projectId: nu
         {data.rows.map((r) => (
           <div key={r.rowNumber} className="rounded-lg bg-white/[0.02] px-2.5 py-2">
             <p className="mb-1 text-[11px] text-slate-500">
-              Riga <span className="font-semibold text-slate-300">{r.rowNumber}</span> del foglio
+              {tr("Riga")} <span className="font-semibold text-slate-300">{r.rowNumber}</span> {tr("del foglio")}
               {!r.found && (
                 <span className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">
                   {stale > 0
-                    ? 'manca perché l\u2019archivio è più vecchio del foglio'
-                    : 'non è entrata: era vuota oppure identica a un\u2019altra'}
+                    ? tr("manca perché l’archivio è più vecchio del foglio")
+                    : tr("non è entrata: era vuota oppure identica a un’altra")}
                 </span>
               )}
             </p>
@@ -108,9 +105,9 @@ export function SpotCheck({ fileId, projectId }: { fileId: number; projectId: nu
                 <table className="w-full min-w-[26rem] text-[11px]">
                   <thead>
                     <tr className="text-slate-600">
-                      <th className="py-0.5 pr-2 text-left font-normal">campo</th>
-                      <th className="py-0.5 pr-2 text-left font-normal">nel tuo file</th>
-                      <th className="py-0.5 pr-2 text-left font-normal">in Radar</th>
+                      <th className="py-0.5 pr-2 text-left font-normal">{tr("campo")}</th>
+                      <th className="py-0.5 pr-2 text-left font-normal">{tr("nel tuo file")}</th>
+                      <th className="py-0.5 pr-2 text-left font-normal">{tr("in Radar")}</th>
                       <th className="w-6" />
                     </tr>
                   </thead>
@@ -132,7 +129,7 @@ export function SpotCheck({ fileId, projectId }: { fileId: number; projectId: nu
 
             {r.extras.length > 0 && (
               <p className="mt-1 text-[11px] text-slate-600">
-                Conservato anche:{' '}
+                {tr("Conservato anche:")}{' '}
                 {r.extras.map((e) => (
                   <span key={e.label} className="text-violet-300">{e.label} = {e.value}; </span>
                 ))}
@@ -144,7 +141,7 @@ export function SpotCheck({ fileId, projectId }: { fileId: number; projectId: nu
 
       <button onClick={() => { setData(null); }}
         className="mt-2 text-[11px] text-slate-500 hover:text-slate-300">
-        rifai il controllo su altre righe
+        {tr("rifai il controllo su altre righe")}
       </button>
     </div>
   );

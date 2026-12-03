@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
 import { getCausalChains } from '@/lib/insights';
 import { claudeAvailable } from '@/lib/claude';
@@ -6,7 +7,7 @@ import { getT } from '@/lib/i18n';
 import { GenerateRefresh } from '@/components/generate-refresh';
 import { Zap, ArrowRight, GitBranch } from 'lucide-react';
 
-export const metadata = { title: 'Cause-Effect' };
+export const metadata = { title: tr("Cause-Effect") };
 
 export default async function CausalPage() {
   const t = await getT();
@@ -19,18 +20,18 @@ export default async function CausalPage() {
     <>
       <PageHeader
         title={t('ins.causal.title', 'Cause-Effect chart')}
-        info="The cause → effect chains the AI reconstructs for the period: which events produced measurable consequences (spikes, sentiment shifts, new narratives). Data: your mentions plus AI reasoning — shown as an AI reconstruction, not a measured fact. Period: last 14 days. Source: your collected mentions across all active sources."
-        subtitle="The AI's reconstruction of how events produced consequences: volume spikes, sentiment shifts, new narratives. An interpretive reading of the links, not statistical proof."
+        info={tr("The cause → effect chains the AI reconstructs for the period: which events produced measurable consequences (spikes, sentiment shifts, new narratives). Data: your mentions plus AI reasoning — shown as an AI reconstruction, not a measured fact. Period: last 14 days. Source: your collected mentions across all active sources.")}
+        subtitle={tr("The AI's reconstruction of how events produced consequences: volume spikes, sentiment shifts, new narratives. An interpretive reading of the links, not statistical proof.")}
       />
       {!chains ? (
         <div className="panel flex flex-col items-center gap-3 px-6 py-12">
           <p className="text-sm text-slate-400">
             {aiOn
-              ? 'Reconstruct the cause → effect chains for the period (once a day, ~3 cents).'
-              : 'You need the Claude API key.'}
+              ? tr("Reconstruct the cause → effect chains for the period (once a day, ~3 cents).")
+              : tr("You need the Claude API key.")}
           </p>
           {aiOn && (
-            <GenerateRefresh endpoint="/api/insights/causal" label="Generate the chart" busyLabel="Reconstructing links…" />
+            <GenerateRefresh endpoint="/api/insights/causal" label={tr("Generate the chart")} busyLabel={tr("Reconstructing links…")} />
           )}
         </div>
       ) : (
@@ -42,7 +43,7 @@ export default async function CausalPage() {
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 shrink-0 rounded-lg bg-amber-500/15 p-2 text-amber-400"><Zap className="size-4" /></span>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-400/80">Cause{c.date ? ` · ${new Date(c.date).toLocaleDateString('en-US')}` : ''}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-400/80">{tr("Cause")}{c.date ? ` · ${new Date(c.date).toLocaleDateString(uiLocale())}` : ''}</p>
                     <p className="text-sm font-semibold">{c.cause}</p>
                   </div>
                 </div>
@@ -69,7 +70,7 @@ export default async function CausalPage() {
             ))}
           </div>
           <div className="mt-4">
-            <GenerateRefresh endpoint="/api/insights/causal" label="Regenerate" busyLabel="Reconstructing…" />
+            <GenerateRefresh endpoint="/api/insights/causal" label={tr("Regenerate")} busyLabel={tr("Reconstructing…")} />
           </div>
         </>
       )}

@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { fetchJson, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -40,10 +41,10 @@ async function getToken(): Promise<string | null> {
 
 export const reddit: Connector = {
   id: 'reddit',
-  label: 'Reddit',
+  label: tr("Reddit"),
   tier: 'freekey',
   enabled: () => Boolean(cfg('REDDIT_CLIENT_ID') && cfg('REDDIT_CLIENT_SECRET')),
-  disabledReason: 'Requires a free Reddit app (type "script"): enter Client ID and Secret here',
+  disabledReason: tr("Requires a free Reddit app (type \"script\"): enter Client ID and Secret here"),
   async fetchMentions(q) {
     const query = q.anyTerms.slice(0, 5).map((k) => `"${k.replace(/"/g, '')}"`).join(' OR ');
     if (!query) return [];

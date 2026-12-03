@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend,
@@ -71,13 +72,13 @@ export function ShareOfVoicePie({ data }: { data: { name: string; value: number;
   // fino a coprire la ciambella.
   const present = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
   if (present.length === 0) {
-    return <p className="py-16 text-center text-sm text-slate-500">No mentions associated with the entities yet.</p>;
+    return <p className="py-16 text-center text-sm text-slate-500">{tr("No mentions associated with the entities yet.")}</p>;
   }
 
   const head = present.slice(0, MAX_SLICES);
   const tail = present.slice(MAX_SLICES);
   const slices = tail.length > 0
-    ? [...head, { name: `Other (${tail.length})`, value: tail.reduce((s, d) => s + d.value, 0), color: OVERFLOW_COLOR }]
+    ? [...head, { name: trf("Other ({0})", tail.length), value: tail.reduce((s, d) => s + d.value, 0), color: OVERFLOW_COLOR }]
     : head;
   const total = slices.reduce((s, d) => s + d.value, 0);
 
@@ -124,7 +125,7 @@ export function BenchmarkTrend({ series }: {
     .sort((a, b) => b.total - a.total)
     .slice(0, ENTITY_COLORS.length);
   if (active.length === 0) {
-    return <p className="py-16 text-center text-sm text-slate-500">No volume to compare yet.</p>;
+    return <p className="py-16 text-center text-sm text-slate-500">{tr("No volume to compare yet.")}</p>;
   }
 
   const days = [...new Set(active.flatMap((s) => s.points.map((p) => p.day)))].sort();

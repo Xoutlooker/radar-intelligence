@@ -1,4 +1,5 @@
 import { getMeta, setMeta } from '@/lib/db';
+import { uiLang } from '@/lib/tr';
 
 // Lingua dei CONTENUTI generati dall'AI (brief, narratives, trend, ecc.).
 // Distinta dalla lingua dell'interfaccia (Fase 2). Impostazione a livello app:
@@ -15,7 +16,8 @@ export const contentLocaleName = (locale: ContentLocale): string => NAMES[locale
 
 /** Valore arbitrario → lingua supportata; tutto ciò che non si riconosce torna inglese. */
 export function parseContentLocale(v: unknown): ContentLocale {
-  return typeof v === 'string' && Object.hasOwn(NAMES, v) ? (v as ContentLocale) : 'en';
+  // Alapérték: a telepítés nyelve (RADAR_UI_LANG), különben angol.
+  return typeof v === 'string' && Object.hasOwn(NAMES, v) ? (v as ContentLocale) : (uiLang() === 'hu' ? 'hu' : 'en');
 }
 
 export async function getContentLocale(): Promise<ContentLocale> {

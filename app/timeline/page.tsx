@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
 import { getTimeline } from '@/lib/timeline';
 import { claudeAvailable } from '@/lib/claude';
@@ -6,7 +7,7 @@ import { getT } from '@/lib/i18n';
 import { TimelineView } from '@/components/timeline-view';
 import { SectionTabs } from '@/components/section-tabs';
 
-export const metadata = { title: 'Timeline' };
+export const metadata = { title: tr("Timeline") };
 
 export default async function TimelinePage() {
   const t = await getT();

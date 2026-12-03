@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useState } from 'react';
 import { Brain, Loader2, Check, ArrowRight, AlertTriangle, FileSpreadsheet, Link2 } from 'lucide-react';
@@ -90,16 +91,14 @@ export function ImportAgentPanel({ projectId, onApplied, onRead, highlight }: {
     <section className={`panel px-5 py-4 ${highlight ? 'border-sky-500/40 bg-sky-500/[0.04]' : ''}`}>
       <div className="flex flex-wrap items-center gap-2">
         <Brain className="size-4 shrink-0 text-violet-300" />
-        <h2 className="text-sm font-semibold text-slate-200">Data Scientist</h2>
+        <h2 className="text-sm font-semibold text-slate-200">{tr("Data Scientist")}</h2>
         <p className="min-w-0 flex-1 text-[11px] text-slate-600">
-          Guardo tutti i fogli <span className="text-slate-500">insieme</span> — distribuzioni, che
-          cosa si somiglia, le trappole dei fogli fatti a mano — e ti dico che cosa hai caricato.
-          Poi chiedo solo dove la tua risposta cambia il risultato.
+          {tr("Guardo tutti i fogli")} <span className="text-slate-500">{tr("insieme")}</span> {tr("— distribuzioni, che cosa si somiglia, le trappole dei fogli fatti a mano — e ti dico che cosa hai caricato. Poi chiedo solo dove la tua risposta cambia il risultato.")}
         </p>
         <button onClick={read} disabled={busy}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-xs text-violet-200 hover:bg-violet-500/20 disabled:opacity-50">
           {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Brain className="size-3.5" />}
-          {busy ? 'Sto leggendo tutto…' : reading ? 'Rileggi' : 'Leggi i file'}
+          {busy ? tr("Sto leggendo tutto…") : reading ? tr("Rileggi") : tr("Leggi i file")}
         </button>
       </div>
 
@@ -108,8 +107,8 @@ export function ImportAgentPanel({ projectId, onApplied, onRead, highlight }: {
       {relations.length > 0 && (
         <div className="mt-4">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-            Come si parlano le tabelle
-            <span className="ml-1.5 normal-case tracking-normal text-slate-600">— calcolato dai numeri, non dedotto</span>
+            {tr("Come si parlano le tabelle")}
+            <span className="ml-1.5 normal-case tracking-normal text-slate-600">{tr("— calcolato dai numeri, non dedotto")}</span>
           </p>
           <ul className="flex flex-col gap-1.5">
             {relations.map((r, i) => (
@@ -163,8 +162,8 @@ export function ImportAgentPanel({ projectId, onApplied, onRead, highlight }: {
             <div className="flex flex-col gap-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
                 {open === 0
-                  ? 'Hai risposto a tutto'
-                  : `${open} ${open === 1 ? 'domanda' : 'domande'} — solo dove la risposta cambia qualcosa`}
+                  ? tr("Hai risposto a tutto")
+                  : trf("{0} {1} — solo dove la risposta cambia qualcosa", open, open === 1 ? tr('domanda') : tr('domande'))}
               </p>
               {reading.questions.map((q) => (
                 <QuestionCard
@@ -178,7 +177,7 @@ export function ImportAgentPanel({ projectId, onApplied, onRead, highlight }: {
           ) : (
             <p className="flex items-center gap-1.5 text-xs text-emerald-300">
               <Check className="size-3.5 shrink-0" />
-              Non c’è niente di ambiguo: i fogli si leggono da soli.
+              {tr("Non c’è niente di ambiguo: i fogli si leggono da soli.")}
             </p>
           )}
         </div>
@@ -213,7 +212,7 @@ function QuestionCard({ q, chosen, note, busy, onAnswer }: {
       {q.why && <p className="mb-1 pl-5 text-[11px] leading-relaxed text-slate-500">{q.why}</p>}
       {q.sheets.length > 0 && (
         <p className="mb-2.5 pl-5 text-[11px] text-slate-600">
-          Riguarda: {q.sheets.slice(0, 6).join(', ')}{q.sheets.length > 6 ? ` e altri ${q.sheets.length - 6}` : ''}
+          {tr("Riguarda:")} {q.sheets.slice(0, 6).join(', ')}{q.sheets.length > 6 ? ` e altri ${q.sheets.length - 6}` : ''}
         </p>
       )}
       <div className="flex flex-col gap-1.5 pl-5">
@@ -229,7 +228,7 @@ function QuestionCard({ q, chosen, note, busy, onAnswer }: {
             <span className="min-w-0">
               <span className="block text-xs text-slate-200">
                 {o.label}
-                {o.id === q.recommended && <span className="ml-1.5 text-[10px] text-sky-400">consigliato</span>}
+                {o.id === q.recommended && <span className="ml-1.5 text-[10px] text-sky-400">{tr("consigliato")}</span>}
               </span>
               {o.effect && <span className="block text-[11px] leading-snug text-slate-600">{o.effect}</span>}
             </span>

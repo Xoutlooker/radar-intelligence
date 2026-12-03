@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { redirect } from 'next/navigation';
 import { desc, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -7,7 +8,7 @@ import { PageHeader } from '@/components/ui';
 import { getT } from '@/lib/i18n';
 import { TeamManager } from '@/components/team-manager';
 
-export const metadata = { title: 'Team' };
+export const metadata = { title: tr("Team") };
 
 export default async function TeamPage() {
   const t = await getT();
@@ -29,7 +30,7 @@ export default async function TeamPage() {
     <>
       <PageHeader
         title={t('page.team.title', 'Team')}
-        subtitle="Manage access. Members with AI on “hold” collect data but don’t consume API until you enable them (requires budget)."
+        subtitle={tr("Manage access. Members with AI on “hold” collect data but don’t consume API until you enable them (requires budget).")}
       />
       <TeamManager users={rows.map((r) => ({ ...r, projectCount: countByOwner.get(r.id) ?? 0 }))} />
     </>

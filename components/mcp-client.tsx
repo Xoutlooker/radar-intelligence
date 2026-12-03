@@ -1,4 +1,5 @@
 'use client';
+import { pick, trf } from '@/lib/tr';
 
 import { useState } from 'react';
 import { KeyRound, Loader2, PlayCircle, AlertTriangle, Check } from 'lucide-react';
@@ -10,8 +11,8 @@ import { generateMcpTokenAction } from '@/app/mcp/actions';
 // volta sola, e la prova dell'endpoint.
 // ---------------------------------------------------------------------------
 
-export function TokenGenerator({ hasToken, lang }: { hasToken: boolean; lang: 'it' | 'en' }) {
-  const L = (it: string, en: string) => (lang === 'it' ? it : en);
+export function TokenGenerator({ hasToken, lang }: { hasToken: boolean; lang: 'it' | 'en' | 'hu' }) {
+  const L = (it: string, en: string) => pick(lang, it, en);
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -68,8 +69,8 @@ export function TokenGenerator({ hasToken, lang }: { hasToken: boolean; lang: 'i
   );
 }
 
-export function McpSelfTest({ lang }: { lang: 'it' | 'en' }) {
-  const L = (it: string, en: string) => (lang === 'it' ? it : en);
+export function McpSelfTest({ lang }: { lang: 'it' | 'en' | 'hu' }) {
+  const L = (it: string, en: string) => pick(lang, it, en);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok?: boolean; ms?: number; tools?: number; prompts?: number; projects?: number; error?: string } | null>(null);
 
@@ -94,7 +95,7 @@ export function McpSelfTest({ lang }: { lang: 'it' | 'en' }) {
       {result?.ok && (
         <span className="text-emerald-300">
           {L(`Risponde in ${result.ms} ms: ${result.tools} strumenti, ${result.prompts} prompt, ${result.projects} progetti visibili.`,
-            `Answers in ${result.ms} ms: ${result.tools} tools, ${result.prompts} prompts, ${result.projects} projects visible.`)}
+            trf("Answers in {0} ms: {1} tools, {2} prompts, {3} projects visible.", result.ms, result.tools, result.prompts, result.projects))}
         </span>
       )}
       {result?.error && <span className="text-red-300">{result.error}</span>}

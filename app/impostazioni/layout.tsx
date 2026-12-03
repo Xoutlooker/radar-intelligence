@@ -1,7 +1,8 @@
+import { tr } from '@/lib/tr';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { SettingsTabs } from '@/components/settings-tabs';
 
-export const metadata = { title: 'Impostazioni' };
+export const metadata = { title: tr("Impostazioni") };
 
 export default async function ImpostazioniLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();

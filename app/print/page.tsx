@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
@@ -6,7 +7,7 @@ import { PrintUpload } from '@/components/print-upload';
 import { listPrintUploads } from '@/lib/print-upload';
 import { MEDIA } from '@/lib/hu-media';
 
-export const metadata = { title: 'Print press' };
+export const metadata = { title: tr("Print press") };
 
 export default async function PrintPage() {
   const t = await getT();

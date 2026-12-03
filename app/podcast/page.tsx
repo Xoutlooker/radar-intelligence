@@ -1,3 +1,4 @@
+import { tr, pickf } from '@/lib/tr';
 import { ExternalLink } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
@@ -11,12 +12,11 @@ import { ConnectorKeys } from '@/components/connector-keys';
 import { Bars, Section, Tile } from '@/components/facts-ui';
 import { transcriptionStatus } from '@/lib/podcast-transcribe';
 
-export const metadata = { title: 'Podcasts' };
+export const metadata = { title: tr("Podcasts") };
 
 export default async function PodcastPage() {
   const locale = await getLocale();
-  // A számformázás olasz/angol; a szövegek magyarul is megvannak.
-  const lang: Lang = locale === 'it' ? 'it' : 'en';
+  const lang: Lang = locale;
   const L = (it: string, en: string, hu?: string) => (locale === 'hu' && hu ? hu : locale === 'it' ? it : en);
   const project = await getCurrentProject();
   if (!project) return <EmptyState message={L('Nessun progetto selezionato.', 'No project selected.', 'Nincs kiválasztott projekt.')} />;
@@ -32,7 +32,7 @@ export default async function PodcastPage() {
     <>
       <SectionTabs group="facts" lang={lang} />
       <PageHeader
-        title="Podcast"
+        title={tr("Podcast")}
         subtitle={L(
           'Le trasmissioni che parlano del tema, e quelle che ci tornano ogni settimana.',
           'Shows that talk about the topic, and those that keep coming back to it.',
@@ -48,7 +48,7 @@ export default async function PodcastPage() {
           {stt.enabled ? (
             <>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Tile label={L(`Trascritti (${stt.days} giorni)`, `Transcribed (${stt.days} days)`, `Átírt epizód (${stt.days} nap)`)} value={fmtNumber(stt.done, lang)}
+                <Tile label={pickf(`Trascritti (${stt.days} giorni)`, `Transcribed (${stt.days} days)`, "Átírt epizód ({0} nap)", stt.days)} value={fmtNumber(stt.done, lang)}
                   hint={`${fmtNumber(stt.minutesDone, lang)} ${L('minuti', 'minutes', 'perc')}`} />
                 <Tile label={L('In coda', 'Queued', 'Sorban áll')} value={fmtNumber(stt.pending, lang)} />
                 <Tile label={L('Oggi', 'Today', 'Ma felhasználva')} value={`${fmtNumber(stt.usedToday, lang)} / ${fmtNumber(stt.dailyBudget, lang)}`}
@@ -65,10 +65,7 @@ export default async function PodcastPage() {
             </>
           ) : (
             <p className="text-xs text-slate-400">
-              {L(
-                `${feedEpisodes} episodi dai feed podcast del progetto, ma la trascrizione non è configurata: si legge solo la descrizione. Per ascoltare l’audio imposta STT_API_KEY (OpenAI o Groq) o STT_BASE_URL (server proprio) — vedi docs/hu/README.md.`,
-                `${feedEpisodes} episodes from the project’s podcast feeds, but speech-to-text is not configured: only descriptions are read. To transcribe the audio set STT_API_KEY (OpenAI or Groq) or STT_BASE_URL (your own server) — see docs/hu/README.md.`,
-                `${feedEpisodes} epizód a projekt podcast-csatornáiból, de a beszédfelismerés nincs beállítva, ezért csak a leírásukat olvassuk. Az adások meghallgatásához állítsd be az STT_API_KEY (OpenAI vagy Groq) vagy az STT_BASE_URL (saját szerver) értékét — lásd docs/hu/README.md.`)}
+              {pickf(`${feedEpisodes} episodi dai feed podcast del progetto, ma la trascrizione non è configurata: si legge solo la descrizione. Per ascoltare l’audio imposta STT_API_KEY (OpenAI o Groq) o STT_BASE_URL (server proprio) — vedi docs/hu/README.md.`, `${feedEpisodes} episodes from the project’s podcast feeds, but speech-to-text is not configured: only descriptions are read. To transcribe the audio set STT_API_KEY (OpenAI or Groq) or STT_BASE_URL (your own server) — see docs/hu/README.md.`, "{0} epizód a projekt podcast-csatornáiból, de a beszédfelismerés nincs beállítva, ezért csak a leírásukat olvassuk. Az adások meghallgatásához állítsd be az STT_API_KEY (OpenAI vagy Groq) vagy az STT_BASE_URL (saját szerver) értékét — lásd docs/hu/README.md.", feedEpisodes)}
             </p>
           )}
         </Section>
@@ -109,7 +106,7 @@ export default async function PodcastPage() {
               <table className="w-full min-w-[32rem] text-left text-xs">
                 <thead>
                   <tr className="border-b border-[var(--border)] text-[10px] uppercase tracking-wider text-slate-500">
-                    <th className="py-2 pr-3 font-semibold">Show</th>
+                    <th className="py-2 pr-3 font-semibold">{tr("Show")}</th>
                     <th className="px-2 py-2 text-right font-semibold">{L('Episodi', 'Episodes', 'Epizód')}</th>
                     <th className="px-2 py-2 text-right font-semibold">{L('Minuti', 'Minutes', 'Perc')}</th>
                     <th className="px-2 py-2 font-semibold">{L('Lingua', 'Language', 'Nyelv')}</th>

@@ -1,7 +1,8 @@
+import { tr } from '@/lib/tr';
 import { LoginForm } from '@/components/login-form';
 
 // Copre l'intero viewport: l'app resta visibile sotto, sfocata e illeggibile.
-export const metadata = { title: 'Accesso' };
+export const metadata = { title: tr("Accesso") };
 
 export default function LoginPage() {
   return (

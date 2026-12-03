@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '@/lib/tr';
 import { and, eq, gte } from 'drizzle-orm';
 import { marked } from 'marked';
 import { getDb } from '@/lib/db';
@@ -22,7 +23,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#060a16] px-6 text-center">
         <Brand size="lg" />
-        <p className="text-slate-400">This share link no longer exists or has expired.</p>
+        <p className="text-slate-400">{tr("This share link no longer exists or has expired.")}</p>
       </div>
     );
   }
@@ -40,22 +41,22 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
           <div className="ml-auto text-right">
             <p className="text-sm font-semibold">{project.name}</p>
             <p className="text-[11px] text-slate-500">
-              Shared report · expires {link.expiresAt.toLocaleDateString('en-US')}
+              {tr("Shared report · expires")} {link.expiresAt.toLocaleDateString(uiLocale())}
             </p>
           </div>
         </header>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <KpiCard label="Mentions (7 days)" value={fmtNum(data.kpi.total7)} />
-          <KpiCard label="Sentiment" value={sentimentLabel}
+          <KpiCard label={tr("Mentions (7 days)")} value={fmtNum(data.kpi.total7)} />
+          <KpiCard label={tr("Sentiment")} value={sentimentLabel}
             hint={data.kpi.avgSentiment !== null ? `score ${data.kpi.avgSentiment.toFixed(2)}` : undefined} />
-          <KpiCard label="Active sources" value={String(data.kpi.sources)} />
-          <KpiCard label="Topics detected" value={String(data.topTopics.length)} />
+          <KpiCard label={tr("Active sources")} value={String(data.kpi.sources)} />
+          <KpiCard label={tr("Topics detected")} value={String(data.topTopics.length)} />
         </div>
 
         {trends.length > 0 && (
           <section className="panel mt-4 border-orange-500/30 px-5 py-4">
-            <h2 className="mb-3 text-sm font-semibold text-orange-300">🔥 Emerging trends</h2>
+            <h2 className="mb-3 text-sm font-semibold text-orange-300">{tr("🔥 Emerging trends")}</h2>
             <div className="flex flex-col gap-1.5">
               {trends.slice(0, 5).map((t) => (
                 <p key={t.id} className="text-sm">
@@ -70,18 +71,18 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
 
         <div className="mt-4 grid gap-4 lg:grid-cols-3">
           <section className="panel px-5 py-4 lg:col-span-2">
-            <h2 className="mb-3 text-sm font-semibold text-slate-300">Volume by source (14 days)</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Volume by source (14 days)")}</h2>
             <VolumeChart data={data.volumeByDay.map((r) => ({ ...r, n: Number(r.n) }))} />
           </section>
           <section className="panel px-5 py-4">
-            <h2 className="mb-3 text-sm font-semibold text-slate-300">Sentiment (7 days)</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Sentiment (7 days)")}</h2>
             {data.sentimentDist.length > 0 && <SentimentPie data={data.sentimentDist} />}
           </section>
         </div>
 
         {data.topTopics.length > 0 && (
           <section className="panel mt-4 px-5 py-4">
-            <h2 className="mb-3 text-sm font-semibold text-slate-300">Top topics</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Top topics")}</h2>
             <div className="flex flex-wrap gap-2">
               {data.topTopics.map((t) => (
                 <span key={t.topic} className="rounded-full bg-sky-500/10 px-3 py-1 text-xs text-sky-300">
@@ -94,9 +95,9 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
 
         {data.latestBrief && (
           <section className="panel mt-4 px-6 py-5">
-            <h2 className="mb-1 text-sm font-semibold text-slate-300">Today’s brief</h2>
+            <h2 className="mb-1 text-sm font-semibold text-slate-300">{tr("Today’s brief")}</h2>
             <p className="mb-3 text-xs text-slate-500">
-              {new Date(data.latestBrief.briefDate).toLocaleDateString('en-US', { dateStyle: 'full' })}
+              {new Date(data.latestBrief.briefDate).toLocaleDateString(uiLocale(), { dateStyle: 'full' })}
             </p>
             <div className="brief-md text-sm text-slate-300"
               dangerouslySetInnerHTML={{ __html: marked.parse(data.latestBrief.content) as string }} />
@@ -104,14 +105,14 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
         )}
 
         <section className="mt-4">
-          <h2 className="mb-2 text-sm font-semibold text-slate-300">Latest mentions</h2>
+          <h2 className="mb-2 text-sm font-semibold text-slate-300">{tr("Latest mentions")}</h2>
           <div className="flex flex-col gap-2">
             {data.latest.map((m) => <MentionCard key={m.id} m={m} />)}
           </div>
         </section>
 
         <footer className="mt-8 border-t border-[var(--border)] pt-4 text-center text-[11px] text-slate-600">
-          Generato da Radar · By Scognamiglio 2026 — report di sola lettura
+          {tr("Generato da Radar · By Scognamiglio 2026 — report di sola lettura")}
         </footer>
       </div>
     </div>

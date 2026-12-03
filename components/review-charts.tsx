@@ -1,4 +1,5 @@
 'use client';
+import { tr, uiLocale } from '@/lib/tr';
 
 import { Star } from 'lucide-react';
 import {
@@ -13,7 +14,7 @@ export function RatingStars({ rating, size = 'md' }: { rating: number | null; si
   const px = size === 'lg' ? 20 : size === 'sm' ? 12 : 15;
   const r = rating ?? 0;
   return (
-    <span className="inline-flex items-center gap-0.5" title={rating !== null ? `${rating.toFixed(2)} / 5` : 'no rating yet'}>
+    <span className="inline-flex items-center gap-0.5" title={rating !== null ? `${rating.toFixed(2)} / 5` : tr("no rating yet")}>
       {Array.from({ length: 5 }, (_, i) => {
         const fill = Math.max(0, Math.min(1, r - i));
         return (
@@ -57,7 +58,7 @@ export function RatingDistribution({ distribution }: { distribution: number[] })
 /** Voto medio settimana per settimana: la tendenza, non solo lo stato attuale. */
 export function RatingTrend({ trend }: { trend: { week: string; avgRating: number | null; n: number }[] }) {
   const data = trend.filter((t) => t.avgRating !== null);
-  if (data.length < 2) return <p className="py-6 text-center text-xs text-slate-600">Not enough weeks of data yet for a trend line.</p>;
+  if (data.length < 2) return <p className="py-6 text-center text-xs text-slate-600">{tr("Not enough weeks of data yet for a trend line.")}</p>;
   return (
     <ResponsiveContainer width="100%" height={200}>
       <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: -18 }}>
@@ -71,8 +72,8 @@ export function RatingTrend({ trend }: { trend: { week: string; avgRating: numbe
             if (!p) return null;
             return (
               <div style={TOOLTIP} className="px-3 py-2">
-                <p className="font-semibold text-slate-100">week of {new Date(String(label)).toLocaleDateString('en-US')}</p>
-                <p className="text-amber-300">avg {p.avgRating?.toFixed(2)} ★ · {p.n} review{p.n === 1 ? '' : 's'}</p>
+                <p className="font-semibold text-slate-100">{tr("week of ")}{new Date(String(label)).toLocaleDateString(uiLocale())}</p>
+                <p className="text-amber-300">{tr("avg ")}{p.avgRating?.toFixed(2)} ★ · {p.n} {tr("review")}{p.n === 1 ? '' : 's'}</p>
               </div>
             );
           }} />

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { getCurrentProject, dashboardData } from '@/lib/data';
 import { getTrends } from '@/lib/trends';
 import { getNarratives } from '@/lib/narratives';
@@ -8,11 +9,11 @@ import {
 import { EmptyState } from '@/components/ui';
 import { TvShow } from '@/components/tv-show';
 
-export const metadata = { title: 'War Room' };
+export const metadata = { title: tr("War Room") };
 
 export default async function TvPage() {
   const project = await getCurrentProject();
-  if (!project) return <EmptyState message="No project configured." />;
+  if (!project) return <EmptyState message={tr("No project configured.")} />;
 
   // Tutte query SQL: la War Room si ricarica da sola ogni 5 minuti e non deve
   // mai costare una chiamata AI per restare accesa.

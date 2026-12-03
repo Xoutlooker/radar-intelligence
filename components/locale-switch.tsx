@@ -1,5 +1,6 @@
 'use client';
 
+import { trf } from '@/lib/tr';
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -48,7 +49,7 @@ export function LocaleSwitch({ current, compact = false, publicPage = false }: {
             aria-label={l.label}
             title={active
               ? `${l.label} — active`
-              : `Switch to ${l.label}: interface and newly generated AI content (briefs, narratives, Point of View). Collected data is never translated.`}
+              : trf("Switch to {0}: interface and newly generated AI content (briefs, narratives, Point of View). Collected data is never translated.", l.label)}
             className={`rounded px-1 text-base leading-none transition ${
               active ? 'opacity-100' : 'opacity-40 grayscale hover:opacity-80 hover:grayscale-0'
             }`}

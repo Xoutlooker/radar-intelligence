@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { booleanQuery } from './types';
 import { truncate } from './util';
@@ -27,10 +28,10 @@ function parseTitle(raw: string): { author?: string; title: string } {
 
 export const linkedinWeb: Connector = {
   id: 'linkedin_web',
-  label: 'LinkedIn (web)',
+  label: tr("LinkedIn (web)"),
   tier: 'freekey',
   enabled: () => Boolean(cfg('TAVILY_API_KEY')),
-  disabledReason: 'Requires a free Tavily API key (app.tavily.com, 1,000 searches/month): enter it here',
+  disabledReason: tr("Requires a free Tavily API key (app.tavily.com, 1,000 searches/month): enter it here"),
   async fetchMentions(q) {
     const query = booleanQuery(q);
     if (!query) return [];

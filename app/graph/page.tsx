@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { desc, eq } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { studioCharts } from '@/lib/db/schema';
@@ -6,7 +7,7 @@ import { getCurrentProject } from '@/lib/data';
 import { PageHeader, EmptyState } from '@/components/ui';
 import { StudioGraph } from '@/components/studio-graph';
 
-export const metadata = { title: 'Studio Graph' };
+export const metadata = { title: tr("Studio Graph") };
 export const dynamic = 'force-dynamic';
 
 // ---------------------------------------------------------------------------
@@ -25,16 +26,16 @@ export default async function GraphPage({ searchParams }: {
   if (!project) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Studio Graph" subtitle="Costruisci il grafico che ti serve" />
-        <EmptyState message="Scegli un progetto dalla barra laterale per vedere i suoi campi." />
+        <PageHeader title={tr("Studio Graph")} subtitle={tr("Costruisci il grafico che ti serve")} />
+        <EmptyState message={tr("Scegli un progetto dalla barra laterale per vedere i suoi campi.")} />
       </div>
     );
   }
   if (!isAdmin(await getCurrentUser())) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Studio Graph" subtitle="Costruisci il grafico che ti serve" />
-        <EmptyState message="Studio Graph è riservato agli amministratori. I grafici salvati restano poi visibili a tutti dentro il report personalizzato." />
+        <PageHeader title={tr("Studio Graph")} subtitle={tr("Costruisci il grafico che ti serve")} />
+        <EmptyState message={tr("Studio Graph è riservato agli amministratori. I grafici salvati restano poi visibili a tutti dentro il report personalizzato.")} />
       </div>
     );
   }
@@ -52,8 +53,8 @@ export default async function GraphPage({ searchParams }: {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Studio Graph"
-        subtitle="Scegli i tre assi, la forma e il colore. I campi sono quelli del tuo progetto."
+        title={tr("Studio Graph")}
+        subtitle={tr("Scegli i tre assi, la forma e il colore. I campi sono quelli del tuo progetto.")}
       />
       <StudioGraph preset={sp.preset === 'map' ? 'map' : undefined} initial={saved[0]
         ? { id: saved[0].id, title: saved[0].title, spec: saved[0].spec as never }

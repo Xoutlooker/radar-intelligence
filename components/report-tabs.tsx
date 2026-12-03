@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -8,8 +9,8 @@ import { LayoutList, CalendarClock } from 'lucide-react';
 // componi tu, l'altro esce da solo a una cadenza. Separarli in due voci
 // avrebbe suggerito che siano due strumenti diversi, e non lo sono.
 const TABS = [
-  { href: '/report', label: 'Composto da te', icon: LayoutList },
-  { href: '/report/periodic', label: 'Periodico', icon: CalendarClock },
+  { href: '/report', label: tr("Composto da te"), icon: LayoutList },
+  { href: '/report/periodic', label: tr("Periodico"), icon: CalendarClock },
 ];
 
 export function ReportTabs() {

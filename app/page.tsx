@@ -1,3 +1,4 @@
+import { tr, trf, uiLocale } from '@/lib/tr';
 import Link from 'next/link';
 import { marked } from 'marked';
 import { Flame, UploadCloud } from 'lucide-react';
@@ -23,17 +24,17 @@ export default async function DashboardPage() {
       <PageHeader
         title={project.name}
         subtitle={project.mode === 'upload'
-          ? 'Imported data — analyzed with the full Radar engine'
-          : `Monitoring: ${project.keywords.join(', ')}`}
+          ? tr("Imported data — analyzed with the full Radar engine")
+          : trf("Monitoring: {0}", project.keywords.join(', '))}
       />
 
       {project.mode === 'upload' && (
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-sky-500/25 bg-sky-500/[0.05] px-4 py-3">
-          <span className="flex items-center gap-1.5 text-sm font-medium text-sky-200"><UploadCloud className="size-4" /> Import project</span>
-          <span className="text-xs text-slate-400">— add more rows anytime from an Excel/CSV file.</span>
+          <span className="flex items-center gap-1.5 text-sm font-medium text-sky-200"><UploadCloud className="size-4" /> {tr("Import project")}</span>
+          <span className="text-xs text-slate-400">{tr("— add more rows anytime from an Excel/CSV file.")}</span>
           <Link href={`/import?project=${project.id}`}
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-sm font-medium text-slate-950 hover:bg-sky-400">
-            <UploadCloud className="size-3.5" /> Import a file
+            <UploadCloud className="size-3.5" /> {tr("Import a file")}
           </Link>
         </div>
       )}
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
       {trends.length > 0 && (
         <section className="panel mb-5 border-orange-500/30 px-5 py-4">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-orange-300">
-            <Flame className="size-4" /> Radar — emerging trends in the last 24 hours
+            <Flame className="size-4" /> {tr("Radar — emerging trends in the last 24 hours")}
           </h2>
           <div className="flex flex-col gap-2">
             {trends.map((t) => (
@@ -51,7 +52,7 @@ export default async function DashboardPage() {
                 </span>
                 <span className="font-semibold">{t.topic}</span>
                 <span className="text-xs text-slate-500">
-                  {t.n24} mentions in 24h (norm {t.baseline.toFixed(1)}/day)
+                  {t.n24} {tr("mentions in 24h (norm")} {t.baseline.toFixed(1)}{tr("/day)")}
                 </span>
                 {t.explanation && <span className="w-full text-xs text-slate-400 sm:w-auto">— {t.explanation}</span>}
               </div>
@@ -66,7 +67,7 @@ export default async function DashboardPage() {
         <KpiCard
           label={t('dash.kpi.sentiment', 'Average sentiment')}
           value={sentimentLabel}
-          hint={data.kpi.avgSentiment !== null ? `score ${data.kpi.avgSentiment.toFixed(2)}` : 'awaiting analysis'}
+          hint={data.kpi.avgSentiment !== null ? `score ${data.kpi.avgSentiment.toFixed(2)}` : tr("awaiting analysis")}
         />
         <KpiCard label={t('dash.kpi.sources', 'Active sources')} value={String(data.kpi.sources)} />
         <KpiCard label={t('dash.kpi.topics', 'Topics detected')} value={String(data.topTopics.length)} />
@@ -74,13 +75,13 @@ export default async function DashboardPage() {
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <section className="panel px-5 py-4 lg:col-span-2">
-          <h2 className="mb-3 text-sm font-semibold text-slate-300">Volume by source (14 days)</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Volume by source (14 days)")}</h2>
           {data.volumeByDay.length
             ? <VolumeChart data={data.volumeByDay.map((r) => ({ ...r, n: Number(r.n) }))} />
-            : <p className="py-16 text-center text-sm text-slate-500">No data: press “Refresh now”</p>}
+            : <p className="py-16 text-center text-sm text-slate-500">{tr("No data: press “Refresh now”")}</p>}
         </section>
         <section className="panel px-5 py-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-300">Sentiment (7 days)</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Sentiment (7 days)")}</h2>
           {data.sentimentDist.length
             ? <SentimentPie data={data.sentimentDist} />
             : <p className="py-16 text-center text-sm text-slate-500">{t('dash.awaiting', 'Awaiting AI analysis')}</p>}
@@ -104,7 +105,7 @@ export default async function DashboardPage() {
         <section>
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="text-sm font-semibold text-slate-300">{t('dash.latestMentions', 'Latest mentions')}</h2>
-            <Link href="/listening" className="text-xs text-sky-400 hover:text-sky-300">see all →</Link>
+            <Link href="/listening" className="text-xs text-sky-400 hover:text-sky-300">{tr("see all →")}</Link>
           </div>
           <div className="flex flex-col gap-2">
             {data.latest.length
@@ -115,13 +116,13 @@ export default async function DashboardPage() {
         <section>
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="text-sm font-semibold text-slate-300">{t('dash.latestBrief', 'Latest brief')}</h2>
-            <Link href="/brief" className="text-xs text-sky-400 hover:text-sky-300">archive →</Link>
+            <Link href="/brief" className="text-xs text-sky-400 hover:text-sky-300">{tr("archive →")}</Link>
           </div>
           <BriefFreshness latestDate={data.latestBrief?.briefDate ?? null} />
           {data.latestBrief ? (
             <div className="panel px-5 py-4">
               <p className="mb-2 text-xs text-slate-500">
-                {new Date(data.latestBrief.briefDate).toLocaleDateString('en-US', { dateStyle: 'full' })}
+                {new Date(data.latestBrief.briefDate).toLocaleDateString(uiLocale(), { dateStyle: 'full' })}
               </p>
               <div
                 className="brief-md text-sm text-slate-300"
@@ -129,7 +130,7 @@ export default async function DashboardPage() {
               />
             </div>
           ) : (
-            <EmptyState message="The first daily brief will be generated by the morning cron (requires the Claude API key)." />
+            <EmptyState message={tr("The first daily brief will be generated by the morning cron (requires the Claude API key).")} />
           )}
         </section>
       </div>

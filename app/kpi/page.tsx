@@ -1,3 +1,5 @@
+import { tr, pickf } from '@/lib/tr';
+import { pick } from '@/lib/tr';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2, CircleSlash, Info, ShieldAlert } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
@@ -18,18 +20,18 @@ import { assessReliability, type Finding, type Verdict } from '@/lib/data-reliab
 // in una slide e che nessuno sa più difendere.
 // ---------------------------------------------------------------------------
 
-export const metadata = { title: 'KPI' };
+export const metadata = { title: tr("KPI") };
 
 const PERIODS = [7, 15, 30, 90] as const;
 
-const L = (lang: Lang, it: string, en: string) => (lang === 'it' ? it : en);
+const L = (lang: Lang, it: string, en: string) => pick(lang, it, en);
 
 export default async function KpiPage({ searchParams }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
   const locale = await getLocale();
-  const lang: Lang = locale === 'it' ? 'it' : 'en';
+  const lang: Lang = locale;
   const project = await getCurrentProject();
   if (!project) return <EmptyState message={L(lang, 'Nessun progetto selezionato.', 'No project selected.')} />;
 
@@ -62,11 +64,11 @@ export default async function KpiPage({ searchParams }: {
             className={`rounded-full border px-3 py-1 ${p === days
               ? 'border-sky-500/50 bg-sky-500/15 text-sky-200'
               : 'border-[var(--border)] text-slate-400 hover:bg-white/5'}`}>
-            {L(lang, `${p} giorni`, `${p} days`)}
+            {pickf(lang, `${p} giorni`, "{0} days", p)}
           </Link>
         ))}
         <span className="text-slate-600">
-          {date(k.current.from)} → {date(k.current.to)} · {L(lang, 'confronto', 'vs')} {date(k.previous.from)} → {date(k.previous.to)} · Europe/Rome
+          {date(k.current.from)} → {date(k.current.to)} · {L(lang, 'confronto', 'vs')} {date(k.previous.from)} → {date(k.previous.to)} {tr("· Europe/Rome")}
         </span>
       </div>
 
@@ -78,7 +80,7 @@ export default async function KpiPage({ searchParams }: {
         <table className="mt-3 w-full min-w-[46rem] text-left text-xs">
           <thead>
             <tr className="border-b border-[var(--border)] text-[10px] uppercase tracking-wider text-slate-500">
-              <th className="px-5 py-2 font-semibold">KPI</th>
+              <th className="px-5 py-2 font-semibold">{tr("KPI")}</th>
               <th className="px-3 py-2 text-right font-semibold">{L(lang, 'Valore', 'Value')}</th>
               <th className="px-3 py-2 text-right font-semibold">{L(lang, 'Periodo prec.', 'Previous')}</th>
               <th className="px-3 py-2 text-right font-semibold">Δ</th>
@@ -139,10 +141,10 @@ export default async function KpiPage({ searchParams }: {
                 <th className="px-3 py-2 text-right font-semibold">{L(lang, 'Menzioni', 'Mentions')}</th>
                 <th className="px-3 py-2 text-right font-semibold">{L(lang, '% sul totale', '% of total')}</th>
                 <th className="px-3 py-2 text-right font-semibold">{L(lang, 'Reach pot.', 'Pot. reach')}</th>
-                <th className="px-3 py-2 text-right font-semibold">Engagement</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("Engagement")}</th>
                 <th className="px-3 py-2 text-right font-semibold">{L(lang, 'Eng. medio', 'Avg eng.')}</th>
-                <th className="px-3 py-2 text-right font-semibold">ER reach</th>
-                <th className="px-3 py-2 text-right font-semibold">NSS</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("ER reach")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("NSS")}</th>
                 <th className="px-3 py-2 text-right font-semibold">Δ% {L(lang, 'menzioni', 'mentions')}</th>
               </tr>
             </thead>
@@ -192,9 +194,7 @@ export default async function KpiPage({ searchParams }: {
           )}
           <p className="mt-3 text-[11px] text-slate-500">
             {k.anomalies.length
-              ? L(lang,
-                `Oltre 2σ dalla media del periodo: ${k.anomalies.map((a) => `${a.day} (z = ${fmtNumber(a.z, lang, 1)})`).join(', ')}.`,
-                `Beyond 2σ of the period mean: ${k.anomalies.map((a) => `${a.day} (z = ${fmtNumber(a.z, lang, 1)})`).join(', ')}.`)
+              ? pickf(lang, `Oltre 2σ dalla media del periodo: ${k.anomalies.map((a) => `${a.day} (z = ${fmtNumber(a.z, lang, 1)})`).join(', ')}.`, "Beyond 2σ of the period mean: {0}.", k.anomalies.map((a) => `${a.day} (z = ${fmtNumber(a.z, lang, 1)})`).join(', '))
               : L(lang, 'Nessun giorno oltre 2σ dalla media del periodo.', 'No day beyond 2σ of the period mean.')}
           </p>
         </section>
@@ -224,18 +224,18 @@ export default async function KpiPage({ searchParams }: {
         <section className="panel mb-4 overflow-x-auto px-0 py-0">
           <h2 className="px-5 pt-4 text-sm font-semibold text-slate-200">{L(lang, 'Set competitivo', 'Competitive set')}</h2>
           <p className="px-5 text-[11px] text-slate-500">
-            SOV = {L(lang, 'menzioni dell’entità / menzioni del set', 'entity mentions / set mentions')} · SOE = {L(lang, 'engagement dell’entità / engagement del set', 'entity engagement / set engagement')} · SPV = {L(lang, 'positive dell’entità / positive del set', 'entity positives / set positives')}
+            {tr("SOV =")} {L(lang, 'menzioni dell’entità / menzioni del set', 'entity mentions / set mentions')} {tr("· SOE =")} {L(lang, 'engagement dell’entità / engagement del set', 'entity engagement / set engagement')} {tr("· SPV =")} {L(lang, 'positive dell’entità / positive del set', 'entity positives / set positives')}
           </p>
           <table className="mt-3 w-full min-w-[40rem] text-left text-xs">
             <thead>
               <tr className="border-b border-[var(--border)] text-[10px] uppercase tracking-wider text-slate-500">
                 <th className="px-5 py-2 font-semibold">{L(lang, 'Entità', 'Entity')}</th>
                 <th className="px-3 py-2 text-right font-semibold">{L(lang, 'Menzioni', 'Mentions')}</th>
-                <th className="px-3 py-2 text-right font-semibold">SOV</th>
-                <th className="px-3 py-2 text-right font-semibold">Δ SOV</th>
-                <th className="px-3 py-2 text-right font-semibold">SOE</th>
-                <th className="px-3 py-2 text-right font-semibold">SPV</th>
-                <th className="px-3 py-2 text-right font-semibold">NSS</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("SOV")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("Δ SOV")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("SOE")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("SPV")}</th>
+                <th className="px-3 py-2 text-right font-semibold">{tr("NSS")}</th>
               </tr>
             </thead>
             <tbody>
@@ -287,7 +287,7 @@ function KpiRow({ k, lang, verdict, reason }: { k: Kpi; lang: Lang; verdict?: Ve
       <td className="px-3 py-1.5">
         {verdict && !sub && (
           <span title={reason} className={`inline-block rounded-full px-2 py-0.5 text-[10px] ${VERDICT_STYLE[verdict].cls}`}>
-            {VERDICT_STYLE[verdict][lang]}
+            {pick(lang, VERDICT_STYLE[verdict].it, VERDICT_STYLE[verdict].en)}
           </span>
         )}
         {verdict && verdict !== 'reliable' && reason && !sub && (
@@ -307,7 +307,7 @@ function OverallBanner({ lang, overall, reason }: { lang: Lang; overall: 'suitab
   return (
     <div className={`mb-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${style.cls}`}>
       <style.Icon className="size-4 shrink-0" />
-      <span className="font-semibold">{style[lang]}</span>
+      <span className="font-semibold">{pick(lang, style.it, style.en)}</span>
       <span className="text-xs opacity-80">— {reason}</span>
     </div>
   );
@@ -332,7 +332,7 @@ function FindingCard({ f, lang }: { f: Finding; lang: Lang }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pl-5">
         <dt className="text-slate-600">{L(lang, 'Evidenza', 'Evidence')}</dt><dd className="text-slate-300">{f.evidence}</dd>
         <dt className="text-slate-600">{L(lang, 'Perché conta', 'Why it matters')}</dt><dd className="text-slate-400">{f.why}</dd>
-        <dt className="text-slate-600">{L(lang, 'Confidenza', 'Confidence')}</dt><dd className="text-slate-400">{CONFIDENCE[f.confidence][lang]}</dd>
+        <dt className="text-slate-600">{L(lang, 'Confidenza', 'Confidence')}</dt><dd className="text-slate-400">{pick(lang, CONFIDENCE[f.confidence].it, CONFIDENCE[f.confidence].en)}</dd>
         <dt className="text-slate-600">{L(lang, 'Verifica', 'Check')}</dt><dd className="text-sky-200/80">{f.verify}</dd>
       </dl>
     </article>

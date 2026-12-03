@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { fetchJson, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -13,10 +14,10 @@ type Article = {
 
 export const newsapi: Connector = {
   id: 'newsapi',
-  label: 'NewsAPI (150k outlets)',
+  label: tr("NewsAPI (150k outlets)"),
   tier: 'premium',
   enabled: () => Boolean(cfg('NEWSAPI_KEY')),
-  disabledReason: 'Requires a NewsAPI key (newsapi.org): enter it here in Settings',
+  disabledReason: tr("Requires a NewsAPI key (newsapi.org): enter it here in Settings"),
   async fetchMentions(q) {
     // Sintassi booleana nativa di NewsAPI: AND / OR / NOT con parentesi
     const parts: string[] = [];

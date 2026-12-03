@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import Link from 'next/link';
 import { getCurrentProject } from '@/lib/data';
 import { ownedVsEarned } from '@/lib/owned';
@@ -6,7 +7,7 @@ import { getT } from '@/lib/i18n';
 import { Heatmap } from '@/components/insight-charts';
 import { Settings } from 'lucide-react';
 
-export const metadata = { title: 'Owned vs Earned' };
+export const metadata = { title: tr("Owned vs Earned") };
 
 export default async function OwnedInsightPage() {
   const t = await getT();
@@ -20,8 +21,8 @@ export default async function OwnedInsightPage() {
     <>
       <PageHeader
         title={t('ins.owned.title', 'Owned vs Earned')}
-        info="Owned = your own Facebook Page and LinkedIn company page, pulled with your own credentials via the official APIs. Everything else is earned: what other people say, wherever they say it — even a keyword search on the same platforms. Period: last 30 days. No AI involved."
-        subtitle="Are your own posts working, or is all the conversation happening without you? Owned channels compared with everything said about you elsewhere."
+        info={tr("Owned = your own Facebook Page and LinkedIn company page, pulled with your own credentials via the official APIs. Everything else is earned: what other people say, wherever they say it — even a keyword search on the same platforms. Period: last 30 days. No AI involved.")}
+        subtitle={tr("Are your own posts working, or is all the conversation happening without you? Owned channels compared with everything said about you elsewhere.")}
       />
 
       {data.configured.length === 0 ? (
@@ -31,7 +32,7 @@ export default async function OwnedInsightPage() {
               'No owned channel is connected yet. Radar can only compare your posts with the conversation once it can read them.')}
           </p>
           <p className="max-w-md text-xs text-slate-600">
-            Connect your Facebook Page or LinkedIn company page — both are official, free APIs, just your own credentials.
+            {tr("Connect your Facebook Page or LinkedIn company page — both are official, free APIs, just your own credentials.")}
           </p>
           <Link href="/impostazioni/fonti"
             className="mt-2 flex items-center gap-1.5 rounded-lg bg-sky-500/90 px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-sky-400">
@@ -65,14 +66,14 @@ export default async function OwnedInsightPage() {
                     <div className="flex items-center gap-2">
                       <SourceBadge source={s.source} />
                       {!data.configured.includes(s.source) && (
-                        <span className="text-[10px] text-slate-600">not connected</span>
+                        <span className="text-[10px] text-slate-600">{tr("not connected")}</span>
                       )}
-                      <span className="ml-auto text-sm font-semibold text-slate-200">{fmtNum(s.volume)} posts</span>
+                      <span className="ml-auto text-sm font-semibold text-slate-200">{fmtNum(s.volume)} {tr("posts")}</span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500">
                       {s.volume > 0
-                        ? `${fmtNum(s.engagement)} total engagement · ~${fmtNum(s.avgEngagement)} per post`
-                        : 'connected, nothing published in this window'}
+                        ? trf("{0} total engagement · ~{1} per post", fmtNum(s.engagement), fmtNum(s.avgEngagement))
+                        : tr("connected, nothing published in this window")}
                     </p>
                   </div>
                 ))}

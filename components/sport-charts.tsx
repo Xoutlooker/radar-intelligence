@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf, uiLocale } from '@/lib/tr';
 
 import {
   ResponsiveContainer, ComposedChart, LineChart, ScatterChart, Scatter, Cell,
@@ -66,7 +67,7 @@ function Legend({ items }: { items: { color: string; label: string }[] }) {
   );
 }
 
-const shortDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+const shortDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(uiLocale(), { day: '2-digit', month: 'short', timeZone: 'UTC' });
 
 /**
  * La stagione su un solo asse: punti in classifica, umore dei tifosi e titolo
@@ -76,16 +77,16 @@ const shortDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('
  * forma sono le partite, colorati per risultato.
  */
 export function SeasonTimeline({ data, hasStock }: { data: SeasonPoint[]; hasStock: boolean }) {
-  if (data.length < 2) return <p className="py-6 text-center text-xs text-slate-600">Not enough history yet — this fills in as matches are played.</p>;
+  if (data.length < 2) return <p className="py-6 text-center text-xs text-slate-600">{tr("Not enough history yet — this fills in as matches are played.")}</p>;
   const hasSentiment = data.some((d) => d.sentiment !== null);
   const byDate = new Map(data.map((d) => [d.date, d]));
 
   return (
     <div className="flex flex-col gap-2">
       <Legend items={[
-        { color: C.form, label: 'points (league form)' },
-        ...(hasSentiment ? [{ color: C.sentiment, label: 'fan sentiment (7-day avg)' }] : []),
-        ...(hasStock ? [{ color: C.stock, label: 'share price (indexed)' }] : []),
+        { color: C.form, label: tr("points (league form)") },
+        ...(hasSentiment ? [{ color: C.sentiment, label: tr("fan sentiment (7-day avg)") }] : []),
+        ...(hasStock ? [{ color: C.stock, label: tr("share price (indexed)") }] : []),
       ]} />
       <ResponsiveContainer width="100%" height={260}>
         <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 4, left: -24 }}>
@@ -112,9 +113,9 @@ export function SeasonTimeline({ data, hasStock }: { data: SeasonPoint[]; hasSto
                       <span className="font-bold">{p.match.result}</span> {p.match.label}
                     </p>
                   )}
-                  {p.form !== null && <p style={{ color: C.form }}>{p.form} points</p>}
-                  {p.sentiment !== null && <p style={{ color: C.sentiment }}>sentiment {p.sentiment > 0 ? '+' : ''}{p.sentiment}</p>}
-                  {p.stockIndex !== null && <p style={{ color: C.stock }}>share {p.stockIndex} (100 = start)</p>}
+                  {p.form !== null && <p style={{ color: C.form }}>{p.form} {tr("points")}</p>}
+                  {p.sentiment !== null && <p style={{ color: C.sentiment }}>{tr("sentiment ")}{p.sentiment > 0 ? '+' : ''}{p.sentiment}</p>}
+                  {p.stockIndex !== null && <p style={{ color: C.stock }}>{tr("share ")}{p.stockIndex} {tr("(100 = start)")}</p>}
                 </div>
               );
             }} />
@@ -152,13 +153,13 @@ export function SeasonTimeline({ data, hasStock }: { data: SeasonPoint[]; hasSto
 export function AnatomyCurve({ data }: { data: AnatomyPoint[] }) {
   const hasWin = data.some((d) => d.win !== null);
   const hasLoss = data.some((d) => d.loss !== null);
-  if (!hasWin && !hasLoss) return <p className="py-6 text-center text-xs text-slate-600">Needs analyzed mentions around match days to draw the curve.</p>;
+  if (!hasWin && !hasLoss) return <p className="py-6 text-center text-xs text-slate-600">{tr("Needs analyzed mentions around match days to draw the curve.")}</p>;
 
   return (
     <div className="flex flex-col gap-2">
       <Legend items={[
-        ...(hasWin ? [{ color: C.win, label: 'after a win' }] : []),
-        ...(hasLoss ? [{ color: C.loss, label: 'after a loss' }] : []),
+        ...(hasWin ? [{ color: C.win, label: tr("after a win") }] : []),
+        ...(hasLoss ? [{ color: C.loss, label: tr("after a loss") }] : []),
       ]} />
       <ResponsiveContainer width="100%" height={220}>
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
@@ -174,12 +175,12 @@ export function AnatomyCurve({ data }: { data: AnatomyPoint[] }) {
             content={({ payload }) => {
               const p = payload?.[0]?.payload as AnatomyPoint | undefined;
               if (!p) return null;
-              const day = p.offset === 0 ? 'match day' : p.offset > 0 ? `${p.offset} day${p.offset === 1 ? '' : 's'} after` : `${-p.offset} day${p.offset === -1 ? '' : 's'} before`;
+              const day = p.offset === 0 ? 'match day' : p.offset > 0 ? trf("{0} day{1} after", p.offset, p.offset === 1 ? '' : 's') : trf("{0} day{1} before", -p.offset, p.offset === -1 ? '' : 's');
               return (
                 <div style={TOOLTIP} className="px-3 py-2">
                   <p className="mb-1 font-semibold text-slate-100">{day}</p>
-                  {p.win !== null && <p style={{ color: C.win }}>win: {p.win > 0 ? '+' : ''}{p.win} <span className="text-slate-500">({p.nWin} match{p.nWin === 1 ? '' : 'es'})</span></p>}
-                  {p.loss !== null && <p style={{ color: C.loss }}>loss: {p.loss > 0 ? '+' : ''}{p.loss} <span className="text-slate-500">({p.nLoss} match{p.nLoss === 1 ? '' : 'es'})</span></p>}
+                  {p.win !== null && <p style={{ color: C.win }}>{tr("win: ")}{p.win > 0 ? '+' : ''}{p.win} <span className="text-slate-500">({p.nWin} {tr("match")}{p.nWin === 1 ? '' : 'es'})</span></p>}
+                  {p.loss !== null && <p style={{ color: C.loss }}>{tr("loss: ")}{p.loss > 0 ? '+' : ''}{p.loss} <span className="text-slate-500">({p.nLoss} {tr("match")}{p.nLoss === 1 ? '' : 'es'})</span></p>}
                 </div>
               );
             }} />
@@ -197,7 +198,7 @@ export function AnatomyCurve({ data }: { data: AnatomyPoint[] }) {
  * da sinistra a destra, il campo muove davvero la conversazione.
  */
 export function MarginScatter({ data }: { data: ScatterPoint[] }) {
-  if (data.length < 3) return <p className="py-6 text-center text-xs text-slate-600">At least 3 analyzed matches are needed to plot this.</p>;
+  if (data.length < 3) return <p className="py-6 text-center text-xs text-slate-600">{tr("At least 3 analyzed matches are needed to plot this.")}</p>;
   const maxAbs = Math.max(2, ...data.map((d) => Math.abs(d.goalDiff)));
 
   return (
@@ -223,7 +224,7 @@ export function MarginScatter({ data }: { data: ScatterPoint[] }) {
                 <p className="font-semibold text-slate-100">{p.label}</p>
                 <p className="text-slate-500">{shortDate(p.date)}</p>
                 <p style={{ color: RESULT_COLOR[p.result] }}>
-                  sentiment {p.sentimentShift > 0 ? '+' : ''}{p.sentimentShift}
+                  {tr("sentiment ")}{p.sentimentShift > 0 ? '+' : ''}{p.sentimentShift}
                 </p>
               </div>
             );
@@ -244,8 +245,8 @@ export function CorrelationTile({ correlation }: { correlation: { r: number; n: 
   if (!correlation) {
     return (
       <div className="rounded-lg bg-white/[0.03] px-4 py-3">
-        <p className="text-[11px] uppercase tracking-wide text-slate-600">pitch → mood link</p>
-        <p className="mt-1 text-sm text-slate-500">not enough matches yet</p>
+        <p className="text-[11px] uppercase tracking-wide text-slate-600">{tr("pitch → mood link")}</p>
+        <p className="mt-1 text-sm text-slate-500">{tr("not enough matches yet")}</p>
       </div>
     );
   }
@@ -256,11 +257,11 @@ export function CorrelationTile({ correlation }: { correlation: { r: number; n: 
   const color = abs < 0.3 ? 'text-slate-400' : r > 0 ? 'text-emerald-300' : 'text-red-300';
   return (
     <div className="rounded-lg bg-white/[0.03] px-4 py-3">
-      <p className="text-[11px] uppercase tracking-wide text-slate-600">pitch → mood link</p>
+      <p className="text-[11px] uppercase tracking-wide text-slate-600">{tr("pitch → mood link")}</p>
       <p className={`mt-0.5 text-xl font-semibold tabular-nums ${color}`}>{r > 0 ? '+' : ''}{r.toFixed(2)}</p>
       <p className="text-[11px] text-slate-500">
-        {strength} {dir} · {n} match{n === 1 ? '' : 'es'}
-        {n < 8 && <span className="text-amber-500/80"> · too few to trust</span>}
+        {strength} {dir} · {n} {tr("match")}{n === 1 ? '' : 'es'}
+        {n < 8 && <span className="text-amber-500/80"> {tr("· too few to trust")}</span>}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import { booleanQuery, type Connector, type RawMention } from './types';
 import { fetchJson, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -14,10 +15,10 @@ type XUser = { id: string; name: string; username: string };
 
 export const xTwitter: Connector = {
   id: 'x',
-  label: 'X (Twitter)',
+  label: tr("X (Twitter)"),
   tier: 'premium',
   enabled: () => Boolean(cfg('X_BEARER_TOKEN')),
-  disabledReason: 'Requires an X Bearer Token (Basic API, $200/mo): enter it here in Settings',
+  disabledReason: tr("Requires an X Bearer Token (Basic API, $200/mo): enter it here in Settings"),
   async fetchMentions(q) {
     const token = cfg('X_BEARER_TOKEN')!;
     const bool = booleanQuery({ ...q, anyTerms: q.anyTerms.slice(0, 5) });

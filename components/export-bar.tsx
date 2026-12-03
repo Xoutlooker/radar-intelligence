@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useEffect, useState } from 'react';
 import {
@@ -10,10 +11,10 @@ import { EXPORT_SECTIONS, ALL_SECTION_IDS, SECTION_GROUPS } from '@/lib/export-s
 const ALL_IDS = ALL_SECTION_IDS as string[];
 
 const FORMATS = [
-  { id: 'pdf', label: 'PDF', icon: FileText, color: 'text-red-400', hint: 'Formatted report' },
-  { id: 'xlsx', label: 'Excel', icon: FileSpreadsheet, color: 'text-emerald-400', hint: 'Data in sheets' },
-  { id: 'docx', label: 'Word', icon: FileType2, color: 'text-sky-400', hint: 'Document' },
-  { id: 'pptx', label: 'PowerPoint', icon: Presentation, color: 'text-orange-400', hint: 'Presentation' },
+  { id: 'pdf', label: tr("PDF"), icon: FileText, color: 'text-red-400', hint: tr("Formatted report") },
+  { id: 'xlsx', label: tr("Excel"), icon: FileSpreadsheet, color: 'text-emerald-400', hint: tr("Data in sheets") },
+  { id: 'docx', label: tr("Word"), icon: FileType2, color: 'text-sky-400', hint: tr("Document") },
+  { id: 'pptx', label: tr("PowerPoint"), icon: Presentation, color: 'text-orange-400', hint: tr("Presentation") },
 ] as const;
 
 type Format = (typeof FORMATS)[number]['id'];
@@ -82,7 +83,7 @@ export function ExportBar() {
       a.href = url; a.download = name; a.click();
       URL.revokeObjectURL(url);
       setOpen(false);
-      setToast(`${format.toUpperCase()} export downloaded.`);
+      setToast(trf("{0} export downloaded.", format.toUpperCase()));
       setTimeout(() => setToast(null), 5000);
     } catch {
       setToast('Export failed, please retry.');
@@ -99,7 +100,7 @@ export function ExportBar() {
       <div className="mb-5 flex justify-end">
         <button onClick={() => setOpen(true)}
           className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-white/10">
-          <Download className="size-4 text-sky-400" /> Export
+          <Download className="size-4 text-sky-400" /> {tr("Export")}
         </button>
       </div>
 
@@ -110,7 +111,7 @@ export function ExportBar() {
           <div className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[var(--border)] bg-[#0c1226] shadow-2xl sm:max-w-lg sm:rounded-2xl">
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3.5">
               <Download className="size-4 text-sky-400" />
-              <h2 className="text-sm font-semibold">Export report</h2>
+              <h2 className="text-sm font-semibold">{tr("Export report")}</h2>
               <button onClick={() => !busy && setOpen(false)} className="ml-auto rounded-lg p-1 text-slate-500 hover:bg-white/10 hover:text-slate-200">
                 <X className="size-4" />
               </button>
@@ -118,7 +119,7 @@ export function ExportBar() {
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {/* Formato */}
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Format</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{tr("Format")}</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {FORMATS.map((f) => {
                   const active = format === f.id;
@@ -135,21 +136,21 @@ export function ExportBar() {
               </div>
 
               {/* Ambito */}
-              <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">What to export</p>
+              <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">{tr("What to export")}</p>
               <div className="grid grid-cols-2 gap-2">
                 {(['complete', 'custom'] as const).map((s) => (
                   <button key={s} onClick={() => { setScope(s); persist({ scope: s }); }}
                     className={`rounded-lg border px-3 py-2 text-sm transition ${
                       scope === s ? 'border-sky-500/60 bg-sky-500/10 text-sky-200' : 'border-[var(--border)] text-slate-400 hover:bg-white/5'
                     }`}>
-                    {s === 'complete' ? 'Full state' : 'Customize'}
+                    {s === 'complete' ? tr("Full state") : tr("Customize")}
                   </button>
                 ))}
               </div>
               <p className="mt-1.5 text-[11px] text-slate-600">
                 {scope === 'complete'
-                  ? `Everything the report can hold — all ${ALL_IDS.length} sections${studio.length ? `, plus the ${studio.length} chart${studio.length > 1 ? 's' : ''} you built in Studio Graph` : ''}. Each format renders the ones that suit it (e.g. the raw mentions list goes to PDF/Word/Excel, not the slides).`
-                  : 'Pick exactly what to include. Sections that a format cannot show are skipped automatically.'}
+                  ? trf("Everything the report can hold — all {0} sections{1}. Each format renders the ones that suit it (e.g. the raw mentions list goes to PDF/Word/Excel, not the slides).", ALL_IDS.length, studio.length ? trf(", plus the {0} chart{1} you built in Studio Graph", studio.length, studio.length > 1 ? 's' : '') : '')
+                  : tr("Pick exactly what to include. Sections that a format cannot show are skipped automatically.")}
               </p>
 
               {/* Checklist sezioni (solo in personalizza) */}
@@ -157,12 +158,12 @@ export function ExportBar() {
                 <div className="mt-3 rounded-lg border border-[var(--border)] p-2">
                   <div className="mb-1 flex items-center justify-between px-1">
                     <span className="text-xs text-slate-500">
-                      {selected.size} sections selected
-                      {studio.length > 0 && ` · ${studio.length - studioOff.size}/${studio.length} Studio Graph`}
+                      {selected.size} {tr("sections selected")}
+                      {studio.length > 0 && trf(" · {0}/{1} Studio Graph", studio.length - studioOff.size, studio.length)}
                     </span>
                     <div className="flex gap-2 text-xs">
-                      <button onClick={() => { setSelected(new Set(ALL_IDS)); persist({ selected: ALL_IDS }); }} className="text-sky-400 hover:text-sky-300">all</button>
-                      <button onClick={() => { setSelected(new Set()); persist({ selected: [] }); }} className="text-slate-500 hover:text-slate-300">none</button>
+                      <button onClick={() => { setSelected(new Set(ALL_IDS)); persist({ selected: ALL_IDS }); }} className="text-sky-400 hover:text-sky-300">{tr("all")}</button>
+                      <button onClick={() => { setSelected(new Set()); persist({ selected: [] }); }} className="text-slate-500 hover:text-slate-300">{tr("none")}</button>
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
@@ -189,7 +190,7 @@ export function ExportBar() {
                     {studio.length > 0 && (
                       <div>
                         <p className="px-1 pb-0.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
-                          Studio Graph
+                          {tr("Studio Graph")}
                         </p>
                         <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
                           {studio.map((g) => {
@@ -200,7 +201,7 @@ export function ExportBar() {
                                 next.has(g.id) ? next.delete(g.id) : next.add(g.id);
                                 return next;
                               })}
-                                title="Grafico costruito da te in Studio Graph"
+                                title={tr("Grafico costruito da te in Studio Graph")}
                                 className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition ${on ? 'text-slate-200' : 'text-slate-500'} hover:bg-white/5`}>
                                 <span className={`flex size-4 shrink-0 items-center justify-center rounded border ${on ? 'border-violet-500 bg-violet-500 text-slate-950' : 'border-[var(--border)]'}`}>
                                   {on && <Check className="size-3" />}
@@ -217,15 +218,14 @@ export function ExportBar() {
               )}
 
               {/* Periodo */}
-              <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Data period</p>
+              <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">{tr("Data period")}</p>
               <div className="flex gap-2">
                 {[7, 30, 90].map((d) => (
                   <button key={d} onClick={() => { setDays(d); persist({ days: d }); }}
                     className={`rounded-full px-4 py-1.5 text-sm transition ${
                       days === d ? 'bg-sky-500/20 text-sky-300' : 'bg-white/5 text-slate-400 hover:text-slate-200'
                     }`}>
-                    {d} days
-                  </button>
+                    {d} {tr("days")}</button>
                 ))}
               </div>
             </div>
@@ -236,7 +236,7 @@ export function ExportBar() {
                 disabled={busy || (scope === 'custom' && selected.size === 0 && studioOff.size >= studio.length)}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50">
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <activeFormat.icon className="size-4" />}
-                {busy ? 'Generating file…' : `Generate ${activeFormat.label}`}
+                {busy ? tr("Generating file…") : trf("Generate {0}", activeFormat.label)}
               </button>
             </div>
           </div>

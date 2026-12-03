@@ -1,5 +1,6 @@
 'use server';
 
+import { tr } from '@/lib/tr';
 import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
@@ -54,7 +55,7 @@ export async function savePlanAction(projectId: number, plan: QueryPlan): Promis
   const p = await editable(projectId);
   if (!p) return { error: 'Non puoi modificare questo progetto.' };
   if (p.mode === 'upload') return { error: 'Un progetto che importa file non ha query.' };
-  if (process.env.DEMO_MODE === '1') return { error: 'Public demo: saving is off. Self-host Radar to activate your own queries.' };
+  if (process.env.DEMO_MODE === '1') return { error: tr("Public demo: saving is off. Self-host Radar to activate your own queries.") };
   try {
     const saved = await savePlan(projectId, plan);
     after(async () => {

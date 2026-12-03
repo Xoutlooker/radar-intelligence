@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -33,10 +34,10 @@ type TkVideo = {
 
 export const tiktok: Connector = {
   id: 'tiktok',
-  label: 'TikTok',
+  label: tr("TikTok"),
   tier: 'premium',
   enabled: () => Boolean(cfg('TIKTOK_CLIENT_KEY') && cfg('TIKTOK_CLIENT_SECRET')),
-  disabledReason: 'Requires TikTok Client Key and Secret (Research API): enter them here',
+  disabledReason: tr("Requires TikTok Client Key and Secret (Research API): enter them here"),
   async fetchMentions(q) {
     const token = await getToken();
     const end = new Date();

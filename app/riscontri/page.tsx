@@ -1,3 +1,5 @@
+import { tr, pickf } from '@/lib/tr';
+import { pick } from '@/lib/tr';
 import Link from 'next/link';
 import { Check, CircleDashed } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
@@ -13,10 +15,10 @@ import { GapBadge, L, MentionsLink, Section, SignalText, Tile, VerdictBadge } fr
 // Riscontri: quello che si dice, messo accanto a quello che si sa.
 // ---------------------------------------------------------------------------
 
-export const metadata = { title: 'Cross-checks' };
+export const metadata = { title: tr("Cross-checks") };
 
 export default async function CrossCheckPage() {
-  const lang: Lang = (await getLocale()) === 'it' ? 'it' : 'en';
+  const lang: Lang = await getLocale();
   const project = await getCurrentProject();
   if (!project) return <EmptyState message={L(lang, 'Nessun progetto selezionato.', 'No project selected.')} />;
   await hydrateConnectorCredentials();
@@ -54,7 +56,7 @@ export default async function CrossCheckPage() {
               ? 'border-emerald-500/30 text-emerald-300'
               : 'border-[var(--border)] text-slate-500 hover:text-slate-300'}`}>
             {d.coverage[c.key] ? <Check className="size-3" /> : <CircleDashed className="size-3" />}
-            {c[lang]}{!d.coverage[c.key] && L(lang, ' — da attivare', ' — not active')}
+            {pick(lang, c.it, c.en)}{!d.coverage[c.key] && L(lang, ' — da attivare', ' — not active')}
           </Link>
         ))}
       </div>
@@ -62,10 +64,10 @@ export default async function CrossCheckPage() {
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label={L(lang, 'Smentite ancora in circolo', 'Debunked, still circulating')} value={fmtNumber(d.debunked.length, lang)}
           tone={d.debunked.length ? 'danger' : undefined}
-          hint={d.debunkedWeekly ? L(lang, `fino a ${fmtNumber(d.debunkedWeekly, lang)} menzioni questa settimana`, `up to ${fmtNumber(d.debunkedWeekly, lang)} mentions this week`) : undefined} />
+          hint={d.debunkedWeekly ? pickf(lang, `fino a ${fmtNumber(d.debunkedWeekly, lang)} menzioni questa settimana`, "up to {0} mentions this week", fmtNumber(d.debunkedWeekly, lang)) : undefined} />
         <Tile label={L(lang, 'Temi caldi mai verificati', 'Hot topics never checked')} value={fmtNumber(d.unchecked.length, lang)}
           tone={d.unchecked.length ? 'warn' : undefined}
-          hint={L(lang, `su ${d.topics.length} temi della settimana`, `out of ${d.topics.length} topics this week`)} />
+          hint={pickf(lang, `su ${d.topics.length} temi della settimana`, "out of {0} topics this week", d.topics.length)} />
         <Tile label={L(lang, 'Notizie più avanti dell’evidenza', 'News ahead of evidence')} value={fmtNumber(hype.length, lang)}
           tone={hype.length ? 'warn' : undefined} />
         <Tile label={L(lang, 'Voci ricorrenti in audio', 'Recurring audio voices')} value={fmtNumber(recurring.length, lang)} />
@@ -161,7 +163,7 @@ export default async function CrossCheckPage() {
             <p className="text-xs text-slate-500">
               {d.coverage.podcasts
                 ? L(lang, 'Nessuna trasmissione torna sul tema con regolarità.', 'No show returns to the topic regularly.')
-                : <>{L(lang, 'Attiva i ', 'Turn on ')}<Link href="/podcast" className="text-sky-300 hover:underline">Podcast</Link>.</>}
+                : <>{L(lang, 'Attiva i ', 'Turn on ')}<Link href="/podcast" className="text-sky-300 hover:underline">{tr("Podcast")}</Link>.</>}
             </p>
           )}
         </Section>

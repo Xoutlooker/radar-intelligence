@@ -1,3 +1,4 @@
+import { tr, pickf } from '@/lib/tr';
 import { ExternalLink } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
 import { getLocale } from '@/lib/i18n';
@@ -16,7 +17,7 @@ import { saveEvidenceTermsAction } from './actions';
 // Studi clinici: le evidenze dietro le notizie, e dove le due cose divergono.
 // ---------------------------------------------------------------------------
 
-export const metadata = { title: 'Clinical trials' };
+export const metadata = { title: tr("Clinical trials") };
 // Il primo "Salva e cerca" raccoglie gli studi e li collega alle notizie.
 export const maxDuration = 120;
 
@@ -29,7 +30,7 @@ const statusLabel = (s: string, lang: Lang) => (lang === 'it' ? STATUS_LABEL[s] 
 const phaseText = (n: number, lang: Lang) => (n === 0 ? L(lang, 'senza fase', 'no phase') : n === 0.5 ? L(lang, 'fase 1 precoce', 'early phase 1') : `${L(lang, 'fase', 'phase')} ${n}`);
 
 export default async function TrialsPage() {
-  const lang: Lang = (await getLocale()) === 'it' ? 'it' : 'en';
+  const lang: Lang = await getLocale();
   const project = await getCurrentProject();
   if (!project) return <EmptyState message={L(lang, 'Nessun progetto selezionato.', 'No project selected.')} />;
   const d = await trialsData(project.id);
@@ -66,8 +67,7 @@ export default async function TrialsPage() {
         </form>
         {termNote?.notes.map((n) => (
           <p key={n.input} className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/[0.05] px-3 py-2 text-[11px] text-amber-100">
-            {L(lang, `“${n.input}” non trova studi così com’è: il registro è in inglese e cerca per parole.`,
-              `“${n.input}” finds no trials as written: the registry is in English and searches by keyword.`)}{' '}
+            {pickf(lang, `“${n.input}” non trova studi così com’è: il registro è in inglese e cerca per parole.`, "“{0}” finds no trials as written: the registry is in English and searches by keyword.", n.input)}{' '}
             {n.kept.length
               ? <>{L(lang, 'Seguo invece: ', 'Following instead: ')}{n.kept.map((k) => `${k.term} (${fmtNumber(k.studies, lang)} ${L(lang, 'studi', 'trials')})`).join(', ')}.</>
               : L(lang, 'Nessuna delle sue parole trova studi: prova con il nome di un farmaco o di una condizione in inglese.', 'None of its words finds trials: try a drug or condition name in English.')}

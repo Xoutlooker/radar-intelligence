@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { AlertTriangle } from 'lucide-react';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { aiStatus } from '@/lib/claude';
@@ -52,12 +53,12 @@ export async function BriefFreshness({ latestDate }: { latestDate: string | Date
   // un problema di AI né di cron, e generare un brief non risolverebbe niente.
   const noData = recent === 0;
   const why = noData
-    ? 'Nothing has been collected for this project in the last 30 days, so there is nothing to brief on. Check the keywords and sources in Settings, then use “Refresh now”.'
+    ? tr("Nothing has been collected for this project in the last 30 days, so there is nothing to brief on. Check the keywords and sources in Settings, then use “Refresh now”.")
     : !status.hasKey
-      ? 'No AI key is configured, so it cannot be written.'
+      ? tr("No AI key is configured, so it cannot be written.")
       : status.capReached
-        ? `The spend cap was reached ($${status.spend.toFixed(2)} of $${status.budget}), so the nightly cycle skipped it. Raise the cap in Settings → Budget.`
-        : 'The nightly cycle has not produced it yet — it runs at 07:00. You can generate it now: if the last day was quiet the briefing widens to the last week and says so.';
+        ? trf("The spend cap was reached (${0} of ${1}), so the nightly cycle skipped it. Raise the cap in Settings → Budget.", status.spend.toFixed(2), status.budget)
+        : tr("The nightly cycle has not produced it yet — it runs at 07:00. You can generate it now: if the last day was quiet the briefing widens to the last week and says so.");
 
   return (
     <div className="panel mb-4 border-amber-500/40 px-5 py-4">
@@ -66,14 +67,13 @@ export async function BriefFreshness({ latestDate }: { latestDate: string | Date
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-amber-300">
             {latest
-              ? `Today's brief is missing — the latest one is from ${latest}${
-                daysOld === 1 ? ' (yesterday)' : daysOld && daysOld > 1 ? ` (${daysOld} days old)` : ''}.`
-              : 'No brief has been written yet.'}
+              ? trf("Today's brief is missing — the latest one is from {0}{1}.", latest, daysOld === 1 ? tr(' (yesterday)') : daysOld && daysOld > 1 ? trf(" ({0} days old)", daysOld) : '')
+              : tr("No brief has been written yet.")}
           </p>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{why}</p>
         </div>
         {status.ready && !noData && (
-          <GenerateRefresh endpoint="/api/brief" label="Generate today's brief" busyLabel="Writing the brief…" />
+          <GenerateRefresh endpoint="/api/brief" label={tr("Generate today's brief")} busyLabel={tr("Writing the brief…")} />
         )}
       </div>
     </div>

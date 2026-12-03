@@ -1,4 +1,5 @@
 'use client';
+import { tr, uiLocale } from '@/lib/tr';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -25,7 +26,7 @@ export function CountUp({ value, duration = 1600 }: { value: number; duration?: 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value, duration]);
-  return <>{n.toLocaleString('en-US')}</>;
+  return <>{n.toLocaleString(uiLocale())}</>;
 }
 
 /** Ritarda l'avvio di un'animazione CSS finché la slide non è in scena. */
@@ -214,7 +215,7 @@ export function SolarSystem({ topics, projectName }: {
     <div className="relative size-full">
       <canvas ref={ref} className="size-full" />
       <div className="pointer-events-none absolute inset-x-0 bottom-[8%] text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-sky-500/70">at the centre</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-sky-500/70">{tr("at the centre")}</p>
         <p className="mt-1 text-2xl font-black tracking-tight text-slate-100 lg:text-4xl">{projectName}</p>
       </div>
     </div>
@@ -372,10 +373,10 @@ export function AuthorPyramidChart({ tiers }: {
                 transition: `width 1.2s cubic-bezier(0.22, 1, 0.36, 1) ${i * 0.12}s`,
                 opacity: 0.9,
               }}>
-              {t.sharePct}% of reach
+              {t.sharePct}{tr("% of reach")}
             </span>
             <span className="w-28 shrink-0 text-sm text-slate-500">
-              {t.authors.toLocaleString('en-US')} {t.authors === 1 ? 'voice' : 'voices'}
+              {t.authors.toLocaleString(uiLocale())} {t.authors === 1 ? 'voice' : 'voices'}
             </span>
           </div>
         );

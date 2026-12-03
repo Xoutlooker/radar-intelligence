@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { cookies } from 'next/headers';
 import { getCurrentProject, mediaData } from '@/lib/data';
 import { PageHeader, MentionCard, EmptyState, fmtDate } from '@/components/ui';
@@ -7,7 +8,7 @@ import { ExternalLink } from 'lucide-react';
 import { TranslateBar } from '@/components/translate-bar';
 import { translateMentions, TRANSLATE_LANGS, type Translated } from '@/lib/translate';
 
-export const metadata = { title: 'Media' };
+export const metadata = { title: tr("Media") };
 
 export default async function MediaPage() {
   const t = await getT();
@@ -31,7 +32,7 @@ export default async function MediaPage() {
         <div className="flex flex-col gap-4 lg:col-span-2">
           {data.stories.length > 0 && (
             <section>
-              <h2 className="mb-2 text-sm font-semibold text-slate-300">Top stories</h2>
+              <h2 className="mb-2 text-sm font-semibold text-slate-300">{tr("Top stories")}</h2>
               <div className="flex flex-col gap-3">
                 {data.stories.map((story) => {
                   const items = data.storyMentions.filter((m) => m.storyId === story.id);
@@ -54,7 +55,7 @@ export default async function MediaPage() {
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-2 text-[11px] text-slate-600">{items.length} articles</p>
+                      <p className="mt-2 text-[11px] text-slate-600">{items.length} {tr("articles")}</p>
                     </article>
                   );
                 })}
@@ -63,21 +64,21 @@ export default async function MediaPage() {
           )}
 
           <section>
-            <h2 className="mb-2 text-sm font-semibold text-slate-300">All news</h2>
+            <h2 className="mb-2 text-sm font-semibold text-slate-300">{tr("All news")}</h2>
             <div className="flex flex-col gap-2">
               {data.news.length
                 ? data.news.map((m) => <MentionCard key={m.id} m={m} translated={translations.get(m.id)} />)
-                : <EmptyState message="No news collected in the last 7 days." />}
+                : <EmptyState message={tr("No news collected in the last 7 days.")} />}
             </div>
           </section>
         </div>
 
         <aside>
           <section className="panel sticky top-6 px-5 py-4">
-            <h2 className="mb-3 text-sm font-semibold text-slate-300">Most active outlets</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Most active outlets")}</h2>
             {data.topOutlets.length
               ? <HBars items={data.topOutlets.map((o) => ({ label: o.community ?? '?', value: Number(o.n) }))} color="#f59e0b" />
-              : <p className="text-sm text-slate-500">No data.</p>}
+              : <p className="text-sm text-slate-500">{tr("No data.")}</p>}
           </section>
         </aside>
       </div>

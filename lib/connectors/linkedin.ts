@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -12,10 +13,10 @@ type LiPost = {
 
 export const linkedin: Connector = {
   id: 'linkedin',
-  label: 'LinkedIn (page)',
+  label: tr("LinkedIn (page)"),
   tier: 'premium',
   enabled: () => Boolean(cfg('LINKEDIN_ACCESS_TOKEN') && cfg('LINKEDIN_ORG_ID')),
-  disabledReason: 'Requires LinkedIn Access Token and Organization ID (Community Management API): enter them here',
+  disabledReason: tr("Requires LinkedIn Access Token and Organization ID (Community Management API): enter them here"),
   async fetchMentions() {
     const orgId = cfg('LINKEDIN_ORG_ID')!;
     const author = encodeURIComponent(`urn:li:organization:${orgId}`);

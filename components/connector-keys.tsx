@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useState } from 'react';
 import { KeyRound, Check, X } from 'lucide-react';
@@ -34,7 +35,7 @@ export function ConnectorKeys({ connectorId, fields }: {
         }`}
       >
         {configured ? <Check className="size-3" /> : <KeyRound className="size-3" />}
-        {configured ? 'Keys set · edit' : 'Enter API keys'}
+        {configured ? tr("Keys set · edit") : tr("Enter API keys")}
       </button>
 
       {open && (
@@ -49,7 +50,7 @@ export function ConnectorKeys({ connectorId, fields }: {
                 {f.label}
                 {f.hint && <span className="ml-1 font-normal text-slate-600">· {f.hint}</span>}
                 {f.set && f.fromEnv && (
-                  <span className="ml-1 font-normal text-amber-500/80">· attiva da variabile d’ambiente</span>
+                  <span className="ml-1 font-normal text-amber-500/80">{tr("· attiva da variabile d’ambiente")}</span>
                 )}
               </span>
               <input
@@ -58,28 +59,28 @@ export function ConnectorKeys({ connectorId, fields }: {
                 autoComplete="off"
                 spellCheck={false}
                 defaultValue={f.secret ? '' : (f.display ?? '')}
-                placeholder={f.secret ? (f.set ? `${f.display ?? 'set'} · leave blank to keep` : 'paste the value') : 'paste the value'}
+                placeholder={f.secret ? (f.set ? trf("{0} · leave blank to keep", f.display ?? 'set') : tr("paste the value")) : tr("paste the value")}
                 className="w-full rounded-md border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1.5 text-xs outline-none placeholder:text-slate-600 focus:border-sky-500/50"
               />
             </label>
           ))}
           <div className="flex items-center gap-2 pt-1">
             <SubmitButton
-              pendingLabel="Saving…"
+              pendingLabel={tr("Saving…")}
               className="rounded-md bg-sky-500 px-3 py-1 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
             >
-              Save keys
+              {tr("Save keys")}
             </SubmitButton>
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-slate-500 transition hover:text-slate-300"
             >
-              <X className="size-3" /> Cancel
+              <X className="size-3" /> {tr("Cancel")}
             </button>
           </div>
           <p className="text-[10px] leading-relaxed text-slate-600">
-            Keys are stored encrypted and apply to the whole account. They are never shown in clear text.
+            {tr("Keys are stored encrypted and apply to the whole account. They are never shown in clear text.")}
           </p>
         </form>
       )}

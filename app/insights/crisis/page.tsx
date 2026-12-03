@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
 import { crisisAnatomy } from '@/lib/insights';
 import { conversationForecast } from '@/lib/forecast';
@@ -6,7 +7,7 @@ import { getT } from '@/lib/i18n';
 import { RiskGauge, ConversationForecastChart } from '@/components/insight-charts';
 import { ExternalLink, TrendingUp, TrendingDown, Minus, AlertTriangle } from 'lucide-react';
 
-export const metadata = { title: 'Crisis radar' };
+export const metadata = { title: tr("Crisis radar") };
 
 const CONF_STYLE: Record<string, string> = {
   high: 'bg-emerald-500/15 text-emerald-300',
@@ -14,9 +15,9 @@ const CONF_STYLE: Record<string, string> = {
   low: 'bg-slate-500/15 text-slate-400',
 };
 const CONF_HINT: Record<string, string> = {
-  high: 'enough history and a clear enough pace to trust the line',
-  medium: 'the pace is there, but noisy — read the band, not the line',
-  low: 'too little data for the trend to mean much — shown for context only',
+  high: tr("enough history and a clear enough pace to trust the line"),
+  medium: tr("the pace is there, but noisy — read the band, not the line"),
+  low: tr("too little data for the trend to mean much — shown for context only"),
 };
 
 export default async function CrisisInsightPage() {
@@ -30,11 +31,11 @@ export default async function CrisisInsightPage() {
     <>
       <PageHeader
         title={t('ins.crisis.title', 'Crisis radar & peak anatomy')}
-        info="A risk gauge, the anatomy of the biggest volume/sentiment spike in the window, and a statistical projection of where volume and negativity are heading if the recent pace continues. Data: your analyzed mentions. Period: risk and peak over the last 14 days, projection over the last 30. Source: your collected mentions across all active sources. No AI involved — everything here is arithmetic on your own data."
-        subtitle="One risk number, the autopsy of the biggest spike, and where the trend leads if nothing changes — with an early warning if negativity is climbing fast enough to matter."
+        info={tr("A risk gauge, the anatomy of the biggest volume/sentiment spike in the window, and a statistical projection of where volume and negativity are heading if the recent pace continues. Data: your analyzed mentions. Period: risk and peak over the last 14 days, projection over the last 30. Source: your collected mentions across all active sources. No AI involved — everything here is arithmetic on your own data.")}
+        subtitle={tr("One risk number, the autopsy of the biggest spike, and where the trend leads if nothing changes — with an early warning if negativity is climbing fast enough to matter.")}
       />
       {!peak ? (
-        <EmptyState message="Not enough data in the last 14 days to assess risk." />
+        <EmptyState message={tr("Not enough data in the last 14 days to assess risk.")} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
           <section className="panel flex flex-col items-center justify-center px-5 py-6">
@@ -53,17 +54,17 @@ export default async function CrisisInsightPage() {
           </section>
 
           <section className="panel px-5 py-5">
-            <h2 className="text-sm font-semibold text-slate-300">Peak anatomy</h2>
+            <h2 className="text-sm font-semibold text-slate-300">{tr("Peak anatomy")}</h2>
             <p className="mb-3 mt-1 text-xs text-slate-500">
-              Biggest day: <span className="text-slate-300">{fmtDate(peak.day)}</span> ·{' '}
-              <span className="text-slate-300">{peak.volume} mentions</span> ·{' '}
-              <span className={peak.negShare > 30 ? 'text-red-400' : 'text-slate-400'}>{peak.negShare}% negative</span> ·{' '}
-              avg sentiment <span className="text-slate-300">{peak.sentiment}</span>
+              {tr("Biggest day:")} <span className="text-slate-300">{fmtDate(peak.day)}</span> ·{' '}
+              <span className="text-slate-300">{peak.volume} {tr("mentions")}</span> ·{' '}
+              <span className={peak.negShare > 30 ? 'text-red-400' : 'text-slate-400'}>{peak.negShare}{tr("% negative")}</span> ·{' '}
+              {tr("avg sentiment")} <span className="text-slate-300">{peak.sentiment}</span>
             </p>
 
             {peak.topics.length > 0 && (
               <div className="mb-4">
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-600">What drove it — topics</p>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-600">{tr("What drove it — topics")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {peak.topics.map((t) => (
                     <span key={t.topic} className="rounded-full bg-sky-500/10 px-2 py-0.5 text-xs text-sky-300">{t.topic} · {t.n}</span>
@@ -74,7 +75,7 @@ export default async function CrisisInsightPage() {
 
             {peak.content.length > 0 && (
               <div>
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-600">Content that weighed most</p>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-600">{tr("Content that weighed most")}</p>
                 <div className="flex flex-col gap-1.5">
                   {peak.content.map((m, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs">
@@ -110,13 +111,12 @@ export default async function CrisisInsightPage() {
                 : forecast.volumeTrend === 'falling' ? <TrendingDown className="size-3" />
                   : <Minus className="size-3" />}
               {forecast.volumeTrend === 'flat'
-                ? 'steady pace'
+                ? tr("steady pace")
                 : `${forecast.volumePctPerWeek > 0 ? '+' : ''}${forecast.volumePctPerWeek}%/week`}
             </span>
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${CONF_STYLE[forecast.confidence]}`}
               title={CONF_HINT[forecast.confidence]}>
-              {forecast.confidence} confidence
-            </span>
+              {forecast.confidence} {tr("confidence")}</span>
           </div>
           <p className="mb-3 text-xs leading-relaxed text-slate-500">
             {t('ins.crisis.forecast.subtitle',
@@ -128,8 +128,8 @@ export default async function CrisisInsightPage() {
               <AlertTriangle className="size-4 shrink-0 text-amber-400" />
               <p className="text-sm text-amber-200">
                 {t('ins.crisis.forecast.warning', 'Negative share has been climbing steadily.')}{' '}
-                At this pace it would cross <span className="font-semibold">{forecast.negShareWarning.thresholdPct}%</span> around{' '}
-                <span className="font-semibold">{fmtDate(forecast.negShareWarning.etaDay)}</span> — worth watching before it gets there.
+                {tr("At this pace it would cross")} <span className="font-semibold">{forecast.negShareWarning.thresholdPct}%</span> {tr("around")}{' '}
+                <span className="font-semibold">{fmtDate(forecast.negShareWarning.etaDay)}</span> {tr("— worth watching before it gets there.")}
               </p>
             </div>
           )}
