@@ -3,6 +3,7 @@ import type { Connector, ListeningQuery, RawMention } from './types';
 import { fetchText, stripHtml, truncate } from './util';
 import { isPrint, outletFor } from '@/lib/hu-media';
 import { fold, hasTermFolded } from '@/lib/text-match';
+import { episodeKey, parseDuration, showCommunity } from '@/lib/podcast-feed';
 
 // Feed RSS/Atom personalizzati: qualsiasi sito che espone un feed
 // (testate, blog, Google Alerts, subreddit, canali YouTube…).
@@ -41,6 +42,8 @@ export function setRssFeeds(feeds: string[]) {
 type RssItem = {
   title?: unknown; link?: unknown; pubDate?: string; description?: unknown;
   'content:encoded'?: unknown; guid?: unknown; 'dc:creator'?: unknown; author?: unknown;
+  // Podcast
+  enclosure?: unknown; 'itunes:duration'?: unknown; 'itunes:summary'?: unknown;
   // Atom
   updated?: string; published?: string; summary?: unknown; content?: unknown; id?: string;
 };
@@ -74,6 +77,17 @@ function cleanByline(s: string): string {
   return s.includes('@') ? '' : s.slice(0, 120);
 }
 
+/** A melléklet hangfájl? Akkor a címe; az enclosure lehet egy vagy több elem. */
+function audioEnclosure(enc: unknown): string | null {
+  const list = Array.isArray(enc) ? enc : enc ? [enc] : [];
+  for (const e of list as Record<string, unknown>[]) {
+    const u = String(e?.['@_url'] ?? '');
+    const t = String(e?.['@_type'] ?? '');
+    if (/^https?:\/\//i.test(u) && (t.startsWith('audio/') || (!t && /\.(mp3|m4a|aac|ogg|opus|wav)(\?|$)/i.test(u)))) return u;
+  }
+  return null;
+}
+
 async function fetchFeed(url: string): Promise<RawMention[]> {
   const xml = await fetchText(url);
   const parsed = new XMLParser({ ignoreAttributes: false }).parse(xml);
@@ -96,6 +110,24 @@ async function fetchFeed(url: string): Promise<RawMention[]> {
     const date = it.pubDate ?? it.published ?? it.updated;
     // Szerző: az újságíró, ha a csatorna megadja (dc:creator, Atom author), különben a lap.
     const byline = cleanByline(stripHtml(text(it['dc:creator']) || text((it.author as { name?: unknown } | undefined)?.name ?? it.author)));
+    // Podcast-epizód: hangfájl a mellékletben. Saját forrás ("podcast"), és a
+    // podcastoldal formájában ("Műsor · 60 perc") jelenik meg.
+    const audio = audioEnclosure(it.enclosure);
+    if (audio) {
+      const durationSec = parseDuration(it['itunes:duration']);
+      const summary = body || stripHtml(text(it['itunes:summary']));
+      return {
+        source: 'podcast',
+        externalId: episodeKey(url, text(it.guid) || audio),
+        url: link && /^https?:/i.test(link) ? link : audio,
+        title,
+        content: truncate(summary || title, 1000),
+        author: feedTitle,
+        community: showCommunity(feedTitle, durationSec),
+        publishedAt: date ? new Date(date) : new Date(),
+        media: { url: audio, durationSec, feedUrl: url, show: feedTitle },
+      } satisfies RawMention;
+    }
     return {
       source,
       externalId: link || `${feedHost}:${title}`,
@@ -138,7 +170,7 @@ const FILTER = process.env.RSS_FILTER !== '0';
  */
 const FEED_TTL_MS = 120_000;
 const feedCache = new Map<string, { at: number; items: Promise<RawMention[]> }>();
-function fetchFeedCached(url: string): Promise<RawMention[]> {
+export function fetchFeedCached(url: string): Promise<RawMention[]> {
   const hit = feedCache.get(url);
   if (hit && Date.now() - hit.at < FEED_TTL_MS) return hit.items;
   const items = fetchFeed(url);

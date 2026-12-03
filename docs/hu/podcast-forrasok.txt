@@ -1,0 +1,69 @@
+# Magyar podcastok a Radarhoz – másold be a projekt "RSS/Atom feeds" mezőjébe
+# (az RSS-források mellé). A Radar a hangfájl-melléklet alapján felismeri,
+# hogy podcastról van szó.
+# A # kezdetű sorokat a Radar figyelmen kívül hagyja.
+# Ellenőrizve: 2026-12-03 (mindegyiknek volt epizódja az elmúlt 30 napban).
+# Zárójelben: heti epizódszám és átlagos hossz – ebből jön az átirat költsége.
+# Összesen nagyjából heti 80 óra hanganyag.
+
+# Közélet, politika
+# Partizán (heti ~4, ~70 perc)
+https://media.rss.com/partizan-podcast/feed.xml
+# Kontroll (heti ~10, ~60 perc)
+https://anchor.fm/s/fc477280/podcast/rss
+# ATV – Egyenes Beszéd (heti ~20, ~12 perc)
+https://anchor.fm/s/fd32b95c/podcast/rss
+# Telex – Vezető (heti ~1, ~37 perc)
+https://anchor.fm/s/11788b2ac/podcast/rss
+# Telex – Téma (heti ~1, ~58 perc)
+https://anchor.fm/s/116ba022c/podcast/rss
+# Telex After (kéthetente, ~68 perc)
+https://anchor.fm/s/44ac05f0/podcast/rss
+# 444 podcastek (heti ~2, ~56 perc)
+https://www.omnycontent.com/d/playlist/d8df8f59-7dc7-4c59-be78-aea00114ae64/5643256c-50ca-4b83-bd76-aead00d561e1/31d0efea-4591-440a-8088-aead00d561fd/podcast.rss
+# 24.hu – Ziccer (heti ~1, ~62 perc)
+https://feeds.simplecast.com/NBIWhsMJ
+# 24.hu – Háromharmad (heti ~1, ~62 perc)
+https://feeds.simplecast.com/UqtvDmAX
+# 24.hu – Della (heti ~1, ~49 perc)
+https://feeds.simplecast.com/FpGKSwHh
+# HVG podcastok, az összes műsor (heti ~8, ~21 perc)
+https://feeds.soundcloud.com/users/soundcloud:users:278976648/sounds.rss
+# Magyar Hang podcastok (heti ~4, ~55 perc)
+https://anchor.fm/s/804f3334/podcast/rss
+# Magyar Hang – Flaszter (heti ~1, ~58 perc)
+https://anchor.fm/s/4250863c/podcast/rss
+# Válasz Online – HetiVálasz (heti ~1, ~64 perc)
+https://rss.libsyn.com/shows/234224/destinations/1734209.xml
+# Index – Kibeszélő (heti ~1, ~31 perc)
+https://feeds.megaphone.fm/kibeszelo
+# Szélsőközép (heti ~5, ~97 perc)
+https://szelsokozep-feed-06c8bb.gitlab.io/derived/rss.xml
+
+# Rádió
+# Klubrádió – Megbeszéljük (heti ~6, ~87 perc)
+https://www.klubradio.hu/rss/podcast/megbeszeljuk-53
+# Klubrádió – Reggeli személy (heti ~5, ~41 perc)
+https://www.klubradio.hu/rss/podcast/reggeli-szemely-25
+# Klubrádió – Hetes Stúdió (heti ~1, ~51 perc)
+https://www.klubradio.hu/rss/podcast/hetes-studio-megbeszeljuk-a-hetet-28
+# Inforádió – Aréna (heti ~5)
+https://infostart.hu/assets/static/podcast/inforadio_arena_rss.xml
+# Inforádió – Napinfó (heti ~7)
+https://infostart.hu/inforadio/napinfo/rss
+# Kossuth Rádió – Napközben (heti ~5, ~23 perc)
+https://anchor.fm/s/827272e8/podcast/rss
+# Kossuth Rádió – Felkelő (heti ~20, ~10 perc)
+https://anchor.fm/s/117401470/podcast/rss
+
+# Gazdaság
+# Portfolio Checklist (heti ~6, ~30 perc)
+https://www.omnycontent.com/d/playlist/9c1a4b9e-f661-4da4-8ca4-af3900d468eb/0c111983-0de7-4e97-91ff-af430096bc95/a474f850-60df-429f-b929-af430096bcb5/podcast.rss
+# Portfolio (heti ~7, ~34 perc)
+https://www.omnycontent.com/d/playlist/9c1a4b9e-f661-4da4-8ca4-af3900d468eb/2b9b9155-6b7a-4313-8ca5-af7e00f4a600/c04990c0-654b-43f5-9e16-af7e00f4a60e/podcast.rss
+# Inforádió – Vállalatok és Piacok (heti ~1)
+https://infostart.hu/inforadio/vallalatok-es-piacok/rss
+
+# Tudomány, technológia
+# Qubit Podcast (heti ~1, ~64 perc)
+https://www.omnycontent.com/d/playlist/d8df8f59-7dc7-4c59-be78-aea00114ae64/aa6f325d-2032-4871-b21f-b07600d8e94a/d78d1e6e-e147-4fc9-91ed-b07600d8e987/podcast.rss

@@ -45,6 +45,8 @@ export const SOURCE_KIND: Record<string, MentionKind> = {
   googlenews: 'article', gdelt: 'article', newsapi: 'article', rss: 'article', upload: 'article', 'sec-edgar': 'article',
   // Nyomtatott lapok: online kiadásuk (RSS, lib/hu-media.ts) és feltöltött e-lap PDF.
   print: 'article',
+  // Podcast-csatornák epizódjai (RSS mellékelt hangfájllal); a szöveg a leírás, majd az átirat.
+  podcast: 'article',
   reddit: 'post', bluesky: 'post', mastodon: 'post', hackernews: 'post', youtube: 'post',
   x: 'post', telegram: 'post', instagram: 'post', facebook: 'post', tiktok: 'post',
   linkedin: 'post', linkedin_web: 'post', stackexchange: 'post', github: 'post', discord: 'post',
@@ -64,7 +66,7 @@ export const kindOf = (source: string): MentionKind => SOURCE_KIND[source] ?? 'p
  */
 export type SourceCategory = 'general' | 'tech' | 'social' | 'video' | 'audio' | 'finance' | 'academic';
 export const SOURCE_CATEGORY: Record<string, SourceCategory> = {
-  googlenews: 'general', gdelt: 'general', newsapi: 'general', rss: 'general', print: 'general',
+  googlenews: 'general', gdelt: 'general', newsapi: 'general', rss: 'general', print: 'general', podcast: 'audio',
   hackernews: 'tech', stackexchange: 'tech', github: 'tech',
   reddit: 'social', bluesky: 'social', mastodon: 'social', x: 'social',
   instagram: 'social', facebook: 'social', tiktok: 'social', telegram: 'social',
@@ -152,6 +154,10 @@ export const SOURCE_META: Record<string, { label: string; color: string; note?: 
   newsdata: {
     label: 'NewsData.io', color: '#6366f1',
     note: 'News from 100,000+ outlets in 80+ languages. Free key, 200 credits a day, commercial use allowed. One search per project per collection (10 articles, a 100-character boolean query); the remaining terms rotate on the next run. Full text is not in the free plan: articles are enriched afterwards like the others.',
+  },
+  podcast: {
+    label: 'Podcasts', color: '#e11d48',
+    note: 'Episodes of the podcast feeds in your RSS list (any feed whose items carry an audio file). The episode description is matched at once; when speech-to-text is configured (STT_*), the audio is transcribed and every place your terms are said out loud is found, with its timestamp.',
   },
   podcastindex: {
     label: 'Podcast Index', color: '#f43f5e',

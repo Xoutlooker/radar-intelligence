@@ -304,6 +304,27 @@ const DDL = [
     fetched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (entity_id, date)
   )`,
+  // Podcast-epizódok átirata: egy epizód egyszer íródik át, akárhány projekt
+  // figyeli is a csatornát (lib/podcast-transcribe.ts).
+  `CREATE TABLE IF NOT EXISTS podcast_episodes (
+    id SERIAL PRIMARY KEY,
+    episode_key TEXT NOT NULL UNIQUE,
+    feed_url TEXT NOT NULL,
+    show TEXT NOT NULL,
+    title TEXT NOT NULL,
+    link TEXT,
+    audio_url TEXT NOT NULL,
+    published_at TIMESTAMPTZ NOT NULL,
+    duration_sec INTEGER,
+    status TEXT NOT NULL DEFAULT 'pending',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    segments JSONB,
+    minutes REAL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    transcribed_at TIMESTAMPTZ
+  )`,
+  `CREATE INDEX IF NOT EXISTS podcast_episodes_status ON podcast_episodes (status, published_at DESC)`,
   `CREATE TABLE IF NOT EXISTS wiki_pages (
     id SERIAL PRIMARY KEY,
     project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,

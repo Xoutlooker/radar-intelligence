@@ -100,7 +100,7 @@ export const NAV_TABS: NavLink[] = [
   { href: '/people', label: 'People', key: 'nav.people', icon: UserRound },
   { href: '/verifiche', label: 'Fact checks', key: 'nav.factchecks', icon: SearchCheck, also: ['fact check', 'bufale', 'debunk'] },
   { href: '/evidenze', label: 'Clinical trials', key: 'nav.trials', icon: FlaskConical, also: ['clinicaltrials', 'studi clinici', 'farmaci'] },
-  { href: '/podcast', label: 'Podcasts', key: 'nav.podcasts', icon: Podcast, also: ['audio', 'episodi'] },
+  { href: '/podcast', label: 'Podcasts', key: 'nav.podcasts', icon: Podcast, also: ['audio', 'episodi', 'podcast', 'átirat', 'adás', 'rádió'] },
 ];
 
 /** Tutto ciò che la ricerca rapida può aprire. */

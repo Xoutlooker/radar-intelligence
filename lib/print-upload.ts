@@ -12,8 +12,7 @@
 import { createHash } from 'node:crypto';
 import { getDb, getMeta, setMeta } from '@/lib/db';
 import { mentions, type projects } from '@/lib/db/schema';
-import { compilePlan, queriesMatching, validatePlan } from '@/lib/query-plan';
-import { fold, hasTermFolded } from '@/lib/text-match';
+import { projectFilter } from '@/lib/project-filter';
 import { excerptAround, truncate } from '@/lib/connectors/util';
 import { readPrintPdf, type PrintArticle } from '@/lib/print-pdf';
 
@@ -33,33 +32,6 @@ export type PrintUploadResult = {
 
 const MAX_ARTICLE_CHARS = 20_000;
 const HISTORY = 50;
-
-/** A projekt szűrője: lekérdezési terv, vagy kulcsszavak + kötelező/kizáró szavak. */
-function projectFilter(project: Project) {
-  const plan = project.queryPlan ? validatePlan(project.queryPlan).plan : null;
-  const compiled = plan ? compilePlan(plan) : null;
-  const any = project.keywords ?? [];
-  const all = project.allTerms ?? [];
-  const exclude = project.excludeTerms ?? [];
-  return {
-    compiled,
-    /** A cikk illeszkedik? És ha igen, melyik kifejezés miatt (a kivonathoz). */
-    match(text: string): { ok: boolean; term?: string; queryIds: string[] } {
-      if (compiled) {
-        const queryIds = queriesMatching(compiled, text);
-        const t = fold(text);
-        const term = compiled.flatMap((q) => q.anchor).find((x) => hasTermFolded(t, x));
-        return { ok: queryIds.length > 0, term, queryIds };
-      }
-      const t = fold(text);
-      const term = any.find((x) => hasTermFolded(t, x));
-      const ok = (any.length === 0 || Boolean(term))
-        && all.every((x) => hasTermFolded(t, x))
-        && !exclude.some((x) => hasTermFolded(t, x));
-      return { ok, term, queryIds: [] };
-    },
-  };
-}
 
 function toRow(project: Project, a: PrintArticle, i: number, fileKey: string, outlet: string, publishedAt: Date, term: string | undefined, queryIds: string[]) {
   const body = a.text.slice(0, MAX_ARTICLE_CHARS);
