@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { collect, fetchJson, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -39,10 +40,10 @@ async function hashtagMedia(tag: string): Promise<RawMention[]> {
 
 export const instagram: Connector = {
   id: 'instagram',
-  label: 'Instagram',
+  label: tr("Instagram"),
   tier: 'premium',
   enabled: () => Boolean(cfg('META_ACCESS_TOKEN') && cfg('INSTAGRAM_USER_ID')),
-  disabledReason: 'Requires Meta Access Token and Instagram User ID (Business account + Meta app): enter them here',
+  disabledReason: tr("Requires Meta Access Token and Instagram User ID (Business account + Meta app): enter them here"),
   async fetchMentions(q) {
     const tags = [...new Set(
       q.anyTerms.map((k) => k.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()).filter((t) => t.length >= 3),

@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { collect, excerptAround, stripHtml, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -99,10 +100,10 @@ async function search(term: string, key: string, secret: string): Promise<RawMen
 
 export const podcastIndex: Connector = {
   id: 'podcastindex',
-  label: 'Podcast Index',
+  label: tr("Podcast Index"),
   tier: 'freekey',
   enabled: () => Boolean(cfg('PODCASTINDEX_API_KEY') && cfg('PODCASTINDEX_API_SECRET')),
-  disabledReason: 'Missing PODCASTINDEX_API_KEY / PODCASTINDEX_API_SECRET (free at api.podcastindex.org)',
+  disabledReason: tr("Missing PODCASTINDEX_API_KEY / PODCASTINDEX_API_SECRET (free at api.podcastindex.org)"),
   async fetchMentions(q) {
     const key = cfg('PODCASTINDEX_API_KEY');
     const secret = cfg('PODCASTINDEX_API_SECRET');

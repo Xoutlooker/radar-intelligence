@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { fetchJson, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -13,10 +14,10 @@ type VideoStats = { id: string; statistics?: { viewCount?: string; likeCount?: s
 
 export const youtube: Connector = {
   id: 'youtube',
-  label: 'YouTube',
+  label: tr("YouTube"),
   tier: 'freekey',
   enabled: () => Boolean(cfg('YOUTUBE_API_KEY')),
-  disabledReason: 'Requires a YouTube API key (free from Google Cloud Console): enter it here',
+  disabledReason: tr("Requires a YouTube API key (free from Google Cloud Console): enter it here"),
   async fetchMentions(q) {
     const key = cfg('YOUTUBE_API_KEY')!;
     const out: RawMention[] = [];

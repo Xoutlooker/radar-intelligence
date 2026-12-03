@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, ListeningQuery, RawMention } from './types';
 import { truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -170,10 +171,10 @@ export async function listTalkwalkerTopics(projectId: string): Promise<{ id: str
 
 export const talkwalker: Connector = {
   id: 'talkwalker',
-  label: 'Talkwalker (API)',
+  label: tr("Talkwalker (API)"),
   tier: 'premium',
   enabled: () => Boolean(cfg('TALKWALKER_ACCESS_TOKEN')),
-  disabledReason: 'Requires a Talkwalker API token: ask your Customer Success Manager for a read_only token, then enter it here',
+  disabledReason: tr("Requires a Talkwalker API token: ask your Customer Success Manager for a read_only token, then enter it here"),
   async fetchMentions(q) {
     const token = cfg('TALKWALKER_ACCESS_TOKEN');
     if (!token) return [];

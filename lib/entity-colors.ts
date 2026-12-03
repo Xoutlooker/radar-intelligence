@@ -1,3 +1,4 @@
+import { tr } from './tr';
 /**
  * Palette categorica delle entità di benchmark. Vive fuori da components/charts.tsx
  * perché quel file è 'use client': una funzione esportata da lì non è
@@ -45,18 +46,18 @@ export const PALETTES: Record<PaletteId, {
   label: string; use: string; colors: string[];
 }> = {
   categorical: {
-    label: 'Identità',
-    use: 'Serie diverse fra loro: canali, persone, temi. Il colore dice CHI, non quanto.',
+    label: tr("Identità"),
+    use: tr("Serie diverse fra loro: canali, persone, temi. Il colore dice CHI, non quanto."),
     colors: ENTITY_COLORS,
   },
   sequential: {
-    label: 'Intensità',
-    use: 'Una sola grandezza che cresce: classifiche, volumi. Dal chiaro allo scuro.',
+    label: tr("Intensità"),
+    use: tr("Una sola grandezza che cresce: classifiche, volumi. Dal chiaro allo scuro."),
     colors: ['#c6e0f9', '#a3cbf4', '#7fb5ef', '#5c9fea', '#3987e5', '#2e6bb0'],
   },
   diverging: {
-    label: 'Polarità',
-    use: 'Qualcosa che ha due versi opposti attorno a uno zero: sentiment, variazioni.',
+    label: tr("Polarità"),
+    use: tr("Qualcosa che ha due versi opposti attorno a uno zero: sentiment, variazioni."),
     colors: ['#d24b3f', '#e0836f', '#94a3b8', '#5bb98c', '#199e70'],
   },
 };

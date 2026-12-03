@@ -1,5 +1,6 @@
 'use server';
 
+import { tr } from '@/lib/tr';
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -226,11 +227,11 @@ export async function deleteProject(_prev: ActionResult, formData: FormData): Pr
   if (!(await assertCanEdit(id))) return { ok: false, msg: 'You cannot edit this project.' };
 
   const password = String(formData.get('password') ?? '');
-  if (!password) return { ok: false, msg: 'Enter your account password to confirm.' };
+  if (!password) return { ok: false, msg: tr("Enter your account password to confirm.") };
   if (!verifyPasswordHash(password, user.passwordHash)) return { ok: false, msg: 'Incorrect password. Nothing was deleted.' };
 
   const all = await db.select({ id: projects.id }).from(projects);
-  if (all.length <= 1) return { ok: false, msg: 'This is the only project: Radar needs at least one.' };
+  if (all.length <= 1) return { ok: false, msg: tr("This is the only project: Radar needs at least one.") };
 
   await db.delete(projects).where(eq(projects.id, id));
   revalidatePath('/', 'layout');

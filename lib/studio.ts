@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { studioCharts } from '@/lib/db/schema';
@@ -84,45 +85,45 @@ export type StudioResult = {
 // --- Il catalogo -----------------------------------------------------------
 
 const MENTION_DIMENSIONS: Field[] = [
-  { id: 'day', label: 'Giorno', role: 'dimension', hint: 'la data di pubblicazione, giorno per giorno' },
-  { id: 'week', label: 'Settimana', role: 'dimension', hint: 'aggrega per settimana: meno rumore del giorno' },
-  { id: 'month', label: 'Mese', role: 'dimension', hint: 'aggrega per mese: la vista da lontano' },
-  { id: 'hour', label: 'Ora del giorno', role: 'dimension', hint: 'da 0 a 23: quando esce e quando funziona' },
-  { id: 'weekday', label: 'Giorno della settimana', role: 'dimension', hint: 'lunedì…domenica' },
-  { id: 'source', label: 'Fonte', role: 'dimension', hint: 'la piattaforma o la testata' },
-  { id: 'author', label: 'Autore', role: 'dimension' },
-  { id: 'community', label: 'Community', role: 'dimension' },
-  { id: 'language', label: 'Lingua', role: 'dimension' },
-  { id: 'sentiment', label: 'Sentiment', role: 'dimension', hint: 'positivo / neutro / negativo' },
-  { id: 'emotion', label: 'Emozione', role: 'dimension' },
-  { id: 'kind', label: 'Tipo', role: 'dimension', hint: 'articolo o post' },
+  { id: 'day', label: tr("Giorno"), role: 'dimension', hint: tr("la data di pubblicazione, giorno per giorno") },
+  { id: 'week', label: tr("Settimana"), role: 'dimension', hint: tr("aggrega per settimana: meno rumore del giorno") },
+  { id: 'month', label: tr("Mese"), role: 'dimension', hint: tr("aggrega per mese: la vista da lontano") },
+  { id: 'hour', label: tr("Ora del giorno"), role: 'dimension', hint: tr("da 0 a 23: quando esce e quando funziona") },
+  { id: 'weekday', label: tr("Giorno della settimana"), role: 'dimension', hint: 'lunedì…domenica' },
+  { id: 'source', label: tr("Fonte"), role: 'dimension', hint: tr("la piattaforma o la testata") },
+  { id: 'author', label: tr("Autore"), role: 'dimension' },
+  { id: 'community', label: tr("Community"), role: 'dimension' },
+  { id: 'language', label: tr("Lingua"), role: 'dimension' },
+  { id: 'sentiment', label: tr("Sentiment"), role: 'dimension', hint: tr("positivo / neutro / negativo") },
+  { id: 'emotion', label: tr("Emozione"), role: 'dimension' },
+  { id: 'kind', label: tr("Tipo"), role: 'dimension', hint: tr("articolo o post") },
   {
-    id: 'country', label: 'Paese', role: 'dimension',
-    hint: 'da dove viene: dichiarato dalla fonte o dedotto dal dominio nazionale del link. La lingua NON è il paese — lo spagnolo si parla a Madrid e a Città del Messico',
+    id: 'country', label: tr("Paese"), role: 'dimension',
+    hint: tr("da dove viene: dichiarato dalla fonte o dedotto dal dominio nazionale del link. La lingua NON è il paese — lo spagnolo si parla a Madrid e a Città del Messico"),
   },
 ];
 
 const MENTION_MEASURES: Field[] = [
-  { id: 'count', label: 'Numero di contenuti', role: 'measure', hint: 'quante righe: la misura più solida, c’è sempre' },
-  { id: 'engagement_score', label: 'Engagement', role: 'measure', hint: 'like + 2×commenti + 3×condivisioni + viste/200' },
-  { id: 'reach', label: 'Reach', role: 'measure' },
-  { id: 'likes', label: 'Like', role: 'measure' },
-  { id: 'comments', label: 'Commenti', role: 'measure' },
-  { id: 'shares', label: 'Condivisioni', role: 'measure' },
-  { id: 'views', label: 'Visualizzazioni', role: 'measure' },
-  { id: 'sentiment_score', label: 'Punteggio sentiment', role: 'measure', hint: 'da -1 a +1: da mediare, non da sommare' },
+  { id: 'count', label: tr("Numero di contenuti"), role: 'measure', hint: tr("quante righe: la misura più solida, c’è sempre") },
+  { id: 'engagement_score', label: tr("Engagement"), role: 'measure', hint: tr("like + 2×commenti + 3×condivisioni + viste/200") },
+  { id: 'reach', label: tr("Reach"), role: 'measure' },
+  { id: 'likes', label: tr("Like"), role: 'measure' },
+  { id: 'comments', label: tr("Commenti"), role: 'measure' },
+  { id: 'shares', label: tr("Condivisioni"), role: 'measure' },
+  { id: 'views', label: tr("Visualizzazioni"), role: 'measure' },
+  { id: 'sentiment_score', label: tr("Punteggio sentiment"), role: 'measure', hint: tr("da -1 a +1: da mediare, non da sommare") },
 ];
 
 const METRIC_DIMENSIONS: Field[] = [
-  { id: 'day', label: 'Giorno', role: 'dimension' },
-  { id: 'month', label: 'Mese', role: 'dimension' },
-  { id: 'entity', label: 'Entità', role: 'dimension', hint: 'chi: un canale, un manager, un brand' },
-  { id: 'metric', label: 'Metrica', role: 'dimension', hint: 'che cosa: follower, impression, engagement…' },
+  { id: 'day', label: tr("Giorno"), role: 'dimension' },
+  { id: 'month', label: tr("Mese"), role: 'dimension' },
+  { id: 'entity', label: tr("Entità"), role: 'dimension', hint: tr("chi: un canale, un manager, un brand") },
+  { id: 'metric', label: tr("Metrica"), role: 'dimension', hint: tr("che cosa: follower, impression, engagement…") },
 ];
 
 const METRIC_MEASURES: Field[] = [
-  { id: 'value', label: 'Valore', role: 'measure', hint: 'il numero della misura' },
-  { id: 'count', label: 'Numero di rilevazioni', role: 'measure' },
+  { id: 'value', label: tr("Valore"), role: 'measure', hint: tr("il numero della misura") },
+  { id: 'count', label: tr("Numero di rilevazioni"), role: 'measure' },
 ];
 
 /**
@@ -140,7 +141,7 @@ export async function studioFields(projectId: number, source: StudioSource): Pro
     `);
     const extra: Field[] = (dims.rows as { k: string }[])
       .filter((r) => r.k)
-      .map((r) => ({ id: `dim:${r.k}`, label: r.k, role: 'dimension' as const, hint: 'dimensione del foglio importato' }));
+      .map((r) => ({ id: `dim:${r.k}`, label: r.k, role: 'dimension' as const, hint: tr("dimensione del foglio importato") }));
     return [...METRIC_DIMENSIONS, ...extra, ...METRIC_MEASURES];
   }
 
@@ -150,7 +151,7 @@ export async function studioFields(projectId: number, source: StudioSource): Pro
   `);
   const extra: Field[] = (custom.rows as { k: string }[])
     .filter((r) => r.k)
-    .map((r) => ({ id: `custom:${r.k}`, label: r.k, role: 'dimension' as const, hint: 'campo conservato dal file importato' }));
+    .map((r) => ({ id: `custom:${r.k}`, label: r.k, role: 'dimension' as const, hint: tr("campo conservato dal file importato") }));
 
   return [...MENTION_DIMENSIONS, ...extra, ...MENTION_MEASURES];
 }
@@ -226,25 +227,25 @@ export function fieldLabel(source: StudioSource, id: string): string {
  */
 export function specWarnings(spec: StudioSpec, result: { series: string[]; rows: unknown[] }): string[] {
   const w: string[] = [];
-  const isRate = /(rate|%|perc|medi|avg|score|punteggio)/i.test(fieldLabel(spec.source, spec.y));
+  const isRate = /(rate|%|perc|medi|avg|score|punteggio|átlag|arány|pontszám)/i.test(fieldLabel(spec.source, spec.y));
 
   if (isRate && spec.yAgg === 'sum') {
-    w.push(`"${fieldLabel(spec.source, spec.y)}" sembra una media o un tasso: sommarlo dà un numero senza significato. Meglio la media.`);
+    w.push(trf("\"{0}\" sembra una media o un tasso: sommarlo dà un numero senza significato. Meglio la media.", fieldLabel(spec.source, spec.y)));
   }
   if (spec.chart === 'pie' && result.rows.length > 4) {
-    w.push(`La torta con ${result.rows.length} fette si legge male: confrontare angoli è difficile. Con barre orizzontali si legge a colpo d’occhio.`);
+    w.push(trf("La torta con {0} fette si legge male: confrontare angoli è difficile. Con barre orizzontali si legge a colpo d’occhio.", result.rows.length));
   }
   if ((spec.chart === 'line' || spec.chart === 'area') && !/(day|week|month|hour)/.test(spec.x)) {
-    w.push(`La linea suggerisce una continuità che "${fieldLabel(spec.source, spec.x)}" non ha: fra due categorie non c’è un percorso. Con le barre il confronto è corretto.`);
+    w.push(trf("La linea suggerisce una continuità che \"{0}\" non ha: fra due categorie non c’è un percorso. Con le barre il confronto è corretto.", fieldLabel(spec.source, spec.x)));
   }
   if (spec.chart === 'map' && spec.x !== 'country') {
-    w.push(`Una mappa ha bisogno del PAESE sull'asse X: con "${fieldLabel(spec.source, spec.x)}" non c'è niente da colorare. Scegli "Paese", oppure un'altra forma.`);
+    w.push(trf("Una mappa ha bisogno del PAESE sull'asse X: con \"{0}\" non c'è niente da colorare. Scegli \"Paese\", oppure un'altra forma.", fieldLabel(spec.source, spec.x)));
   }
-  if (spec.chart === 'map' && /(medi|avg|rate|%)/i.test(fieldLabel(spec.source, spec.y)) && spec.yAgg === 'sum') {
-    w.push('Su una mappa un tasso sommato colora di scuro i paesi con più righe, non quelli messi meglio.');
+  if (spec.chart === 'map' && /(medi|avg|rate|%|átlag|arány)/i.test(fieldLabel(spec.source, spec.y)) && spec.yAgg === 'sum') {
+    w.push(tr('Su una mappa un tasso sommato colora di scuro i paesi con più righe, non quelli messi meglio.'));
   }
   if (result.series.length > 8) {
-    w.push(`${result.series.length} serie: oltre otto i colori non si distinguono più. Le minori vengono raccolte in "Altro".`);
+    w.push(trf("{0} serie: oltre otto i colori non si distinguono più. Le minori vengono raccolte in \"Altro\".", result.series.length));
   }
   return w;
 }

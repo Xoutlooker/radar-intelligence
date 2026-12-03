@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import { useFormStatus } from 'react-dom';
 import { Loader2 } from 'lucide-react';
@@ -17,7 +18,7 @@ export function SubmitButton({ children, pendingLabel, className, formAction }: 
       {pending ? (
         <span className="flex items-center gap-2">
           <Loader2 className="size-4 animate-spin" />
-          {pendingLabel ?? 'Please wait…'}
+          {pendingLabel ?? tr("Please wait…")}
         </span>
       ) : children}
     </button>

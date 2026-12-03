@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import { useMemo, useState } from 'react';
 import {
@@ -46,20 +47,19 @@ export function PeopleLeaderboard({ rows }: {
   return (
     <section className="panel px-5 py-4">
       <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-slate-200">
-        <Trophy className="size-4 text-amber-400" /> Il quadro del team
+        <Trophy className="size-4 text-amber-400" /> {tr("Il quadro del team")}
       </h2>
       <p className="mb-3 text-[11px] text-slate-600">
-        Follower all&rsquo;ultima rilevazione, ritmo di pubblicazione ed engagement medio.
-        Tre misure diverse: chi ha più pubblico non è per forza chi lo coinvolge di più.
+        {tr("Follower all’ultima rilevazione, ritmo di pubblicazione ed engagement medio. Tre misure diverse: chi ha più pubblico non è per forza chi lo coinvolge di più.")}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[10px] uppercase tracking-wide text-slate-600">
-              <th className="pb-1.5 pr-3">Persona</th>
-              <th className="pb-1.5 pr-3">Pubblico</th>
-              <th className="pb-1.5 pr-3 text-right">Post/mese</th>
-              <th className="pb-1.5 text-right">Engagement medio</th>
+              <th className="pb-1.5 pr-3">{tr("Persona")}</th>
+              <th className="pb-1.5 pr-3">{tr("Pubblico")}</th>
+              <th className="pb-1.5 pr-3 text-right">{tr("Post/mese")}</th>
+              <th className="pb-1.5 text-right">{tr("Engagement medio")}</th>
             </tr>
           </thead>
           <tbody>
@@ -144,14 +144,14 @@ export function PeopleTrend({ series, focus, onFocus }: {
   return (
     <section className="panel px-5 py-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold text-slate-200">Crescita del pubblico</h2>
+        <h2 className="text-sm font-semibold text-slate-200">{tr("Crescita del pubblico")}</h2>
         <NewBadge id="people:trend" latest={latest} />
         <button onClick={() => setIndexed((v) => !v)}
-          title="Indicizzando a 100 tutte le curve partono dallo stesso punto: si confronta la crescita, non la dimensione"
+          title={tr("Indicizzando a 100 tutte le curve partono dallo stesso punto: si confronta la crescita, non la dimensione")}
           className={`ml-auto rounded-lg border px-2 py-1 text-[11px] ${indexed
             ? 'border-sky-500/50 bg-sky-500/10 text-sky-200'
             : 'border-[var(--border)] text-slate-400 hover:bg-white/5'}`}>
-          {indexed ? 'crescita (base 100)' : 'follower assoluti'}
+          {indexed ? tr("crescita (base 100)") : tr("follower assoluti")}
         </button>
       </div>
 
@@ -161,8 +161,7 @@ export function PeopleTrend({ series, focus, onFocus }: {
           className={`rounded-lg border px-2 py-1 text-[11px] ${!focus
             ? 'border-sky-500/50 bg-sky-500/10 text-sky-200'
             : 'border-[var(--border)] text-slate-400 hover:bg-white/5'}`}>
-          tutti
-        </button>
+          {tr("tutti")}</button>
         {series.map((s) => (
           <button key={s.name} onClick={() => onFocus(focus === s.name ? null : s.name)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] ${focus === s.name
@@ -191,7 +190,7 @@ export function PeopleTrend({ series, focus, onFocus }: {
       </ResponsiveContainer>
       {!focus && series.length > 8 && (
         <p className="mt-1 text-[11px] text-slate-600">
-          Mostrate le 8 con più pubblico. Clicca un nome per vedere solo quella.
+          {tr("Mostrate le 8 con più pubblico. Clicca un nome per vedere solo quella.")}
         </p>
       )}
     </section>
@@ -203,9 +202,9 @@ export function PersonRhythm({ s }: { s: PersonSeries }) {
   if (s.publishing.length < 2) return null;
   return (
     <section className="panel px-5 py-4">
-      <h2 className="mb-1 text-sm font-semibold text-slate-200">Ritmo di pubblicazione — {s.name}</h2>
+      <h2 className="mb-1 text-sm font-semibold text-slate-200">{tr("Ritmo di pubblicazione —")} {s.name}</h2>
       <p className="mb-3 text-[11px] text-slate-600">
-        Quanti contenuti per periodo. Un calo prolungato spiega quasi sempre una crescita che si ferma.
+        {tr("Quanti contenuti per periodo. Un calo prolungato spiega quasi sempre una crescita che si ferma.")}
       </p>
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={s.publishing} margin={{ top: 4, right: 8, bottom: 0, left: 4 }}>
@@ -261,7 +260,7 @@ function PersonPanel({ card, color, open, onToggle }: {
         {card.followers && (
           <span className="flex items-baseline gap-1.5">
             <span className="text-lg font-semibold tabular-nums text-slate-100">{num(card.followers.latest)}</span>
-            <span className="text-[11px] text-slate-600">follower</span>
+            <span className="text-[11px] text-slate-600">{tr("follower")}</span>
             {growth !== null && (
               <span className={`inline-flex items-center gap-0.5 text-[11px] ${card.followers.gained >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
                 {card.followers.gained >= 0 ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
@@ -275,7 +274,7 @@ function PersonPanel({ card, color, open, onToggle }: {
           <span className="flex items-baseline gap-1.5">
             <CalendarClock className="size-3.5 self-center text-slate-600" />
             <span className="text-sm font-medium tabular-nums text-slate-200">{card.rhythm.perMonth}</span>
-            <span className="text-[11px] text-slate-600">post/mese</span>
+            <span className="text-[11px] text-slate-600">{tr("post/mese")}</span>
             {card.rhythm.trend !== null && (
               <span className={`text-[11px] ${card.rhythm.trend >= 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
                 {pct(card.rhythm.trend)}
@@ -299,7 +298,7 @@ function PersonPanel({ card, color, open, onToggle }: {
         <div className="mt-4 grid gap-4 border-t border-[var(--border)] pt-4 lg:grid-cols-2">
           {card.averages.length > 0 && (
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-500">Le medie</p>
+              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-500">{tr("Le medie")}</p>
               <ul className="flex flex-col gap-1">
                 {card.averages.map((a) => (
                   <li key={a.metric} className="flex items-baseline justify-between gap-3 text-xs">
@@ -309,7 +308,7 @@ function PersonPanel({ card, color, open, onToggle }: {
                 ))}
               </ul>
               <p className="mt-1 text-[10px] text-slate-600">
-                Medie del periodo: un tasso non si somma.
+                {tr("Medie del periodo: un tasso non si somma.")}
               </p>
             </div>
           )}
@@ -317,7 +316,7 @@ function PersonPanel({ card, color, open, onToggle }: {
           {card.formats.length > 0 && (
             <div>
               <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-                Che formato rende
+                {tr("Che formato rende")}
               </p>
               <ul className="flex flex-col gap-1.5">
                 {card.formats.map((f, i) => {
@@ -330,7 +329,7 @@ function PersonPanel({ card, color, open, onToggle }: {
                           style={{ width: `${(f.avgEngagement / max) * 100}%`, backgroundColor: entityColor(i) }} />
                       </span>
                       <span className="w-14 shrink-0 text-right tabular-nums text-slate-400">{num(f.avgEngagement)}</span>
-                      <span className="w-10 shrink-0 text-right text-[10px] text-slate-600">{f.posts} post</span>
+                      <span className="w-10 shrink-0 text-right text-[10px] text-slate-600">{f.posts} {tr("post")}</span>
                     </li>
                   );
                 })}
@@ -341,7 +340,7 @@ function PersonPanel({ card, color, open, onToggle }: {
           {card.audience.map((a) => (
             <div key={a.dimension}>
               <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-                <Users className="size-3" /> Pubblico per {a.dimension}
+                <Users className="size-3" /> {tr("Pubblico per")} {a.dimension}
               </p>
               <ul className="flex flex-col gap-1">
                 {a.rows.slice(0, 6).map((r, i) => (
@@ -363,7 +362,7 @@ function PersonPanel({ card, color, open, onToggle }: {
           {(card.best || card.worst) && (
             <div>
               <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-                Il migliore e il peggiore
+                {tr("Il migliore e il peggiore")}
               </p>
               {card.best && (
                 <p className="mb-1 text-xs">

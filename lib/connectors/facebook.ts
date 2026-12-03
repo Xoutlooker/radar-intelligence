@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, RawMention } from './types';
 import { fetchJson, stripHtml, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -37,10 +38,10 @@ async function pagePosts(pageId: string): Promise<RawMention[]> {
 
 export const facebook: Connector = {
   id: 'facebook',
-  label: 'Facebook',
+  label: tr("Facebook"),
   tier: 'premium',
   enabled: () => Boolean(cfg('META_ACCESS_TOKEN') && cfg('FACEBOOK_PAGE_ID')),
-  disabledReason: 'Requires Meta Access Token and Facebook Page ID (Graph API): enter them here',
+  disabledReason: tr("Requires Meta Access Token and Facebook Page ID (Graph API): enter them here"),
   async fetchMentions() {
     const pages = (cfg('FACEBOOK_PAGE_ID') ?? '').split(',').filter(Boolean).slice(0, 5);
     const results = await Promise.allSettled(pages.map(pagePosts));

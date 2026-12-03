@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import Link from 'next/link';
 import { PageHeader, EmptyState } from '@/components/ui';
 import { getT } from '@/lib/i18n';
@@ -10,7 +11,7 @@ import { claudeAvailable } from '@/lib/claude';
 import { isDemoMode } from '@/lib/session';
 import { ContentStudio } from '@/components/content-studio';
 
-export const metadata = { title: 'Content Studio' };
+export const metadata = { title: tr("Content Studio") };
 
 export default async function StudioPage() {
   const contentLocale = await getContentLocale();
@@ -29,21 +30,21 @@ export default async function StudioPage() {
     <>
       <PageHeader
         title={t('page.studio.title', 'Content Studio')}
-        subtitle="From a concept to content ready for every channel: generate the multi-format kit, explore alternative hooks and refine each draft by voice."
+        subtitle={tr("From a concept to content ready for every channel: generate the multi-format kit, explore alternative hooks and refine each draft by voice.")}
       />
       <div className="mb-4 flex justify-end"><ContentLocaleSwitch current={contentLocale} /></div>
       {!project.brandVoice && (
         <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-300">
-          Tip: set the “brand tone of voice” in{' '}
-          <Link href="/settings" className="underline">Projects</Link> for tailored drafts.
+          {tr("Tip: set the “brand tone of voice” in")}{' '}
+          <Link href="/settings" className="underline">{tr("Projects")}</Link> {tr("for tailored drafts.")}
         </p>
       )}
       {await claudeAvailable() && !isDemoMode() ? (
         <ContentStudio suggestions={suggestions} />
       ) : (
         <EmptyState message={isDemoMode()
-          ? '✨ Content Studio is a live AI feature — self-host with your own Anthropic key to generate kits, hooks and drafts.'
-          : 'You need the Claude API key for Content Studio.'} />
+          ? tr("✨ Content Studio is a live AI feature — self-host with your own Anthropic key to generate kits, hooks and drafts.")
+          : tr("You need the Claude API key for Content Studio.")} />
       )}
     </>
   );

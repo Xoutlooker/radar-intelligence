@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { PageHeader, EmptyState } from '@/components/ui';
 import { getT } from '@/lib/i18n';
 import { getCurrentProject } from '@/lib/data';
@@ -6,7 +7,7 @@ import { getMeta } from '@/lib/db';
 import { isDemoMode } from '@/lib/session';
 import { GenerateMd } from '@/components/generate-md';
 
-export const metadata = { title: 'What changed' };
+export const metadata = { title: tr("What changed") };
 
 export default async function ChangesPage() {
   const t = await getT();
@@ -24,15 +25,15 @@ export default async function ChangesPage() {
         <GenerateMd
           endpoint="/api/compare"
           responseKey="comparison"
-          buttonLabel="Generate the weekly comparison"
-          busyLabel="Comparing the two weeks…"
-          hint="The comparison is computed once a day (~2 cents); later requests are free."
+          buttonLabel={tr("Generate the weekly comparison")}
+          busyLabel={tr("Comparing the two weeks…")}
+          hint={tr("The comparison is computed once a day (~2 cents); later requests are free.")}
           initial={cached ?? null}
         />
       ) : (
         <EmptyState message={isDemoMode()
-          ? '✨ The weekly comparison is a live AI feature — self-host with your own Anthropic key to try it.'
-          : 'You need the Claude API key for the smart comparison.'} />
+          ? tr("✨ The weekly comparison is a live AI feature — self-host with your own Anthropic key to try it.")
+          : tr("You need the Claude API key for the smart comparison.")} />
       )}
     </>
   );

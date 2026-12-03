@@ -1,3 +1,4 @@
+import { trf } from './tr';
 import { and, eq, gte, sql, desc } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { alerts, mentions } from '@/lib/db/schema';
@@ -100,7 +101,7 @@ export async function detectAlerts(projectId: number, opts: { aiContext?: boolea
       projectId,
       type: 'volume_spike',
       severity: last24 > 5 * avgDaily ? 'high' : 'medium',
-      message: `Volume spike: ${last24} mentions in the last 24h vs an average of ${avgDaily.toFixed(0)}/day.`,
+      message: trf("Volume spike: {0} mentions in the last 24h vs an average of {1}/day.", last24, avgDaily.toFixed(0)),
       data: { last24, avgDaily: Math.round(avgDaily), ...context },
     });
     created++;
@@ -123,7 +124,7 @@ export async function detectAlerts(projectId: number, opts: { aiContext?: boolea
       projectId,
       type: 'sentiment_drop',
       severity: avg24 < avgPrev - 0.4 ? 'high' : 'medium',
-      message: `Sharp sentiment drop: average ${avg24.toFixed(2)} in the last 24h (baseline ${avgPrev.toFixed(2)}).`,
+      message: trf("Sharp sentiment drop: average {0} in the last 24h (baseline {1}).", avg24.toFixed(2), avgPrev.toFixed(2)),
       data: { avg24, avgPrev, ...context },
     });
     created++;

@@ -1,5 +1,6 @@
 'use server';
 
+import { tr } from '@/lib/tr';
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
@@ -35,7 +36,7 @@ export async function addUser(_prev: TeamActionState, formData: FormData): Promi
 
   const db = await getDb();
   const [exists] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
-  if (exists) return { error: 'A user with this email already exists.' };
+  if (exists) return { error: tr("A user with this email already exists.") };
 
   const pw = tempPassword();
   await db.insert(users).values({

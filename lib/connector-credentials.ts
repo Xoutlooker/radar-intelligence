@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto';
 import { getMeta, setMeta } from '@/lib/db';
 import { setConnectorConfig } from '@/lib/connector-config';
@@ -16,81 +17,81 @@ export type CredField = { env: string; label: string; hint?: string; secret: boo
  */
 export const CREDENTIAL_FIELDS: Record<string, CredField[]> = {
   anthropic: [
-    { env: 'ANTHROPIC_API_KEY', label: 'Anthropic API key', hint: 'from console.anthropic.com', secret: true },
+    { env: 'ANTHROPIC_API_KEY', label: tr("Anthropic API key"), hint: tr("from console.anthropic.com"), secret: true },
   ],
   openai: [
-    { env: 'OPENAI_API_KEY', label: 'OpenAI API key', hint: 'from platform.openai.com', secret: true },
+    { env: 'OPENAI_API_KEY', label: tr("OpenAI API key"), hint: tr("from platform.openai.com"), secret: true },
   ],
   grok: [
-    { env: 'XAI_API_KEY', label: 'xAI (Grok) API key', hint: 'from console.x.ai', secret: true },
+    { env: 'XAI_API_KEY', label: tr("xAI (Grok) API key"), hint: tr("from console.x.ai"), secret: true },
   ],
   azure: [
-    { env: 'AZURE_OPENAI_API_KEY', label: 'Azure OpenAI key', hint: 'Azure portal → your Foundry/OpenAI resource → Keys and Endpoint', secret: true },
-    { env: 'AZURE_OPENAI_ENDPOINT', label: 'Resource URL', hint: 'e.g. https://my-resource.openai.azure.com — the model names above are your deployment names', secret: false },
+    { env: 'AZURE_OPENAI_API_KEY', label: tr("Azure OpenAI key"), hint: tr("Azure portal → your Foundry/OpenAI resource → Keys and Endpoint"), secret: true },
+    { env: 'AZURE_OPENAI_ENDPOINT', label: tr("Resource URL"), hint: tr("e.g. https://my-resource.openai.azure.com — the model names above are your deployment names"), secret: false },
   ],
   talkwalker: [
-    { env: 'TALKWALKER_ACCESS_TOKEN', label: 'Talkwalker access token', hint: 'read_only token issued by your Talkwalker Customer Success Manager', secret: true },
+    { env: 'TALKWALKER_ACCESS_TOKEN', label: tr("Talkwalker access token"), hint: tr("read_only token issued by your Talkwalker Customer Success Manager"), secret: true },
   ],
   reddit: [
-    { env: 'REDDIT_CLIENT_ID', label: 'Client ID', hint: 'Reddit app of type "script", the string under the name', secret: true },
-    { env: 'REDDIT_CLIENT_SECRET', label: 'Client Secret', hint: 'the app’s "secret" field', secret: true },
+    { env: 'REDDIT_CLIENT_ID', label: tr("Client ID"), hint: tr("Reddit app of type \"script\", the string under the name"), secret: true },
+    { env: 'REDDIT_CLIENT_SECRET', label: tr("Client Secret"), hint: tr("the app’s \"secret\" field"), secret: true },
   ],
   youtube: [
-    { env: 'YOUTUBE_API_KEY', label: 'API Key', hint: 'free key from Google Cloud Console (YouTube Data API v3)', secret: true },
+    { env: 'YOUTUBE_API_KEY', label: tr("API Key"), hint: tr("free key from Google Cloud Console (YouTube Data API v3)"), secret: true },
   ],
   x: [
-    { env: 'X_BEARER_TOKEN', label: 'Bearer Token', hint: 'X API v2, Basic plan', secret: true },
+    { env: 'X_BEARER_TOKEN', label: tr("Bearer Token"), hint: tr("X API v2, Basic plan"), secret: true },
   ],
   instagram: [
-    { env: 'META_ACCESS_TOKEN', label: 'Meta Access Token', hint: 'Meta app + Instagram Business account', secret: true },
-    { env: 'INSTAGRAM_USER_ID', label: 'Instagram User ID', secret: false },
+    { env: 'META_ACCESS_TOKEN', label: tr("Meta Access Token"), hint: tr("Meta app + Instagram Business account"), secret: true },
+    { env: 'INSTAGRAM_USER_ID', label: tr("Instagram User ID"), secret: false },
   ],
   facebook: [
-    { env: 'META_ACCESS_TOKEN', label: 'Meta Access Token', hint: 'The same token as the Meta app', secret: true },
-    { env: 'FACEBOOK_PAGE_ID', label: 'Facebook Page ID', hint: 'one or more, comma-separated', secret: false },
+    { env: 'META_ACCESS_TOKEN', label: tr("Meta Access Token"), hint: tr("The same token as the Meta app"), secret: true },
+    { env: 'FACEBOOK_PAGE_ID', label: tr("Facebook Page ID"), hint: tr("one or more, comma-separated"), secret: false },
   ],
   tiktok: [
-    { env: 'TIKTOK_CLIENT_KEY', label: 'Client Key', hint: 'TikTok Research API', secret: true },
-    { env: 'TIKTOK_CLIENT_SECRET', label: 'Client Secret', secret: true },
+    { env: 'TIKTOK_CLIENT_KEY', label: tr("Client Key"), hint: tr("TikTok Research API"), secret: true },
+    { env: 'TIKTOK_CLIENT_SECRET', label: tr("Client Secret"), secret: true },
   ],
   linkedin: [
-    { env: 'LINKEDIN_ACCESS_TOKEN', label: 'Access Token', hint: 'Community Management API', secret: true },
-    { env: 'LINKEDIN_ORG_ID', label: 'Organization ID', secret: false },
+    { env: 'LINKEDIN_ACCESS_TOKEN', label: tr("Access Token"), hint: tr("Community Management API"), secret: true },
+    { env: 'LINKEDIN_ORG_ID', label: tr("Organization ID"), secret: false },
   ],
   linkedin_web: [
-    { env: 'TAVILY_API_KEY', label: 'Tavily API Key', hint: 'free key from app.tavily.com (1,000 searches/month)', secret: true },
+    { env: 'TAVILY_API_KEY', label: tr("Tavily API Key"), hint: tr("free key from app.tavily.com (1,000 searches/month)"), secret: true },
   ],
   newsapi: [
-    { env: 'NEWSAPI_KEY', label: 'API Key', hint: 'newsapi.org', secret: true },
+    { env: 'NEWSAPI_KEY', label: tr("API Key"), hint: 'newsapi.org', secret: true },
   ],
   newsdata: [
-    { env: 'NEWSDATA_API_KEY', label: 'API Key', hint: 'free, from newsdata.io/register (200 credits a day, commercial use allowed)', secret: true },
+    { env: 'NEWSDATA_API_KEY', label: tr("API Key"), hint: tr("free, from newsdata.io/register (200 credits a day, commercial use allowed)"), secret: true },
   ],
   podcastindex: [
-    { env: 'PODCASTINDEX_API_KEY', label: 'API Key', hint: 'free, from api.podcastindex.org (sent by email)', secret: true },
-    { env: 'PODCASTINDEX_API_SECRET', label: 'API Secret', hint: 'the secret delivered together with the key', secret: true },
+    { env: 'PODCASTINDEX_API_KEY', label: tr("API Key"), hint: tr("free, from api.podcastindex.org (sent by email)"), secret: true },
+    { env: 'PODCASTINDEX_API_SECRET', label: tr("API Secret"), hint: tr("the secret delivered together with the key"), secret: true },
   ],
   mcp: [
-    { env: 'RADAR_MCP_TOKEN', label: 'MCP access token', hint: 'protects /api/mcp — generate one from the MCP page', secret: true },
+    { env: 'RADAR_MCP_TOKEN', label: tr("MCP access token"), hint: tr("protects /api/mcp — generate one from the MCP page"), secret: true },
   ],
   factcheck: [
-    { env: 'GOOGLE_FACTCHECK_API_KEY', label: 'API Key', hint: 'Google Cloud key with the "Fact Check Tools API" enabled — the YouTube key works too once that API is enabled in its project', secret: true },
+    { env: 'GOOGLE_FACTCHECK_API_KEY', label: tr("API Key"), hint: tr("Google Cloud key with the \"Fact Check Tools API\" enabled — the YouTube key works too once that API is enabled in its project"), secret: true },
   ],
   googleplaces: [
-    { env: 'GOOGLE_PLACES_API_KEY', label: 'API Key', hint: 'free-tier key from Google Cloud Console (Places API)', secret: true },
+    { env: 'GOOGLE_PLACES_API_KEY', label: tr("API Key"), hint: tr("free-tier key from Google Cloud Console (Places API)"), secret: true },
   ],
   discord: [
-    { env: 'DISCORD_BOT_TOKEN', label: 'Bot Token', hint: 'from discord.com/developers — invite the bot to your server first', secret: true },
-    { env: 'DISCORD_CHANNEL_IDS', label: 'Channel IDs', hint: 'one or more, comma-separated (right-click a channel → Copy Channel ID)', secret: false },
+    { env: 'DISCORD_BOT_TOKEN', label: tr("Bot Token"), hint: tr("from discord.com/developers — invite the bot to your server first"), secret: true },
+    { env: 'DISCORD_CHANNEL_IDS', label: tr("Channel IDs"), hint: tr("one or more, comma-separated (right-click a channel → Copy Channel ID)"), secret: false },
   ],
   'football-data': [
-    { env: 'FOOTBALL_DATA_API_KEY', label: 'API Key', hint: 'free, from football-data.org/client/register', secret: true },
+    { env: 'FOOTBALL_DATA_API_KEY', label: tr("API Key"), hint: tr("free, from football-data.org/client/register"), secret: true },
   ],
   alphavantage: [
-    { env: 'ALPHA_VANTAGE_API_KEY', label: 'API Key', hint: 'free, from alphavantage.co/support/#api-key (email only, no password)', secret: true },
+    { env: 'ALPHA_VANTAGE_API_KEY', label: tr("API Key"), hint: tr("free, from alphavantage.co/support/#api-key (email only, no password)"), secret: true },
   ],
   yelp: [
-    { env: 'YELP_API_KEY', label: 'API Key', hint: 'free, from fusion.yelp.com/api-keys (a Yelp business account)', secret: true },
+    { env: 'YELP_API_KEY', label: tr("API Key"), hint: tr("free, from fusion.yelp.com/api-keys (a Yelp business account)"), secret: true },
   ],
 };
 

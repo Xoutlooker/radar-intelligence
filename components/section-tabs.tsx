@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -18,24 +19,24 @@ import { NAV_TABS } from '@/lib/nav';
 
 const GROUPS: Record<string, { href: string; label: string; it?: string }[]> = {
   story: [
-    { href: '/narratives', label: 'Narratives' },
-    { href: '/timeline', label: 'Timeline' },
-    { href: '/stakeholders', label: 'Stakeholders' },
-    { href: '/messages', label: 'Message pull-through' },
+    { href: '/narratives', label: tr("Narratives") },
+    { href: '/timeline', label: tr("Timeline") },
+    { href: '/stakeholders', label: tr("Stakeholders") },
+    { href: '/messages', label: tr("Message pull-through") },
   ],
   data: [
-    { href: '/measures', label: 'Measures' },
-    { href: '/people', label: 'People' },
+    { href: '/measures', label: tr("Measures") },
+    { href: '/people', label: tr("People") },
   ],
   facts: [
-    { href: '/riscontri', label: 'Cross-checks', it: 'Riscontri' },
-    { href: '/verifiche', label: 'Fact checks', it: 'Verifiche' },
-    { href: '/evidenze', label: 'Clinical trials', it: 'Studi clinici' },
-    { href: '/podcast', label: 'Podcasts', it: 'Podcast' },
+    { href: '/riscontri', label: tr("Cross-checks"), it: 'Riscontri' },
+    { href: '/verifiche', label: tr("Fact checks"), it: 'Verifiche' },
+    { href: '/evidenze', label: tr("Clinical trials"), it: 'Studi clinici' },
+    { href: '/podcast', label: tr("Podcasts"), it: 'Podcast' },
   ],
 };
 
-export function SectionTabs({ group, lang = 'en' }: { group: keyof typeof GROUPS | string; lang?: 'it' | 'en' }) {
+export function SectionTabs({ group, lang = 'en' }: { group: keyof typeof GROUPS | string; lang?: 'it' | 'en' | 'hu' }) {
   const pathname = usePathname();
   const tabs = GROUPS[group] ?? [];
   if (!tabs.length) return null;

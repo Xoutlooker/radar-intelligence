@@ -1,4 +1,5 @@
 'use client';
+import { pick, tr, trf } from '@/lib/tr';
 
 import { useMemo, useState } from 'react';
 import {
@@ -21,7 +22,7 @@ import { buildPlanAction, probePlanAction, savePlanAction } from '@/app/query/ac
 // senza che l'utente l'abbia vista.
 // ---------------------------------------------------------------------------
 
-type Lang = 'it' | 'en';
+type Lang = 'it' | 'en' | 'hu';
 
 const ROLE_STYLE: Record<ConceptRole, string> = {
   subject: 'border-sky-500/40 bg-sky-500/[0.06]',
@@ -34,7 +35,7 @@ const ROLE_DOT: Record<ConceptRole, string> = {
 };
 
 const EXAMPLE_IT = "Voglio monitorare l'azienda Acme in relazione alle proteste dei lavoratori (es. sciopero, presidio) e in relazione ai competitor Alfa, Beta e Gamma";
-const EXAMPLE_EN = 'I want to monitor the company Acme in relation to worker protests (e.g. strike, picket) and in relation to its competitors Alfa, Beta and Gamma';
+const EXAMPLE_EN = tr("I want to monitor the company Acme in relation to worker protests (e.g. strike, picket) and in relation to its competitors Alfa, Beta and Gamma");
 
 export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable, lang, initialBrief }: {
   projectId: number;
@@ -45,7 +46,7 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
   lang: Lang;
   initialBrief?: string;
 }) {
-  const L = (it: string, en: string) => (lang === 'it' ? it : en);
+  const L = (it: string, en: string) => pick(lang, it, en);
   const [brief, setBrief] = useState(initialPlan?.brief || initialBrief || '');
   const [plan, setPlan] = useState<QueryPlan | null>(initialPlan);
   const [isSaved, setIsSaved] = useState(saved);
@@ -78,7 +79,7 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
     setPlan(r.plan);
     setDirty(true);
     setWarnings([
-      ...(r.aiFailure ? [L(`AI non disponibile (${r.aiFailure.message}): questa è una lettura a regole, controllala.`, `AI not available (${r.aiFailure.message}): this is a rule-based reading, check it.`)] : []),
+      ...(r.aiFailure ? [L(`AI non disponibile (${r.aiFailure.message}): questa è una lettura a regole, controllala.`, trf("AI not available ({0}): this is a rule-based reading, check it.", r.aiFailure.message))] : []),
       ...r.warnings.filter((w) => !r.aiFailure || !w.startsWith('L’AI non ha risposto')),
     ]);
   };
@@ -121,7 +122,7 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
   }));
   const addConcept = (role: ConceptRole) => change((p) => {
     const taken = new Set(p.concepts.map((c) => c.id));
-    const label = L(`Nuovo ${ROLE_LABEL[role].it.toLowerCase()}`, `New ${ROLE_LABEL[role].en.toLowerCase()}`);
+    const label = L(`Nuovo ${ROLE_LABEL[role].it.toLowerCase()}`, trf("New {0}", ROLE_LABEL[role].en.toLowerCase()));
     return { ...p, concepts: [...p.concepts, { id: slugId(`${role}-${label}`, taken), label, role, terms: [] }] };
   });
 
@@ -163,16 +164,16 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
   if (probe && plan) {
     for (const t of probe.terms.filter((x) => x.hits === 0)) {
       const c = plan.concepts.find((x) => x.id === t.conceptId);
-      advice.push({ tone: 'warn', text: L(`“${t.term}” (${c?.label}) non trova niente in una settimana: scritto male, troppo specifico, o in un’altra lingua?`, `“${t.term}” (${c?.label}) finds nothing in a week: misspelled, too specific, or another language?`) });
+      advice.push({ tone: 'warn', text: L(`“${t.term}” (${c?.label}) non trova niente in una settimana: scritto male, troppo specifico, o in un’altra lingua?`, trf("“{0}” ({1}) finds nothing in a week: misspelled, too specific, or another language?", t.term, c?.label)) });
     }
     for (const q of probe.queries) {
       const def = plan.queries.find((x) => x.id === q.queryId);
       if (!def) continue;
       // Una query di un solo concetto non ha una combinazione da allargare:
       // lì il problema sono i termini, o semplicemente il silenzio.
-      if (q.hits === 0 && def.all.length > 1) advice.push({ tone: 'warn', text: L(`“${def.name}” non trova niente in una settimana: la combinazione è stretta. Aggiungi sinonimi al contesto, o accetta che sia una query “sentinella” che si accende solo quando succede qualcosa.`, `“${def.name}” finds nothing in a week: the combination is narrow. Add synonyms to the context, or keep it as a “sentinel” query that only lights up when something happens.`) });
-      if (q.hits === 0 && def.all.length === 1) advice.push({ tone: 'warn', text: L(`“${def.name}” non trova niente in una settimana: controlla come si scrive il nome, o tienila come “sentinella” per quando se ne parlerà.`, `“${def.name}” finds nothing in a week: check how the name is written, or keep it as a “sentinel” for when it gets talked about.`) });
-      if (q.dominant) advice.push({ tone: 'warn', text: L(`In “${def.name}” il termine “${q.dominant.term}” porta da solo il ${q.dominant.share}% dei risultati: controlla che non sia troppo generico o ambiguo.`, `In “${def.name}” the term “${q.dominant.term}” alone brings ${q.dominant.share}% of results: check it is not too generic or ambiguous.`) });
+      if (q.hits === 0 && def.all.length > 1) advice.push({ tone: 'warn', text: L(`“${def.name}” non trova niente in una settimana: la combinazione è stretta. Aggiungi sinonimi al contesto, o accetta che sia una query “sentinella” che si accende solo quando succede qualcosa.`, trf("“{0}” finds nothing in a week: the combination is narrow. Add synonyms to the context, or keep it as a “sentinel” query that only lights up when something happens.", def.name)) });
+      if (q.hits === 0 && def.all.length === 1) advice.push({ tone: 'warn', text: L(`“${def.name}” non trova niente in una settimana: controlla come si scrive il nome, o tienila come “sentinella” per quando se ne parlerà.`, trf("“{0}” finds nothing in a week: check how the name is written, or keep it as a “sentinel” for when it gets talked about.", def.name)) });
+      if (q.dominant) advice.push({ tone: 'warn', text: L(`In “${def.name}” il termine “${q.dominant.term}” porta da solo il ${q.dominant.share}% dei risultati: controlla che non sia troppo generico o ambiguo.`, trf("In “{0}” the term “{1}” alone brings {2}% of results: check it is not too generic or ambiguous.", def.name, q.dominant.term, q.dominant.share)) });
     }
     if (!advice.length) advice.push({ tone: 'ok', text: L('Tutti i termini e tutte le query trovano risultati. Controlla i titoli di esempio: sono quello che ti aspetti?', 'Every term and query finds results. Check the sample headlines: are they what you expect?') });
   }
@@ -253,7 +254,7 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
               {(['subject', 'context', 'competitor', 'noise'] as ConceptRole[]).map((r) => (
                 <button key={r} onClick={() => addConcept(r)} disabled={plan.concepts.length >= LIMITS.concepts}
                   className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] text-slate-400 hover:bg-white/5 disabled:opacity-40">
-                  <Plus className="size-3" /> {ROLE_LABEL[r][lang]}
+                  <Plus className="size-3" /> {pick(lang, ROLE_LABEL[r].it, ROLE_LABEL[r].en)}
                 </button>
               ))}
             </div>
@@ -263,7 +264,7 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
           <section className="panel px-5 py-4">
             <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-200">
               <span className="flex size-5 items-center justify-center rounded-full bg-sky-500 text-[11px] font-bold text-slate-950">3</span>
-              {L(`Le query (${enabledCount} attive su ${LIMITS.enabledQueries})`, `The queries (${enabledCount} active of ${LIMITS.enabledQueries})`)}
+              {L(`Le query (${enabledCount} attive su ${LIMITS.enabledQueries})`, trf("The queries ({0} active of {1})", enabledCount, LIMITS.enabledQueries))}
             </h2>
             <div className="mt-3 flex flex-col gap-3">
               {plan.queries.map((q) => {
@@ -326,9 +327,9 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
                         <p className={pr.hits === 0 ? 'text-amber-300' : 'text-slate-300'}>
                           {pr.hits < 0
                             ? L('Prova non riuscita per questa query.', 'Test failed for this query.')
-                            : L(`Google News, ultimi ${probe!.days} giorni: ${pr.hits}${pr.capped ? '+' : ''} notizie`, `Google News, last ${probe!.days} days: ${pr.hits}${pr.capped ? '+' : ''} stories`)}
+                            : L(`Google News, ultimi ${probe!.days} giorni: ${pr.hits}${pr.capped ? '+' : ''} notizie`, trf("Google News, last {0} days: {1}{2} stories", probe!.days, pr.hits, pr.capped ? '+' : ''))}
                           {probe!.simulated && <span className="text-slate-500"> {L('(demo: risultati simulati)', '(demo: simulated results)')}</span>}
-                          {pr.dominant && <span className="text-amber-300"> · {L(`“${pr.dominant.term}” pesa il ${pr.dominant.share}%`, `“${pr.dominant.term}” weighs ${pr.dominant.share}%`)}</span>}
+                          {pr.dominant && <span className="text-amber-300"> · {L(`“${pr.dominant.term}” pesa il ${pr.dominant.share}%`, trf("“{0}” weighs {1}%", pr.dominant.term, pr.dominant.share))}</span>}
                         </p>
                         <ul className="mt-1 flex flex-col gap-0.5">
                           {pr.samples.map((s) => (
@@ -393,7 +394,7 @@ function ConceptCard({ concept, lang, hits, onChange, onRemove }: {
   onChange: (patch: Partial<Concept>) => void;
   onRemove: () => void;
 }) {
-  const L = (it: string, en: string) => (lang === 'it' ? it : en);
+  const L = (it: string, en: string) => pick(lang, it, en);
   const [draft, setDraft] = useState('');
   const add = () => {
     const parts = draft.split(',').map((t) => t.trim()).filter(Boolean);
@@ -409,7 +410,7 @@ function ConceptCard({ concept, lang, hits, onChange, onRemove }: {
           className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-sm font-semibold text-slate-100 hover:border-[var(--border)] focus:outline-none" />
         <select value={concept.role} onChange={(e) => onChange({ role: e.target.value as ConceptRole })}
           className="rounded border border-[var(--border)] bg-[var(--panel-2)] px-1 py-0.5 text-[11px] text-slate-300">
-          {(['subject', 'context', 'competitor', 'noise'] as ConceptRole[]).map((r) => <option key={r} value={r}>{ROLE_LABEL[r][lang]}</option>)}
+          {(['subject', 'context', 'competitor', 'noise'] as ConceptRole[]).map((r) => <option key={r} value={r}>{pick(lang, ROLE_LABEL[r].it, ROLE_LABEL[r].en)}</option>)}
         </select>
         <button onClick={onRemove} className="rounded p-0.5 text-slate-600 hover:text-red-300" title={L('Elimina', 'Delete')}>
           <Trash2 className="size-3.5" />

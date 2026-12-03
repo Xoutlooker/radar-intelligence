@@ -1,8 +1,10 @@
+import { tr } from '@/lib/tr';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Sidebar } from '@/components/sidebar';
 import { getLocale, localeTag, setServerLocaleTag } from '@/lib/i18n';
+import { uiLang } from '@/lib/tr';
 import { AutoRefresh } from '@/components/auto-refresh';
 import { ExportBar } from '@/components/export-bar';
 import { getCurrentProject, getLastIngestAt, getProjects, getPulse, getRecentAlertCount } from '@/lib/data';
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
     default: 'Radar — Signal over noise',
     template: '%s — Radar',
   },
-  description: 'Social listening and media intelligence',
+  description: tr("Social listening and media intelligence"),
 };
 
 // Tutte le pagine leggono dal database a ogni richiesta: niente prerender statico.
@@ -41,14 +43,18 @@ export default async function RootLayout({
   setServerLocaleTag(locale);
 
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={locale} data-ui-lang={uiLang()} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        {/* A telepítés felületi nyelve a böngészőnek is (lib/tr.ts): így a kliens ugyanazt rendereli, mint a szerver. */}
+        <script dangerouslySetInnerHTML={{ __html: `window.__RADAR_UI_LANG=${JSON.stringify(uiLang())};` }} />
+      </head>
       <body className="min-h-full">
         {demo && (
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-sky-500/15 px-4 py-2 text-center text-xs text-sky-200">
-            <span>🛰️ <strong>Live demo</strong> — read-only, sample data. Interactive AI features run when you self-host with your own key.</span>
+            <span>🛰️ <strong>{tr("Live demo")}</strong> {tr("— read-only, sample data. Interactive AI features run when you self-host with your own key.")}</span>
             <a href="https://github.com/Scognamiglio1969/radar-intelligence" target="_blank" rel="noopener noreferrer"
               className="rounded-full bg-sky-500/90 px-3 py-0.5 font-semibold text-slate-950 transition hover:bg-sky-400">
-              ⭐ GitHub
+              {tr("⭐ GitHub")}
             </a>
           </div>
         )}

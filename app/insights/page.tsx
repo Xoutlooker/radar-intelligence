@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import Link from 'next/link';
 import { desc, eq } from 'drizzle-orm';
 import {
@@ -11,7 +12,7 @@ import { getCurrentProject } from '@/lib/data';
 import { fieldLabel, type StudioSpec } from '@/lib/studio';
 import { InsightStudioCards } from '@/components/insight-studio-cards';
 
-export const metadata = { title: 'Explore insights' };
+export const metadata = { title: tr("Explore insights") };
 export const dynamic = 'force-dynamic';
 
 // Hub degli insight: 16 visualizzazioni raggruppate per DOMANDA a cui rispondono.
@@ -23,61 +24,61 @@ const GROUPS: {
   items: { href: string; label: string; icon: typeof Activity; question: string }[];
 }[] = [
   {
-    title: 'Shape of the conversation',
-    hint: 'What is being talked about, and how the themes hang together',
+    title: tr("Shape of the conversation"),
+    hint: tr("What is being talked about, and how the themes hang together"),
     items: [
-      { href: '/insights/topics', label: 'Topics × Sentiment', icon: ScatterChart, question: 'Which themes are big, which are loved or hated, which are growing?' },
-      { href: '/insights/constellation', label: 'Semantic constellation', icon: Sparkles, question: 'Which words travel together, and with what tone?' },
-      { href: '/insights/flow', label: 'Conversation flow', icon: Waypoints, question: 'Which source feeds which topic, and how does it end up in sentiment?' },
-      { href: '/insights/clusters', label: 'Conversation clusters', icon: Boxes, question: 'Which families of discourse (the framings) split the conversation?' },
+      { href: '/insights/topics', label: tr("Topics × Sentiment"), icon: ScatterChart, question: tr("Which themes are big, which are loved or hated, which are growing?") },
+      { href: '/insights/constellation', label: tr("Semantic constellation"), icon: Sparkles, question: tr("Which words travel together, and with what tone?") },
+      { href: '/insights/flow', label: tr("Conversation flow"), icon: Waypoints, question: tr("Which source feeds which topic, and how does it end up in sentiment?") },
+      { href: '/insights/clusters', label: tr("Conversation clusters"), icon: Boxes, question: tr("Which families of discourse (the framings) split the conversation?") },
     ],
   },
   {
-    title: 'People',
-    hint: 'Who carries the conversation',
+    title: tr("People"),
+    hint: tr("Who carries the conversation"),
     items: [
-      { href: '/insights/network', label: 'Influencer network', icon: Network, question: 'Who are the loudest voices, and which topic tribes do they form?' },
-      { href: '/insights/pyramid', label: 'Author pyramid', icon: Triangle, question: 'Is reach concentrated in a few big voices or spread widely?' },
+      { href: '/insights/network', label: tr("Influencer network"), icon: Network, question: tr("Who are the loudest voices, and which topic tribes do they form?") },
+      { href: '/insights/pyramid', label: tr("Author pyramid"), icon: Triangle, question: tr("Is reach concentrated in a few big voices or spread widely?") },
     ],
   },
   {
-    title: 'Momentum & health',
-    hint: 'Where it is heading, and how healthy it is',
+    title: tr("Momentum & health"),
+    hint: tr("Where it is heading, and how healthy it is"),
     items: [
-      { href: '/insights/health', label: 'Health Index', icon: Gauge, question: 'One 0–100 score: how healthy is the conversation — and your brand in it?' },
-      { href: '/insights/momentum', label: 'Momentum quadrant', icon: LayoutGrid, question: 'Which topics are rising stars and which are fading?' },
-      { href: '/insights/sov', label: 'Share of Voice', icon: Activity, question: 'How much of the conversation does each player own over time?' },
-      { href: '/insights/waterfall', label: 'Sentiment waterfall', icon: TrendingDown, question: 'Day by day, what pushed the mood up or down?' },
-      { href: '/insights/emotions', label: 'Emotion radar', icon: HeartPulse, question: 'Beyond positive/negative: joy, trust, fear, anger, sadness, surprise?' },
+      { href: '/insights/health', label: tr("Health Index"), icon: Gauge, question: tr("One 0–100 score: how healthy is the conversation — and your brand in it?") },
+      { href: '/insights/momentum', label: tr("Momentum quadrant"), icon: LayoutGrid, question: tr("Which topics are rising stars and which are fading?") },
+      { href: '/insights/sov', label: tr("Share of Voice"), icon: Activity, question: tr("How much of the conversation does each player own over time?") },
+      { href: '/insights/waterfall', label: tr("Sentiment waterfall"), icon: TrendingDown, question: tr("Day by day, what pushed the mood up or down?") },
+      { href: '/insights/emotions', label: tr("Emotion radar"), icon: HeartPulse, question: tr("Beyond positive/negative: joy, trust, fear, anger, sadness, surprise?") },
     ],
   },
   {
-    title: 'Context',
-    hint: 'Where and when it happens',
+    title: tr("Context"),
+    hint: tr("Where and when it happens"),
     items: [
-      { href: '/insights/heatmap', label: 'Hourly heatmap', icon: Grid3x3, question: 'Which days and hours does the conversation actually live?' },
+      { href: '/insights/heatmap', label: tr("Hourly heatmap"), icon: Grid3x3, question: tr("Which days and hours does the conversation actually live?") },
     ],
   },
   {
-    title: 'Your channels',
-    hint: 'How your own posts do, against everything said about you',
+    title: tr("Your channels"),
+    hint: tr("How your own posts do, against everything said about you"),
     items: [
-      { href: '/insights/owned', label: 'Owned vs Earned', icon: Scale, question: 'Are your own posts working, or is the conversation happening entirely without you?' },
+      { href: '/insights/owned', label: tr("Owned vs Earned"), icon: Scale, question: tr("Are your own posts working, or is the conversation happening entirely without you?") },
     ],
   },
   {
-    title: 'Risk',
-    hint: 'What could go wrong, and what caused what',
+    title: tr("Risk"),
+    hint: tr("What could go wrong, and what caused what"),
     items: [
-      { href: '/insights/crisis', label: 'Crisis radar', icon: ShieldAlert, question: 'How exposed are you right now, and what drove the last spike?' },
-      { href: '/insights/causal', label: 'Cause & effect', icon: Workflow, question: 'Which events produced measurable consequences?' },
+      { href: '/insights/crisis', label: tr("Crisis radar"), icon: ShieldAlert, question: tr("How exposed are you right now, and what drove the last spike?") },
+      { href: '/insights/causal', label: tr("Cause & effect"), icon: Workflow, question: tr("Which events produced measurable consequences?") },
     ],
   },
   {
-    title: 'The whole picture',
-    hint: 'Everything at once, for a wall or a demo',
+    title: tr("The whole picture"),
+    hint: tr("Everything at once, for a wall or a demo"),
     items: [
-      { href: '/insights/galaxy', label: 'Conversation Galaxy', icon: Orbit, question: 'The entire conversation as a living solar system.' },
+      { href: '/insights/galaxy', label: tr("Conversation Galaxy"), icon: Orbit, question: tr("The entire conversation as a living solar system.") },
     ],
   },
 ];
@@ -100,8 +101,8 @@ export default async function InsightsHubPage() {
       const src = spec.source === 'metrics' ? 'metrics' : 'mentions';
       const parts = [
         `${fieldLabel(src, spec.y)} per ${fieldLabel(src, spec.x)}`,
-        ...(spec.z ? [`diviso per ${fieldLabel(src, spec.z)}`] : []),
-        `ultimi ${spec.days} giorni`,
+        ...(spec.z ? [trf("diviso per {0}", fieldLabel(src, spec.z))] : []),
+        trf("ultimi {0} giorni", spec.days),
       ];
       return { id: r.id, title: r.title, question: `${parts.join(' · ')}.` };
     });
@@ -109,17 +110,17 @@ export default async function InsightsHubPage() {
   return (
     <>
       <PageHeader
-        title="Explore insights"
-        info={`All ${total} advanced visualizations, grouped by the question they answer rather than by chart type. Each one runs on the mentions your project has collected; the AI-powered ones (clusters, cause & effect) are generated on demand and cached for the day.`}
-        subtitle={`${total} ways to read the same conversation${mine.length ? `, più ${mine.length} che hai costruito tu` : ''}, grouped by the question you are trying to answer. Every card says what it is for — pick the question, not the chart.`}
+        title={tr("Explore insights")}
+        info={trf("All {0} advanced visualizations, grouped by the question they answer rather than by chart type. Each one runs on the mentions your project has collected; the AI-powered ones (clusters, cause & effect) are generated on demand and cached for the day.", total)}
+        subtitle={trf("{0} ways to read the same conversation{1}, grouped by the question you are trying to answer. Every card says what it is for — pick the question, not the chart.", total, mine.length ? trf(", più {0} che hai costruito tu", mine.length) : '')}
       />
       <div className="flex flex-col gap-6">
         {mine.length > 0 && (
           <section>
             <div className="mb-2 flex items-baseline gap-2">
-              <h2 className="text-sm font-semibold text-slate-200">I tuoi grafici</h2>
+              <h2 className="text-sm font-semibold text-slate-200">{tr("I tuoi grafici")}</h2>
               <span className="text-[11px] text-slate-600">
-                costruiti da te in <Link href="/graph" className="text-violet-400 hover:underline">Studio Graph</Link> — solo questi si possono togliere
+                {tr("costruiti da te in")} <Link href="/graph" className="text-violet-400 hover:underline">{tr("Studio Graph")}</Link> {tr("— solo questi si possono togliere")}
               </span>
             </div>
             <InsightStudioCards charts={mine} />

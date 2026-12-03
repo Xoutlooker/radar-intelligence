@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { eq, sql } from 'drizzle-orm';
 import { getDb, getMeta, setMeta } from '@/lib/db';
 import { benchmarkEntities } from '@/lib/db/schema';
@@ -279,10 +280,10 @@ export async function authorPyramid(projectId: number, days = 14): Promise<Autho
   const b2 = Math.max(b1 + 1, Math.round(n * 0.2));
   const b3 = Math.max(b2 + 1, Math.round(n * 0.5));
   const defs: { key: string; label: string; from: number; to: number }[] = [
-    { key: 'mega', label: 'Mega voices', from: 0, to: b1 },
-    { key: 'macro', label: 'Macro', from: b1, to: b2 },
-    { key: 'micro', label: 'Micro', from: b2, to: b3 },
-    { key: 'longtail', label: 'Long tail', from: b3, to: n },
+    { key: 'mega', label: tr("Mega voices"), from: 0, to: b1 },
+    { key: 'macro', label: tr("Macro"), from: b1, to: b2 },
+    { key: 'micro', label: tr("Micro"), from: b2, to: b3 },
+    { key: 'longtail', label: tr("Long tail"), from: b3, to: n },
   ];
   const tiers: AuthorTier[] = defs
     .map((d) => {
@@ -428,9 +429,9 @@ export async function crisisAnatomy(projectId: number, days = 14): Promise<Crisi
   const cAlert = Math.min(20, highAlerts * 10);
   const risk = Math.max(0, Math.min(100, cNeg + cSpike + cAlert));
   const drivers: CrisisDriver[] = [
-    { label: 'Negative share (48h)', value: cNeg },
-    { label: 'Volume spike', value: cSpike },
-    { label: 'Active severe alerts', value: cAlert },
+    { label: tr("Negative share (48h)"), value: cNeg },
+    { label: tr("Volume spike"), value: cSpike },
+    { label: tr("Active severe alerts"), value: cAlert },
   ];
 
   // Picco: giorno di massimo volume.
@@ -825,10 +826,10 @@ export async function healthFor(projectId: number, days = 14, keywords?: string[
   const reach = Math.round((Number(agg?.resonant ?? 0) / Math.max(1, total)) * 100);
 
   const components: HealthComponent[] = [
-    { key: 'sentiment', label: 'Sentiment', value: sentiment, weight: 0.35 },
-    { key: 'positivity', label: 'Positive share', value: positivity, weight: 0.25 },
-    { key: 'momentum', label: 'Momentum', value: momentum, weight: 0.2 },
-    { key: 'reach', label: 'Resonance', value: reach, weight: 0.2 },
+    { key: 'sentiment', label: tr("Sentiment"), value: sentiment, weight: 0.35 },
+    { key: 'positivity', label: tr("Positive share"), value: positivity, weight: 0.25 },
+    { key: 'momentum', label: tr("Momentum"), value: momentum, weight: 0.2 },
+    { key: 'reach', label: tr("Resonance"), value: reach, weight: 0.2 },
   ];
   const score = total === 0 ? 0 : Math.round(components.reduce((s, c) => s + c.value * c.weight, 0));
 

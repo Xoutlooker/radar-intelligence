@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import { collect, fetchJson, truncate } from './util';
 import type { Connector, RawMention } from './types';
 import { cfg } from '@/lib/connector-config';
@@ -51,10 +52,10 @@ async function fetchChannel(channelId: string, token: string): Promise<RawMentio
 
 export const discord: Connector = {
   id: 'discord',
-  label: 'Discord',
+  label: tr("Discord"),
   tier: 'freekey',
   enabled: () => Boolean(cfg('DISCORD_BOT_TOKEN') && cfg('DISCORD_CHANNEL_IDS')),
-  disabledReason: 'Requires a Discord bot token (invited to your server, with the Message Content Intent enabled) and the channel IDs to read: enter them here',
+  disabledReason: tr("Requires a Discord bot token (invited to your server, with the Message Content Intent enabled) and the channel IDs to read: enter them here"),
   async fetchMentions() {
     const token = cfg('DISCORD_BOT_TOKEN');
     const ids = (cfg('DISCORD_CHANNEL_IDS') ?? '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 10);

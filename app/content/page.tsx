@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '@/lib/tr';
 import { contentData, getCurrentProject } from '@/lib/data';
 import { PageHeader, EmptyState, SourceBadge, fmtDate } from '@/components/ui';
 import { getT } from '@/lib/i18n';
@@ -7,7 +8,7 @@ const RISK_STYLE: Record<string, string> = {
   low: 'text-emerald-400', medium: 'text-amber-400', high: 'text-red-400',
 };
 
-export const metadata = { title: 'Content' };
+export const metadata = { title: tr("Content") };
 
 export default async function ContentPage() {
   const t = await getT();
@@ -29,13 +30,13 @@ export default async function ContentPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[var(--border)] text-left text-xs uppercase tracking-wide text-slate-500">
-                <th className="pb-2 pr-3">Content</th>
-                <th className="pb-2 pr-3">Source</th>
-                <th className="pb-2 pr-3 text-right">Engagement</th>
-                <th className="pb-2 pr-3 text-right">Percentile</th>
-                <th className="pb-2 pr-3 text-right">AI score</th>
-                <th className="pb-2 pr-3 text-right">Virality</th>
-                <th className="pb-2 text-right">Risk</th>
+                <th className="pb-2 pr-3">{tr("Content")}</th>
+                <th className="pb-2 pr-3">{tr("Source")}</th>
+                <th className="pb-2 pr-3 text-right">{tr("Engagement")}</th>
+                <th className="pb-2 pr-3 text-right">{tr("Percentile")}</th>
+                <th className="pb-2 pr-3 text-right">{tr("AI score")}</th>
+                <th className="pb-2 pr-3 text-right">{tr("Virality")}</th>
+                <th className="pb-2 text-right">{tr("Risk")}</th>
               </tr>
             </thead>
             <tbody>
@@ -55,7 +56,7 @@ export default async function ContentPage() {
                     </p>
                   </td>
                   <td className="py-2.5 pr-3"><SourceBadge source={m.source} /></td>
-                  <td className="py-2.5 pr-3 text-right">{Math.round(m.engagementScore).toLocaleString('en-US')}</td>
+                  <td className="py-2.5 pr-3 text-right">{Math.round(m.engagementScore).toLocaleString(uiLocale())}</td>
                   <td className="py-2.5 pr-3 text-right">
                     <span className={m.percentile >= 80 ? 'font-semibold text-sky-300' : ''}>{m.percentile}°</span>
                   </td>
@@ -71,7 +72,7 @@ export default async function ContentPage() {
             </tbody>
           </table>
           <p className="mt-3 text-xs text-slate-600">
-            The AI rating (score, virality, risk) is assigned daily to the 30 highest-engagement items.
+            {tr("The AI rating (score, virality, risk) is assigned daily to the 30 highest-engagement items.")}
           </p>
         </section>
       )}

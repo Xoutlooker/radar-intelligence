@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { Trash2, FileClock, AlertTriangle, UserX, Undo2, Activity, Users } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
 import { wikiStats, isRevert } from '@/lib/wikipedia';
@@ -8,7 +9,7 @@ import { WikiPageSearch } from '@/components/wiki-page-search';
 import { WeeklyEditsChart } from '@/components/wiki-charts';
 import { addWikiPageAction, removeWikiPageAction } from './actions';
 
-export const metadata = { title: 'Wikipedia' };
+export const metadata = { title: tr("Wikipedia") };
 
 export default async function WikipediaPage() {
   const t = await getT();
@@ -23,8 +24,8 @@ export default async function WikipediaPage() {
     <>
       <PageHeader
         title={t('page.wikipedia.title', 'Wikipedia')}
-        info="A self-contained section, like Reviews and Sport: who edits a public Wikipedia page, and when, is a structural fact — not a mention to interpret. Edit wars, sudden anonymous activity or content being scrubbed often show up here before they show up anywhere else. Official MediaWiki API, no key, no AI."
-        subtitle="Who is editing this page, and does it look like an edit war? An early-warning signal Talkwalker doesn't have."
+        info={tr("A self-contained section, like Reviews and Sport: who edits a public Wikipedia page, and when, is a structural fact — not a mention to interpret. Edit wars, sudden anonymous activity or content being scrubbed often show up here before they show up anywhere else. Official MediaWiki API, no key, no AI.")}
+        subtitle={tr("Who is editing this page, and does it look like an edit war? An early-warning signal Talkwalker doesn't have.")}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -34,7 +35,7 @@ export default async function WikipediaPage() {
       <details className="panel mb-4 px-5 py-5" open={stats.pages.length === 0}>
         <summary className="mb-3 flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-slate-300 [&::-webkit-details-marker]:hidden">
           {t('page.wikipedia.pages', 'Pages followed')}
-          {stats.pages.length > 0 && <span className="text-xs font-normal text-slate-600">({stats.pages.length}, click to edit)</span>}
+          {stats.pages.length > 0 && <span className="text-xs font-normal text-slate-600">({stats.pages.length}{tr(", click to edit)")}</span>}
         </summary>
 
         {stats.pages.length > 0 && (
@@ -47,12 +48,12 @@ export default async function WikipediaPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm text-slate-200">{p.title}</p>
                     <p className="truncate text-[11px] text-slate-600">
-                      {p.totalEdits > 0 ? `${p.totalEdits} edits on record` : 'not checked yet'}
+                      {p.totalEdits > 0 ? trf("{0} edits on record", p.totalEdits) : tr("not checked yet")}
                     </p>
                   </div>
                   {act?.elevated && (
                     <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300">
-                      <AlertTriangle className="size-3" /> elevated activity
+                      <AlertTriangle className="size-3" /> {tr("elevated activity")}
                     </span>
                   )}
                   <span className="ml-auto text-xs text-slate-500">
@@ -60,7 +61,7 @@ export default async function WikipediaPage() {
                   </span>
                   <form action={removeWikiPageAction}>
                     <input type="hidden" name="id" value={p.id} />
-                    <button type="submit" aria-label={`Remove ${p.title}`} className="text-slate-600 transition hover:text-red-400">
+                    <button type="submit" aria-label={trf("Remove {0}", p.title)} className="text-slate-600 transition hover:text-red-400">
                       <Trash2 className="size-4" />
                     </button>
                   </form>
@@ -72,12 +73,12 @@ export default async function WikipediaPage() {
 
         <form action={addWikiPageAction} className="grid gap-2 rounded-lg border border-[var(--border)] px-4 py-3 sm:grid-cols-2">
           <p className="text-xs font-semibold text-slate-300 sm:col-span-2">
-            <FileClock className="mr-1 inline size-3.5" /> Follow a page
-            <span className="ml-1.5 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">free · no key</span>
+            <FileClock className="mr-1 inline size-3.5" /> {tr("Follow a page")}
+            <span className="ml-1.5 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">{tr("free · no key")}</span>
           </p>
           <WikiPageSearch />
           <button type="submit" className="self-start rounded-lg bg-sky-500/90 px-3 py-1.5 text-xs font-medium text-slate-950 hover:bg-sky-400 sm:col-span-2">
-            Follow page
+            {tr("Follow page")}
           </button>
         </form>
       </details>
@@ -85,11 +86,11 @@ export default async function WikipediaPage() {
       {stats.pages.length === 0 ? (
         <div className="panel flex flex-col items-center gap-2 px-6 py-14 text-center">
           <FileClock className="size-6 text-slate-600" />
-          <p className="max-w-md text-sm text-slate-400">Follow a Wikipedia page above to start — who edits it, how often, and whether it looks like a fight.</p>
+          <p className="max-w-md text-sm text-slate-400">{tr("Follow a Wikipedia page above to start — who edits it, how often, and whether it looks like a fight.")}</p>
         </div>
       ) : !hasData ? (
         <div className="panel flex flex-col items-center gap-2 px-6 py-14 text-center">
-          <p className="text-sm text-slate-400">Page added — press “Check for updates” above to fetch its recent history.</p>
+          <p className="text-sm text-slate-400">{tr("Page added — press “Check for updates” above to fetch its recent history.")}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -101,8 +102,7 @@ export default async function WikipediaPage() {
               <div className="flex flex-col gap-1 text-sm text-slate-300">
                 {elevated.map((a) => (
                   <p key={a.page}>
-                    <strong>{a.page}</strong> had {a.last7} edits in the last 7 days — its usual pace is about {a.baselineWeekly}/week.
-                    More than twice the normal rate usually means something changed: news broke, or people are fighting over the page.
+                    <strong>{a.page}</strong> {tr("had ")}{a.last7} {tr("edits in the last 7 days — its usual pace is about")} {a.baselineWeekly}{tr("/week. More than twice the normal rate usually means something changed: news broke, or people are fighting over the page.")}
                   </p>
                 ))}
               </div>
@@ -115,7 +115,7 @@ export default async function WikipediaPage() {
               {stats.primaryPage && <span className="text-xs font-normal text-slate-600">· {stats.primaryPage}</span>}
             </h2>
             <p className="mb-3 text-[11px] text-slate-600">
-              Edits per week over the last 13 weeks. The red portion of each bar is edits that got reverted — a page under a real edit war looks like a tall bar that&rsquo;s mostly red, not just a busy one.
+              {tr("Edits per week over the last 13 weeks. The red portion of each bar is edits that got reverted — a page under a real edit war looks like a tall bar that’s mostly red, not just a busy one.")}
             </p>
             <WeeklyEditsChart data={stats.weekly} />
           </section>
@@ -126,23 +126,23 @@ export default async function WikipediaPage() {
                 <p className="mb-2 truncate text-xs font-semibold text-slate-300">{a.page}</p>
                 <div className="flex flex-col gap-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-slate-500"><Undo2 className="size-3.5" /> reverted</span>
+                    <span className="flex items-center gap-1.5 text-slate-500"><Undo2 className="size-3.5" /> {tr("reverted")}</span>
                     <span className={a.revertRate !== null && a.revertRate > 20 ? 'font-semibold text-red-400' : 'text-slate-300'}>
                       {a.revertRate === null ? '—' : `${a.revertRate}%`}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-slate-500"><UserX className="size-3.5" /> anonymous</span>
+                    <span className="flex items-center gap-1.5 text-slate-500"><UserX className="size-3.5" /> {tr("anonymous")}</span>
                     <span className={a.anonRate !== null && a.anonRate > 30 ? 'font-semibold text-amber-400' : 'text-slate-300'}>
                       {a.anonRate === null ? '—' : `${a.anonRate}%`}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-slate-500"><Users className="size-3.5" /> editors</span>
+                    <span className="flex items-center gap-1.5 text-slate-500"><Users className="size-3.5" /> {tr("editors")}</span>
                     <span className="text-slate-300">{a.distinctEditors}</span>
                   </div>
                 </div>
-                <p className="mt-2 text-[10px] text-slate-600">last 90 days · {a.edits90} edit{a.edits90 === 1 ? '' : 's'}</p>
+                <p className="mt-2 text-[10px] text-slate-600">{tr("last 90 days ·")} {a.edits90} {tr("edit")}{a.edits90 === 1 ? '' : 's'}</p>
               </section>
             ))}
           </div>
@@ -150,9 +150,9 @@ export default async function WikipediaPage() {
           <section className="panel px-5 py-5">
             <h2 className="mb-1 text-sm font-semibold text-slate-300">{t('page.wikipedia.recent', 'Recent edits')}</h2>
             <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
-              <span className="flex items-center gap-1"><Undo2 className="size-3 text-red-400" /> reverted or undone</span>
-              <span className="flex items-center gap-1"><UserX className="size-3 text-amber-400" /> anonymous or temporary account</span>
-              <span>· the size number is how many characters were added (green) or removed (red)</span>
+              <span className="flex items-center gap-1"><Undo2 className="size-3 text-red-400" /> {tr("reverted or undone")}</span>
+              <span className="flex items-center gap-1"><UserX className="size-3 text-amber-400" /> {tr("anonymous or temporary account")}</span>
+              <span>{tr("· the size number is how many characters were added (green) or removed (red)")}</span>
             </p>
             <div className="flex flex-col gap-1.5">
               {stats.recent.map((e) => {
@@ -166,7 +166,7 @@ export default async function WikipediaPage() {
                         <span className={e.isAnon ? 'text-amber-300' : ''}>{e.user}</span>
                         {stats.pages.length > 1 && <span className="text-slate-600">· {e.pageTitle}</span>}
                       </p>
-                      <p className="truncate text-[11px] text-slate-600">{e.comment || <em className="text-slate-700">no edit summary</em>}</p>
+                      <p className="truncate text-[11px] text-slate-600">{e.comment || <em className="text-slate-700">{tr("no edit summary")}</em>}</p>
                     </div>
                     {e.sizeDiff !== null && (
                       <span className={`shrink-0 text-xs tabular-nums ${e.sizeDiff > 0 ? 'text-emerald-400' : e.sizeDiff < 0 ? 'text-red-400' : 'text-slate-500'}`}>

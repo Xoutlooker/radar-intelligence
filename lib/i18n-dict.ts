@@ -14,6 +14,7 @@
 // ---------------------------------------------------------------------------
 
 import { HU } from './i18n-hu';
+import { trTo, uiLang } from './tr';
 
 export type Locale = 'en' | 'it' | 'hu';
 export const LOCALES: { code: Locale; flag: string; label: string }[] = [
@@ -27,8 +28,11 @@ export function parseLocale(v: unknown): Locale {
   return LOCALES.some((l) => l.code === v) ? (v as Locale) : DEFAULT_LOCALE;
 }
 
-/** Inglese = default (com'è oggi, e com'è il README open source). */
-export const DEFAULT_LOCALE: Locale = 'en';
+/**
+ * Alapnyelv: a telepítésé (RADAR_UI_LANG, lib/tr.ts), különben angol
+ * (ahogy az eredeti, nyílt forrású Radarban).
+ */
+export const DEFAULT_LOCALE: Locale = uiLang() === 'hu' ? 'hu' : 'en';
 
 /** Traduzioni: solo le stringhe italiane. Manca una chiave → resta l'inglese. */
 const IT: Record<string, string> = {
@@ -308,7 +312,8 @@ export const DICT: Record<Locale, Record<string, string>> = { en: {}, it: IT, hu
 /** Versione sincrona per i componenti client, che ricevono già il locale. */
 export function tFor(locale: Locale) {
   const dict = DICT[locale];
-  return (key: string, fallback: string) => dict[key] ?? fallback;
+  // Kulcs nélküli magyar fordítás: az angol szöveg alapján (lib/i18n-hu-text.ts).
+  return (key: string, fallback: string) => dict[key] ?? trTo(locale, fallback);
 }
 
 /** Formattazione date coerente con la lingua scelta. */

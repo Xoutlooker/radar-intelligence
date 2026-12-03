@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -146,7 +147,7 @@ export function CommandHint({ locale = 'en' }: { locale?: Locale }) {
       <Search className="size-3.5 shrink-0" />
       <span className="flex-1 truncate">{t('nav.searchPlaceholder', 'Go to…')}</span>
       <kbd className="shrink-0 rounded border border-[var(--border)] px-1 py-0.5 text-[10px]">
-        {mac ? '⌘' : 'Ctrl'}K
+        {mac ? '⌘' : tr("Ctrl")}K
       </kbd>
     </button>
   );

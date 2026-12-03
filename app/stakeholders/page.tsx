@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { getCurrentProject } from '@/lib/data';
@@ -6,7 +7,7 @@ import { getT } from '@/lib/i18n';
 import { StakeholderMap } from '@/components/stakeholder-map';
 import { SectionTabs } from '@/components/section-tabs';
 
-export const metadata = { title: 'Mappa attori' };
+export const metadata = { title: tr("Mappa attori") };
 
 export default async function StakeholdersPage() {
   const t = await getT();
@@ -59,10 +60,10 @@ export default async function StakeholdersPage() {
       <SectionTabs group="story" />
       <PageHeader
         title={t('page.stakeholders.title', 'Stakeholder map')}
-        subtitle="Who matters in the conversation: size = weight, color = sentiment. The most influential are at the center."
+        subtitle={tr("Who matters in the conversation: size = weight, color = sentiment. The most influential are at the center.")}
       />
       {entityNodes.length + authorNodes.length < 5 ? (
-        <EmptyState message="Few actors detected yet: more AI-analyzed mentions are needed." />
+        <EmptyState message={tr("Few actors detected yet: more AI-analyzed mentions are needed.")} />
       ) : (
         <StakeholderMap entities={entityNodes} authors={authorNodes} />
       )}

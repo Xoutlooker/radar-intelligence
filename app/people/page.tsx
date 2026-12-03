@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { getCurrentProject } from '@/lib/data';
 import { PageHeader, EmptyState } from '@/components/ui';
@@ -5,7 +6,7 @@ import { detectPeople, personCard, peopleRanking, personSeries } from '@/lib/peo
 import { PersonCards, PeopleLeaderboard } from '@/components/people-charts';
 import { SectionTabs } from '@/components/section-tabs';
 
-export const metadata = { title: 'People' };
+export const metadata = { title: tr("People") };
 export const dynamic = 'force-dynamic';
 
 // ---------------------------------------------------------------------------
@@ -19,18 +20,18 @@ export const dynamic = 'force-dynamic';
 // ---------------------------------------------------------------------------
 
 export default async function PeoplePage() {
-  if (!isAdmin(await getCurrentUser())) return <EmptyState message="Available to admins." />;
+  if (!isAdmin(await getCurrentUser())) return <EmptyState message={tr("Available to admins.")} />;
   const project = await getCurrentProject();
-  if (!project) return <EmptyState message="Select a project first." />;
+  if (!project) return <EmptyState message={tr("Select a project first.")} />;
 
   const names = await detectPeople(project.id);
   if (!names.length) {
     return (
       <>
         <SectionTabs group="data" />
-        <PageHeader title="People"
-          subtitle="Personal branding: how each person is growing, publishing and being followed." />
-        <EmptyState message="Nessuna persona rilevata in questo progetto. Compare da sola quando importi fogli che seguono manager o portavoce — Radar li riconosce dalla forma del file." />
+        <PageHeader title={tr("People")}
+          subtitle={tr("Personal branding: how each person is growing, publishing and being followed.")} />
+        <EmptyState message={tr("Nessuna persona rilevata in questo progetto. Compare da sola quando importi fogli che seguono manager o portavoce — Radar li riconosce dalla forma del file.")} />
       </>
     );
   }
@@ -50,9 +51,9 @@ export default async function PeoplePage() {
     <>
       <SectionTabs group="data" />
       <PageHeader
-        title="People"
-        subtitle="Personal branding: how each person is growing, publishing and being followed."
-        info="People are recognised from the SHAPE of the imported sheets — a sheet per person, a column per person, or an entity column of names — not from a list you have to maintain. The same person written three ways (Acquaviva, RICCARDO ACQUAVIVA, ACQUAVIVA) is one card, merged on the surname. Averages are averaged and cumulative totals take their latest value: summing an engagement rate across months would produce a plausible, meaningless number."
+        title={tr("People")}
+        subtitle={tr("Personal branding: how each person is growing, publishing and being followed.")}
+        info={tr("People are recognised from the SHAPE of the imported sheets — a sheet per person, a column per person, or an entity column of names — not from a list you have to maintain. The same person written three ways (Acquaviva, RICCARDO ACQUAVIVA, ACQUAVIVA) is one card, merged on the surname. Averages are averaged and cumulative totals take their latest value: summing an engagement rate across months would produce a plausible, meaningless number.")}
       />
 
       <div className="mb-4">

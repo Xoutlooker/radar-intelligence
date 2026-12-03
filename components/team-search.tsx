@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import { useEffect, useRef, useState } from 'react';
 import { Search, Check } from 'lucide-react';
@@ -90,17 +91,17 @@ export function TeamSearch({ competitions }: { competitions: { code: string; lab
               setSearched(false);
               scheduleSearch(e.target.value, competition);
             }}
-            placeholder="Search team (e.g. Juventus)"
+            placeholder={tr("Search team (e.g. Juventus)")}
             autoComplete="off"
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--panel-2)] py-1.5 pl-8 pr-2.5 text-sm text-slate-100 outline-none focus:border-sky-500/50"
           />
         </div>
-        {loading && <p className="text-[11px] text-slate-600">Searching…</p>}
+        {loading && <p className="text-[11px] text-slate-600">{tr("Searching…")}</p>}
         {error && <p className="text-[11px] text-red-400">{error}</p>}
         {!loading && !error && searched && !picked && results.length === 0 && (
           keyMissing
-            ? <p className="text-[11px] text-amber-400">No football-data.org API key saved yet — add it under “Enter API keys” below, then search again.</p>
-            : <p className="text-[11px] text-slate-600">No team found in this competition — check spelling or try another league.</p>
+            ? <p className="text-[11px] text-amber-400">{tr("No football-data.org API key saved yet — add it under “Enter API keys” below, then search again.")}</p>
+            : <p className="text-[11px] text-slate-600">{tr("No team found in this competition — check spelling or try another league.")}</p>
         )}
         {!picked && results.length > 0 && (
           <div className="flex flex-col overflow-hidden rounded-lg border border-[var(--border)]">
@@ -120,8 +121,8 @@ export function TeamSearch({ competitions }: { competitions: { code: string; lab
         )}
         {picked && (
           <p className="flex items-center gap-1.5 text-[11px] text-emerald-400">
-            <Check className="size-3.5" /> {picked.name} selected (ID {picked.id})
-            <button type="button" onClick={() => { setPicked(null); setQuery(''); setSearched(false); }} className="ml-1 text-slate-600 underline hover:text-slate-400">change</button>
+            <Check className="size-3.5" /> {picked.name} {tr("selected (ID")} {picked.id})
+            <button type="button" onClick={() => { setPicked(null); setQuery(''); setSearched(false); }} className="ml-1 text-slate-600 underline hover:text-slate-400">{tr("change")}</button>
           </p>
         )}
       </div>

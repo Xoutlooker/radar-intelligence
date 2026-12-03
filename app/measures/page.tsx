@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import Link from 'next/link';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { ARCHETYPE_LABEL } from '@/lib/sheet-archetype';
@@ -10,7 +11,7 @@ import {
 import { CustomPerformance, MixChart, RankChart, TrendChart } from '@/components/metric-charts';
 import { SectionTabs } from '@/components/section-tabs';
 
-export const metadata = { title: 'Measures' };
+export const metadata = { title: tr("Measures") };
 export const dynamic = 'force-dynamic';
 
 // ---------------------------------------------------------------------------
@@ -27,25 +28,25 @@ export const dynamic = 'force-dynamic';
 const FAMILIES: { test: RegExp; title: string; hint: string }[] = [
   {
     test: /(follower|fan|iscritti|subscriber|audience)/i,
-    title: 'Crescita del pubblico',
-    hint: 'Quanti seguono ciascun canale, mese per mese. Le variazioni contano più dei livelli.',
+    title: tr("Crescita del pubblico"),
+    hint: tr("Quanti seguono ciascun canale, mese per mese. Le variazioni contano più dei livelli."),
   },
   {
     test: /(impression|copertura|reach|visualizzazioni|views)/i,
-    title: 'Copertura',
-    hint: 'Quante volte i contenuti sono stati mostrati.',
+    title: tr("Copertura"),
+    hint: tr("Quante volte i contenuti sono stati mostrati."),
   },
   {
     test: /(interazion|engagement|reaction|mi piace|like|commenti|condivisioni|shares)/i,
-    title: 'Interazioni',
-    hint: 'Quanto il pubblico ha risposto, non quanto è stato raggiunto.',
+    title: tr("Interazioni"),
+    hint: tr("Quanto il pubblico ha risposto, non quanto è stato raggiunto."),
   },
 ];
 
 export default async function MeasuresPage() {
-  if (!isAdmin(await getCurrentUser())) return <EmptyState message="Measures are available to admins." />;
+  if (!isAdmin(await getCurrentUser())) return <EmptyState message={tr("Measures are available to admins.")} />;
   const project = await getCurrentProject();
-  if (!project) return <EmptyState message="Select a project first." />;
+  if (!project) return <EmptyState message={tr("Select a project first.")} />;
 
   const catalog = await metricCatalog(project.id);
   if (!catalog.length) {
@@ -53,10 +54,10 @@ export default async function MeasuresPage() {
       <>
         <SectionTabs group="data" />
         <PageHeader
-          title="Measures"
-          subtitle="Series imported from spreadsheets: followers, publications, averages — everything that isn't a post."
+          title={tr("Measures")}
+          subtitle={tr("Series imported from spreadsheets: followers, publications, averages — everything that isn't a post.")}
         />
-        <EmptyState message="Nessuna misura in questo progetto. Importa un foglio di aggregati dalla sezione Import: Radar riconosce da solo i fogli fatti di numeri invece che di contenuti." />
+        <EmptyState message={tr("Nessuna misura in questo progetto. Importa un foglio di aggregati dalla sezione Import: Radar riconosce da solo i fogli fatti di numeri invece che di contenuti.")} />
       </>
     );
   }
@@ -110,18 +111,18 @@ export default async function MeasuresPage() {
     <>
       <SectionTabs group="data" />
       <PageHeader
-        title="Measures"
-        subtitle="Series imported from spreadsheets: followers, publications, averages — everything that isn't a post."
-        info="A metric point is chi · che cosa · quando · quanto · come. Any sheet of aggregates reduces to that shape, wide or long, which is why files with completely different layouts end up comparable here. Rankings never blindly sum: rates and averages are averaged, cumulative totals take the latest value — summing an engagement rate month by month produces a plausible, meaningless number."
+        title={tr("Measures")}
+        subtitle={tr("Series imported from spreadsheets: followers, publications, averages — everything that isn't a post.")}
+        info={tr("A metric point is chi · che cosa · quando · quanto · come. Any sheet of aggregates reduces to that shape, wide or long, which is why files with completely different layouts end up comparable here. Rankings never blindly sum: rates and averages are averaged, cumulative totals take the latest value — summing an engagement rate month by month produces a plausible, meaningless number.")}
       />
 
       {/* Che cosa contiene questo progetto: i tipi di foglio riconosciuti sono
           ciò che decide quali domande ha senso porgli, e vanno dichiarati. */}
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
         <span>
-          {catalog.length} misure · {totalPoints.toLocaleString('it-IT')} punti ·
-          {' '}dal {catalog.reduce((m, c) => (c.from < m ? c.from : m), catalog[0].from)}
-          {' '}al {catalog.reduce((m, c) => (c.to > m ? c.to : m), catalog[0].to)}
+          {catalog.length} {tr("misure ·")} {totalPoints.toLocaleString('it-IT')} {tr("punti ·")}
+          {' '}{tr("dal ")}{catalog.reduce((m, c) => (c.from < m ? c.from : m), catalog[0].from)}
+          {' '}{tr("al ")}{catalog.reduce((m, c) => (c.to > m ? c.to : m), catalog[0].to)}
         </span>
         {archetypes.map((a) => (
           <span key={a.archetype}
@@ -132,7 +133,7 @@ export default async function MeasuresPage() {
         {hasPeople && (
           <Link href="/people"
             className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-0.5 text-[11px] text-sky-200 hover:bg-sky-500/20">
-            Questo progetto segue delle persone → vedi le schede
+            {tr("Questo progetto segue delle persone → vedi le schede")}
           </Link>
         )}
       </div>
@@ -143,26 +144,26 @@ export default async function MeasuresPage() {
         ))}
 
         {mix.length > 1 && (
-          <MixChart rows={mix} title="Mix di pubblicazione"
-            hint="Quanto pesa ciascun canale sul totale dei contenuti pubblicati." />
+          <MixChart rows={mix} title={tr("Mix di pubblicazione")}
+            hint={tr("Quanto pesa ciascun canale sul totale dei contenuti pubblicati.")} />
         )}
 
         {ranking.length > 1 && rankable && (
-          <RankChart rows={ranking} title={`Classifica per ${rankable.metric}`}
+          <RankChart rows={ranking} title={trf("Classifica per {0}", rankable.metric)}
             hint={defaultAgg(rankable.metric) === 'avg'
-              ? 'Media del periodo: un tasso non si somma.'
+              ? tr("Media del periodo: un tasso non si somma.")
               : defaultAgg(rankable.metric) === 'last'
-                ? "Ultimo valore rilevato: un totale cumulato non si somma."
-                : 'Totale del periodo.'} />
+                ? tr("Ultimo valore rilevato: un totale cumulato non si somma.")
+                : tr("Totale del periodo.")} />
         )}
 
         {breakdowns.filter((b) => b.rows.length > 1).map((b) => (
-          <MixChart key={b.dim} rows={b.rows} title={`Audience per ${b.dim}`}
-            hint="Composizione media del pubblico sul periodo." />
+          <MixChart key={b.dim} rows={b.rows} title={trf("Audience per {0}", b.dim)}
+            hint={tr("Composizione media del pubblico sul periodo.")} />
         ))}
 
         {perf.filter((p) => p.rows.length > 0).map((p) => (
-          <CustomPerformance key={p.field} rows={p.rows} field={`Performance per ${p.field}`} />
+          <CustomPerformance key={p.field} rows={p.rows} field={trf("Performance per {0}", p.field)} />
         ))}
       </div>
     </>

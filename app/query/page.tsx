@@ -1,3 +1,5 @@
+import { tr, trf } from '@/lib/tr';
+import { pick } from '@/lib/tr';
 import Link from 'next/link';
 import { getCurrentProject, getProjects } from '@/lib/data';
 import { getLocale } from '@/lib/i18n';
@@ -10,7 +12,7 @@ import { QueryStudio } from '@/components/query-studio';
 // Query: che cosa Radar ascolta, separato da come è fatto il progetto.
 // ---------------------------------------------------------------------------
 
-export const metadata = { title: 'Query' };
+export const metadata = { title: tr("Query") };
 // Costruire un piano chiama il modello; provarlo interroga Google News.
 export const maxDuration = 120;
 
@@ -18,8 +20,8 @@ export default async function QueryPage({ searchParams }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
-  const lang = (await getLocale()) === 'it' ? 'it' : 'en';
-  const L = (it: string, en: string) => (lang === 'it' ? it : en);
+  const lang = await getLocale();
+  const L = (it: string, en: string) => pick(lang, it, en);
 
   // Un progetto appena creato arriva qui con il suo id: il selettore in alto
   // potrebbe indicarne ancora un altro.
@@ -31,10 +33,10 @@ export default async function QueryPage({ searchParams }: {
 
   const header = (
     <PageHeader
-      title="Query"
+      title={tr("Query")}
       subtitle={L(
         `Che cosa ascolta “${project.name}”: scrivilo a parole, Radar costruisce e prova le query.`,
-        `What “${project.name}” listens to: write it in words, Radar builds and tests the queries.`,
+        trf("What “{0}” listens to: write it in words, Radar builds and tests the queries.", project.name),
       )}
       info={L(
         'Le query sono fatte di mattoncini: il soggetto, i contesti a cui legarlo, i competitor e il rumore da escludere, ognuno con i suoi termini. Ogni query è una combinazione di mattoncini: correggi un termine una volta e cambia ovunque. Prima di salvare, la prova sul campo cerca ogni termine e ogni query nelle notizie dell’ultima settimana. Dopo il salvataggio ogni menzione porta l’etichetta delle query che l’hanno trovata.',

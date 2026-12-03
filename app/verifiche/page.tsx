@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { ExternalLink } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
@@ -19,7 +20,7 @@ import {
 // smentito continua a girare.
 // ---------------------------------------------------------------------------
 
-export const metadata = { title: 'Fact checks' };
+export const metadata = { title: tr("Fact checks") };
 
 const VERDICT_COLOR: Record<string, string> = {
   false: 'bg-red-500/70', misleading: 'bg-orange-500/70', mixed: 'bg-amber-400/70',
@@ -27,7 +28,7 @@ const VERDICT_COLOR: Record<string, string> = {
 };
 
 export default async function FactChecksPage() {
-  const lang: Lang = (await getLocale()) === 'it' ? 'it' : 'en';
+  const lang: Lang = await getLocale();
   const project = await getCurrentProject();
   if (!project) return <EmptyState message={L(lang, 'Nessun progetto selezionato.', 'No project selected.')} />;
 

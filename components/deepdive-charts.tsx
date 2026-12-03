@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import {
   Area, Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -12,7 +13,7 @@ type VolRow = { day: string; total: number; src: number };
 export function SourceVolumeCompare({ data, color, label }: {
   data: VolRow[]; color: string; label: string;
 }) {
-  if (!data.length) return <p className="py-8 text-center text-sm text-slate-600">No data in the last 14 days.</p>;
+  if (!data.length) return <p className="py-8 text-center text-sm text-slate-600">{tr("No data in the last 14 days.")}</p>;
   const rows = data.map((r) => ({ ...r, dayShort: r.day.slice(5).split('-').reverse().join('/') }));
   return (
     <ResponsiveContainer width="100%" height={220}>
@@ -29,14 +30,14 @@ export function SourceVolumeCompare({ data, color, label }: {
             return (
               <div className="rounded-lg border border-white/10 bg-slate-900/95 px-3 py-2 text-xs shadow-xl">
                 <p className="font-semibold text-slate-200">{p.dayShort}</p>
-                <p style={{ color }}>{label}: {p.src} mentions</p>
-                <p className="text-slate-400">whole project: {p.total} mentions</p>
-                <p className="mt-0.5 text-slate-500">{label} share of the day: {pct}%</p>
+                <p style={{ color }}>{label}: {p.src} {tr("mentions")}</p>
+                <p className="text-slate-400">{tr("whole project: ")}{p.total} {tr("mentions")}</p>
+                <p className="mt-0.5 text-slate-500">{label} {tr("share of the day: ")}{pct}%</p>
               </div>
             );
           }}
         />
-        <Area type="monotone" dataKey="total" name="whole project" fill="rgba(148,163,184,0.12)"
+        <Area type="monotone" dataKey="total" name={tr("whole project")} fill="rgba(148,163,184,0.12)"
           stroke="rgba(148,163,184,0.45)" strokeWidth={1.5} />
         <Bar dataKey="src" name={label} fill={color} radius={[3, 3, 0, 0]} maxBarSize={22} />
       </ComposedChart>
@@ -53,7 +54,7 @@ export function SentimentCompareBars({ src, all, label }: {
 }) {
   const rows = [
     { name: label, d: src },
-    { name: 'whole project', d: all },
+    { name: tr("whole project"), d: all },
   ];
   return (
     <div className="flex flex-col gap-3">
@@ -63,13 +64,13 @@ export function SentimentCompareBars({ src, all, label }: {
           <div key={r.name}>
             <p className="mb-1 flex items-baseline justify-between text-xs">
               <span className="font-medium text-slate-300">{r.name}</span>
-              <span className="text-slate-600">{tot} analyzed mentions</span>
+              <span className="text-slate-600">{tot} {tr("analyzed mentions")}</span>
             </p>
             {tot === 0 ? (
               <div className="h-4 rounded bg-white/5" />
             ) : (
               <div className="flex h-4 overflow-hidden rounded" title={
-                `positive ${Math.round((r.d.positive / tot) * 100)}% · neutral ${Math.round((r.d.neutral / tot) * 100)}% · negative ${Math.round((r.d.negative / tot) * 100)}%`
+                trf("positive {0}% · neutral {1}% · negative {2}%", Math.round((r.d.positive / tot) * 100), Math.round((r.d.neutral / tot) * 100), Math.round((r.d.negative / tot) * 100))
               }>
                 {(['positive', 'neutral', 'negative'] as const).map((s) => (
                   r.d[s] > 0 && (
@@ -83,9 +84,9 @@ export function SentimentCompareBars({ src, all, label }: {
         );
       })}
       <p className="text-[11px] text-slate-600">
-        <span className="text-emerald-400">■</span> positive ·{' '}
-        <span className="text-slate-400">■</span> neutral ·{' '}
-        <span className="text-red-400">■</span> negative — share of the mentions analyzed by the AI in the last 7 days.
+        <span className="text-emerald-400">■</span> {tr("positive ·")}{' '}
+        <span className="text-slate-400">■</span> {tr("neutral ·")}{' '}
+        <span className="text-red-400">■</span> {tr("negative — share of the mentions analyzed by the AI in the last 7 days.")}
       </p>
     </div>
   );

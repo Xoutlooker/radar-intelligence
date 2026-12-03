@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -71,45 +72,45 @@ type PreviewRow = {
 };
 
 const FIELDS: { key: string; label: string; hint: string; help: string; required?: boolean }[] = [
-  { key: 'content', label: 'Testo', hint: 'ciò che viene analizzato', required: true,
-    help: 'Il testo del post o dell’articolo. È l’unico campo obbligatorio: da qui nascono sentiment, temi ed emozioni. Se manca, la riga non viene importata — a meno che ci sia un titolo, che uso al suo posto.' },
-  { key: 'date', label: 'Data', hint: 'per i grafici temporali', 
-    help: 'Quando è stato pubblicato. Senza, ogni riga finisce a oggi e tutti i grafici temporali diventano una colonna sola. Leggo i formati italiani, americani e i seriali di Excel.' },
-  { key: 'time', label: 'Ora', hint: 'solo se in colonna separata',
-    help: 'Serve SOLO se ora e data stanno in due colonne diverse. Se la colonna data contiene già l’orario, lascia vuoto qui.' },
-  { key: 'title', label: 'Titolo', hint: 'headline, se distinta',
-    help: 'La headline, quando è separata dal testo. Fa anche da rete di sicurezza: se il testo di una riga è vuoto, uso il titolo invece di scartarla.' },
-  { key: 'author', label: 'Autore', hint: 'chi ha scritto',
-    help: 'Il nome di chi pubblica. Alimenta le classifiche di autori, la piramide di influenza e — se i nomi sono persone che segui — le schede personali.' },
-  { key: 'authorHandle', label: 'Handle', hint: '@username',
-    help: 'Lo username (@nome). Utile quando lo stesso autore compare con nomi scritti in modo diverso.' },
-  { key: 'source', label: 'Fonte', hint: 'piattaforma o testata',
-    help: 'La piattaforma o la testata. Diventa un filtro nell’Ascolto e una serie nei grafici per canale. Attenzione: una colonna che si chiama "Source" ma contiene Organic/Sponsored NON è la fonte — guarda i valori.' },
-  { key: 'url', label: 'Link', hint: "URL all'originale",
-    help: 'Il collegamento al contenuto originale, per aprirlo dalla scheda della mention.' },
-  { key: 'language', label: 'Lingua', hint: 'it, en, "Italiano"…',
-    help: 'Riconosco sia i codici (it, en, it-IT) sia i nomi estesi (Italiano, English). Diventa un filtro e serve a non tradurre ciò che è già nella tua lingua.' },
-  { key: 'community', label: 'Community', hint: 'gruppo, pagina, subreddit',
-    help: 'Il gruppo, la pagina o il subreddit in cui è uscito. Alimenta la vista Pubblico: dove avviene la conversazione.' },
-  { key: 'sentiment', label: 'Sentiment', hint: 'già calcolato: evita il costo AI',
-    help: 'Se il file porta già il sentiment, assegnalo: risparmi l’analisi AI su ogni riga. Capisco parole (Positivo/Negative/neutro) e punteggi, sia -1..+1 sia 0..100.' },
-  { key: 'reach', label: 'Reach', hint: 'impression potenziali',
-    help: 'Quante persone potevano vedere il contenuto. Non confonderlo con i follower dell’autore: sono cose diverse e il reach è per singolo contenuto.' },
-  { key: 'likes', label: 'Like', hint: 'reazioni',
-    help: 'Reazioni, mi piace, preferiti. Insieme a commenti e condivisioni compone il punteggio di engagement con cui si ordinano i contenuti migliori.' },
-  { key: 'comments', label: 'Commenti', hint: 'risposte',
-    help: 'Numero di commenti o risposte. Nel punteggio di engagement pesa il doppio di un like: costa più fatica.' },
-  { key: 'shares', label: 'Condivisioni', hint: 'retweet, repost',
-    help: 'Condivisioni, retweet, repost. Nel punteggio pesano il triplo di un like: è il segnale più forte di adesione.' },
-  { key: 'views', label: 'Visualizzazioni', hint: 'views',
-    help: 'Visualizzazioni video. Pesano poco nel punteggio (una ogni 200) perché una vista non è un’interazione.' },
-  { key: 'engagement', label: 'Engagement totale', hint: 'solo se manca il dettaglio',
-    help: 'Usalo SOLO se il file non ha like, commenti e condivisioni separati: quando ci sono, il totale viene calcolato da quelli. E non assegnare qui un TASSO percentuale: "Engagement Rate 15,4%" non sono 15 interazioni.' },
+  { key: 'content', label: tr("Testo"), hint: tr("ciò che viene analizzato"), required: true,
+    help: tr("Il testo del post o dell’articolo. È l’unico campo obbligatorio: da qui nascono sentiment, temi ed emozioni. Se manca, la riga non viene importata — a meno che ci sia un titolo, che uso al suo posto.") },
+  { key: 'date', label: tr("Data"), hint: tr("per i grafici temporali"), 
+    help: tr("Quando è stato pubblicato. Senza, ogni riga finisce a oggi e tutti i grafici temporali diventano una colonna sola. Leggo i formati italiani, americani e i seriali di Excel.") },
+  { key: 'time', label: tr("Ora"), hint: tr("solo se in colonna separata"),
+    help: tr("Serve SOLO se ora e data stanno in due colonne diverse. Se la colonna data contiene già l’orario, lascia vuoto qui.") },
+  { key: 'title', label: tr("Titolo"), hint: tr("headline, se distinta"),
+    help: tr("La headline, quando è separata dal testo. Fa anche da rete di sicurezza: se il testo di una riga è vuoto, uso il titolo invece di scartarla.") },
+  { key: 'author', label: tr("Autore"), hint: tr("chi ha scritto"),
+    help: tr("Il nome di chi pubblica. Alimenta le classifiche di autori, la piramide di influenza e — se i nomi sono persone che segui — le schede personali.") },
+  { key: 'authorHandle', label: tr("Handle"), hint: '@username',
+    help: tr("Lo username (@nome). Utile quando lo stesso autore compare con nomi scritti in modo diverso.") },
+  { key: 'source', label: tr("Fonte"), hint: tr("piattaforma o testata"),
+    help: tr("La piattaforma o la testata. Diventa un filtro nell’Ascolto e una serie nei grafici per canale. Attenzione: una colonna che si chiama \"Source\" ma contiene Organic/Sponsored NON è la fonte — guarda i valori.") },
+  { key: 'url', label: tr("Link"), hint: tr("URL all'originale"),
+    help: tr("Il collegamento al contenuto originale, per aprirlo dalla scheda della mention.") },
+  { key: 'language', label: tr("Lingua"), hint: tr("it, en, \"Italiano\"…"),
+    help: tr("Riconosco sia i codici (it, en, it-IT) sia i nomi estesi (Italiano, English). Diventa un filtro e serve a non tradurre ciò che è già nella tua lingua.") },
+  { key: 'community', label: tr("Community"), hint: tr("gruppo, pagina, subreddit"),
+    help: tr("Il gruppo, la pagina o il subreddit in cui è uscito. Alimenta la vista Pubblico: dove avviene la conversazione.") },
+  { key: 'sentiment', label: tr("Sentiment"), hint: tr("già calcolato: evita il costo AI"),
+    help: tr("Se il file porta già il sentiment, assegnalo: risparmi l’analisi AI su ogni riga. Capisco parole (Positivo/Negative/neutro) e punteggi, sia -1..+1 sia 0..100.") },
+  { key: 'reach', label: tr("Reach"), hint: tr("impression potenziali"),
+    help: tr("Quante persone potevano vedere il contenuto. Non confonderlo con i follower dell’autore: sono cose diverse e il reach è per singolo contenuto.") },
+  { key: 'likes', label: tr("Like"), hint: 'reazioni',
+    help: tr("Reazioni, mi piace, preferiti. Insieme a commenti e condivisioni compone il punteggio di engagement con cui si ordinano i contenuti migliori.") },
+  { key: 'comments', label: tr("Commenti"), hint: 'risposte',
+    help: tr("Numero di commenti o risposte. Nel punteggio di engagement pesa il doppio di un like: costa più fatica.") },
+  { key: 'shares', label: tr("Condivisioni"), hint: tr("retweet, repost"),
+    help: tr("Condivisioni, retweet, repost. Nel punteggio pesano il triplo di un like: è il segnale più forte di adesione.") },
+  { key: 'views', label: tr("Visualizzazioni"), hint: 'views',
+    help: tr("Visualizzazioni video. Pesano poco nel punteggio (una ogni 200) perché una vista non è un’interazione.") },
+  { key: 'engagement', label: tr("Engagement totale"), hint: tr("solo se manca il dettaglio"),
+    help: tr("Usalo SOLO se il file non ha like, commenti e condivisioni separati: quando ci sono, il totale viene calcolato da quelli. E non assegnare qui un TASSO percentuale: \"Engagement Rate 15,4%\" non sono 15 interazioni.") },
 ];
 const FIELD_LABEL: Record<string, string> = Object.fromEntries(FIELDS.map((f) => [f.key, f.label]));
 
 const STATUS: Record<ImportFile['status'], { label: string; cls: string; step: number }> = {
-  uploaded: { label: 'da assegnare', cls: 'bg-amber-500/15 text-amber-300', step: 1 },
+  uploaded: { label: tr("da assegnare"), cls: 'bg-amber-500/15 text-amber-300', step: 1 },
   mapped: { label: 'pronto', cls: 'bg-sky-500/15 text-sky-300', step: 2 },
   imported: { label: 'importato', cls: 'bg-emerald-500/15 text-emerald-300', step: 3 },
 };
@@ -188,7 +189,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
 
       for (let i = 0; i < sheets.length; i += CHUNK) {
         const group = sheets.slice(i, i + CHUNK);
-        setPhase(`Lettura dei fogli ${done + 1}–${Math.min(done + group.length, sheets.length)} di ${sheets.length}: righe, colonne e riconoscimento…`);
+        setPhase(trf("Lettura dei fogli {0}–{1} di {2}: righe, colonne e riconoscimento…", done + 1, Math.min(done + group.length, sheets.length), sheets.length));
         const d = await post(f, group);
         if (!d) return;
         firstId ??= d.fileId;
@@ -202,7 +203,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       if (firstId) setOpen(firstId);
       setShowLog(true);
       if (failed.length) {
-        setError(`${failed.length} fogli non sono entrati: ${failed.map((x) => `${x.sheet} (${x.reason})`).join('; ')}. Gli altri ${done - failed.length} sì.`);
+        setError(trf("{0} fogli non sono entrati: {1}. Gli altri {2} sì.", failed.length, failed.map((x) => `${x.sheet} (${x.reason})`).join('; '), done - failed.length));
       }
     } catch (e) { setError((e as Error).message); }
     finally { if (timer) clearInterval(timer); setProgress(0); setBusy(''); }
@@ -228,7 +229,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     if (!d) {
       setError(res.status === 413
         ? 'Il file è troppo grande per essere caricato in una volta.'
-        : `Il server non ha risposto (${res.status}). Se il file ha molti fogli, importane qualcuno per volta.`);
+        : trf("Il server non ha risposto ({0}). Se il file ha molti fogli, importane qualcuno per volta.", res.status));
       return null;
     }
     if (!res.ok) { setError(d.error ?? "Errore nell'upload"); return null; }
@@ -283,7 +284,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     try {
       let done = 0;
       for (const f of todo) {
-        setPhase(`Import di ${f.sheetName ?? f.filename} (${done + 1} di ${todo.length})…`);
+        setPhase(trf("Import di {0} ({1} di {2})…", f.sheetName ?? f.filename, done + 1, todo.length));
         const res = await fetch('/api/import/files', {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: project.id, fileId: f.id, action: 'derive', kind: f.kind }),
@@ -306,7 +307,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       });
       const d = await res.json();
       setAnalyzeMsg(res.ok
-        ? `Analizzate ${d.analyzed} righe${d.pending ? ` · ${d.pending} ancora in coda` : ''}.`
+        ? trf("Analizzate {0} righe{1}.", d.analyzed, d.pending ? trf(" · {0} ancora in coda", d.pending) : '')
         : (d.error ?? 'Analisi fallita'));
     } catch (e) { setAnalyzeMsg((e as Error).message); }
     finally { setBusy(''); }
@@ -406,16 +407,16 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     if (pending) {
       return {
         mood: 'you',
-        did: `Ho aperto ${pending.file.name}: contiene ${pending.sheets.length} fogli.`,
-        title: 'Scegli quali fogli importare',
-        text: 'Qui sotto trovi cosa c’è dentro ciascuno — righe, colonne e le prime intestazioni. Ho già spuntato quelli visibili con dei dati: togli o aggiungi quello che vuoi e conferma.',
+        did: trf("Ho aperto {0}: contiene {1} fogli.", pending.file.name, pending.sheets.length),
+        title: tr("Scegli quali fogli importare"),
+        text: tr("Qui sotto trovi cosa c’è dentro ciascuno — righe, colonne e le prime intestazioni. Ho già spuntato quelli visibili con dei dati: togli o aggiungi quello che vuoi e conferma."),
       };
     }
     if (files.length === 0) {
       return {
         mood: 'you',
-        title: 'Carica il primo file',
-        text: 'Excel o CSV, quanti ne vuoi. Non serve prepararli né rinominare le colonne: li leggo come sono, capisco cosa contengono e te lo faccio vedere prima di importare niente.',
+        title: tr("Carica il primo file"),
+        text: tr("Excel o CSV, quanti ne vuoi. Non serve prepararli né rinominare le colonne: li leggo come sono, capisco cosa contengono e te lo faccio vedere prima di importare niente."),
       };
     }
 
@@ -424,10 +425,10 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       const one = notReady[0];
       return {
         mood: 'you',
-        did: `Ho letto ${files.length} fogli e capito da solo cosa contengono.`,
+        did: trf("Ho letto {0} fogli e capito da solo cosa contengono.", files.length),
         title: notReady.length === 1
-          ? `Manca una cosa su “${one.sheetName ?? one.filename}”`
-          : `${notReady.length} fogli aspettano una tua scelta`,
+          ? trf("Manca una cosa su “{0}”", one.sheetName ?? one.filename)
+          : trf("{0} fogli aspettano una tua scelta", notReady.length),
         text: one.kind === 'metrics'
           ? 'Su un foglio di misure servono la colonna della data e almeno una colonna di valori: te le ho già proposte, devi solo confermare. Premi un nome qui sotto e ti ci porto.'
           : 'Mi serve sapere qual è la colonna del testo. Premi un nome qui sotto e ti ci porto: se il foglio è fatto di numeri e non di contenuti, puoi anche dirmi che è di misure.',
@@ -452,10 +453,10 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     if (ready.length) {
       return {
         mood: 'you',
-        did: `Ho capito tutti i ${files.length} fogli: colonne assegnate e campi da conservare.`,
-        title: `Sei pronto: importo ${ready.length} ${ready.length === 1 ? 'foglio' : 'fogli'}?`,
-        text: 'Prima di premere puoi aprire un foglio e usare “Verifica il risultato”: ti mostro le prime righe esattamente come verranno salvate, senza scrivere ancora niente in archivio.',
-        action: { label: `Importa ${ready.length} ${ready.length === 1 ? 'foglio' : 'fogli'}`, onClick: importAll },
+        did: trf("Ho capito tutti i {0} fogli: colonne assegnate e campi da conservare.", files.length),
+        title: trf("Sei pronto: importo {0} {1}?", ready.length, ready.length === 1 ? tr('foglio') : tr('fogli')),
+        text: tr("Prima di premere puoi aprire un foglio e usare “Verifica il risultato”: ti mostro le prime righe esattamente come verranno salvate, senza scrivere ancora niente in archivio."),
+        action: { label: trf("Importa {0} {1}", ready.length, ready.length === 1 ? tr('foglio') : tr('fogli')), onClick: importAll },
       };
     }
 
@@ -472,13 +473,13 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       const one = drifted[0];
       return {
         mood: 'you',
-        did: `${num(rows)} righe sono in archivio e si possono già graficare.`,
+        did: trf("{0} righe sono in archivio e si possono già graficare.", num(rows)),
         title: drifted.length === 1
-          ? `“${one.sheetName ?? one.filename}” è da reimportare`
-          : `${drifted.length} fogli sono da reimportare`,
-        text: `Quando ${drifted.length === 1 ? 'questo foglio è stato importato' : 'questi fogli sono stati importati'} le colonne erano assegnate diversamente, così in archivio ci sono meno righe di quante il file ne contenga (${num(stats.drifted)} in meno). Il file originale è ancora qui: basta reimportarlo, non devi ricaricare niente.`,
+          ? trf("“{0}” è da reimportare", one.sheetName ?? one.filename)
+          : trf("{0} fogli sono da reimportare", drifted.length),
+        text: trf("Quando {0} le colonne erano assegnate diversamente, così in archivio ci sono meno righe di quante il file ne contenga ({1} in meno). Il file originale è ancora qui: basta reimportarlo, non devi ricaricare niente.", drifted.length === 1 ? 'questo foglio è stato importato' : 'questi fogli sono stati importati', num(stats.drifted)),
         action: {
-          label: `Reimporta ${one.sheetName ?? one.filename}`,
+          label: trf("Reimporta {0}", one.sheetName ?? one.filename),
           onClick: () => act(one.id, 'derive', { kind: one.kind }),
         },
       };
@@ -500,25 +501,25 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       .map((f) => f.person as string))];
 
     const go = hasContent
-      ? { label: 'Apri il progetto', href: '/listening', hint: `${num(stats.mentions)} contenuti da leggere, filtrare e analizzare` }
-      : { label: 'Vai alle misure', href: '/measures', hint: `${num(stats.points)} punti di serie storica, già in grafico` };
+      ? { label: tr("Apri il progetto"), href: '/listening', hint: trf("{0} contenuti da leggere, filtrare e analizzare", num(stats.mentions)) }
+      : { label: tr("Vai alle misure"), href: '/measures', hint: trf("{0} punti di serie storica, già in grafico", num(stats.points)) };
 
     const links = [
-      ...(hasContent ? [{ label: 'Dashboard', href: '/' }] : []),
-      ...(stats.points > 0 ? [{ label: 'Misure', href: '/measures' }] : []),
-      ...(hasPeople ? [{ label: 'Persone', href: '/people' }] : []),
-      { label: 'Costruisci un grafico', href: '/graph' },
-      { label: 'Costruisci un report', href: '/report' },
+      ...(hasContent ? [{ label: tr("Dashboard"), href: '/' }] : []),
+      ...(stats.points > 0 ? [{ label: tr("Misure"), href: '/measures' }] : []),
+      ...(hasPeople ? [{ label: tr("Persone"), href: '/people' }] : []),
+      { label: tr("Costruisci un grafico"), href: '/graph' },
+      { label: tr("Costruisci un report"), href: '/report' },
     ];
 
     return {
       mood: 'done',
-      did: `${num(rows)} righe in archivio da ${imported.length} fogli.`
+      did: trf("{0} righe in archivio da {1} fogli.", num(rows), imported.length)
         + (persone.length
-          ? ` Riconosciut${persone.length === 1 ? 'a' : 'e'} ${persone.length === 1 ? 'una persona' : `${persone.length} persone`} dal nome dei fogli: ${persone.slice(0, 6).join(', ')}${persone.length > 6 ? ` e altre ${persone.length - 6}` : ''}.`
+          ? trf(" Riconosciut{0} {1} dal nome dei fogli: {2}{3}.", persone.length === 1 ? 'a' : 'e', persone.length === 1 ? tr('una persona') : trf('{0} persone', persone.length), persone.slice(0, 6).join(', '), persone.length > 6 ? trf(' e altre {0}', persone.length - 6) : '')
           : ''),
-      title: 'Il progetto è pronto',
-      text: 'Qui hai finito: da adesso i dati sono nei grafici, negli insight e nei report come quelli raccolti da Radar stesso. Se prima vuoi essere sicuro che sia andata bene, apri “Cosa ho letto dai tuoi file” qui sotto e usa “Controlla tre righe a campione”.',
+      title: tr("Il progetto è pronto"),
+      text: tr("Qui hai finito: da adesso i dati sono nei grafici, negli insight e nei report come quelli raccolti da Radar stesso. Se prima vuoi essere sicuro che sia andata bene, apri “Cosa ho letto dai tuoi file” qui sotto e usa “Controlla tre righe a campione”."),
       go,
       links,
     };
@@ -535,18 +536,18 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
             <section className={`panel px-5 py-4 ${here.id === 'archivio' ? 'border-sky-500/40 bg-sky-500/[0.04]' : ''}`}>
         <p className="mb-2 flex items-center gap-1.5 text-[11px] text-slate-500">
           <Archive className="size-3.5 shrink-0" />
-          <span className="font-medium text-slate-400">Archivista</span>
-          <span className="text-slate-600">— apre i file e cataloga i fogli</span>
+          <span className="font-medium text-slate-400">{tr("Archivista")}</span>
+          <span className="text-slate-600">{tr("— apre i file e cataloga i fogli")}</span>
         </p>
         <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border)] bg-white/[0.02] px-6 py-7 text-center hover:border-sky-500/50">
           {busy === 'upload'
             ? <Loader2 className="size-7 animate-spin text-sky-400" />
             : <UploadCloud className="size-7 text-slate-500" />}
           <span className="text-sm text-slate-300">
-            {busy === 'upload' ? 'Lettura, profilazione e proposta in corso…' : 'Aggiungi un file .xlsx o .csv'}
+            {busy === 'upload' ? tr("Lettura, profilazione e proposta in corso…") : tr("Aggiungi un file .xlsx o .csv")}
           </span>
           <span className="text-[11px] text-slate-600">
-            Puoi caricarne quanti vuoi. I file restano come materiale grezzo: puoi rimappare e reimportare senza ricaricarli.
+            {tr("Puoi caricarne quanti vuoi. I file restano come materiale grezzo: puoi rimappare e reimportare senza ricaricarli.")}
           </span>
           <input type="file" accept=".xlsx,.csv" className="hidden" disabled={!!busy}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
@@ -566,11 +567,11 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
         // da chi non era presente al caricamento. La risposta sta in alto,
         // anche quando il file è uno solo.
         <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 px-1 text-[11px] text-slate-500">
-          <span className="text-slate-600">{sources.length === 1 ? 'Il progetto viene da:' : 'Il progetto viene da:'}</span>
+          <span className="text-slate-600">{sources.length === 1 ? tr("Il progetto viene da:") : tr("Il progetto viene da:")}</span>
           {sources.map((s2, i) => (
             <span key={s2.name} className="text-slate-400">
               <span className="text-slate-300">{s2.name}</span>
-              <span className="text-slate-600"> ({s2.files.length === 1 ? '1 foglio' : `${s2.files.length} fogli`})</span>
+              <span className="text-slate-600"> ({s2.files.length === 1 ? tr("1 foglio") : `${s2.files.length} fogli`})</span>
               {i < sources.length - 1 && <span className="text-slate-700"> ·</span>}
             </span>
           ))}
@@ -582,16 +583,16 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       {files.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[11px] text-slate-500">
           <LineChart className="size-3.5 shrink-0" />
-          <span className="font-medium text-slate-400">Jr Data Analyst</span>
+          <span className="font-medium text-slate-400">{tr("Jr Data Analyst")}</span>
           <span className="min-w-0 flex-1 text-slate-600">
-            — foglio per foglio: che cos’è ogni colonna. Apri una scheda per correggere quello che ho proposto.
+            {tr("— foglio per foglio: che cos’è ogni colonna. Apri una scheda per correggere quello che ho proposto.")}
           </span>
           {files.length > waiting && (
             <button onClick={() => setShowAll(!showAll)}
               className="shrink-0 rounded-lg border border-[var(--border)] px-2.5 py-1 text-slate-400 transition hover:bg-white/5">
               {showAll
-                ? `nascondi i ${files.length - waiting} fogli a posto`
-                : `${files.length - waiting} fogli sono a posto — mostrali`}
+                ? trf("nascondi i {0} fogli a posto", files.length - waiting)
+                : trf("{0} fogli sono a posto — mostrali", files.length - waiting)}
             </button>
           )}
         </div>
@@ -635,26 +636,26 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
         <section className={`panel px-5 py-4 ${here.id === 'qualita' ? 'border-sky-500/40 bg-sky-500/[0.04]' : ''}`}>
           <p className="mb-3 flex items-center gap-1.5 text-[11px] text-slate-500">
             <ShieldCheck className="size-3.5 shrink-0" />
-            <span className="font-medium text-slate-400">Controllo qualità</span>
-            <span className="text-slate-600">— quello che c’è in archivio adesso, non quello che il verbale dice di averci scritto</span>
+            <span className="font-medium text-slate-400">{tr("Controllo qualità")}</span>
+            <span className="text-slate-600">{tr("— quello che c’è in archivio adesso, non quello che il verbale dice di averci scritto")}</span>
           </p>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex flex-wrap gap-x-8 gap-y-3">
-              <Stat icon={Layers} label="File" value={num(files.length)}
-                hint={stats.pending ? `${stats.pending} da importare` : 'tutti importati'} />
-              <Stat icon={Table2} label="Righe grezze" value={num(stats.rawRows)} hint="conservate, rimappabili" />
+              <Stat icon={Layers} label={tr("File")} value={num(files.length)}
+                hint={stats.pending ? trf("{0} da importare", stats.pending) : tr("tutti importati")} />
+              <Stat icon={Table2} label={tr("Righe grezze")} value={num(stats.rawRows)} hint={tr("conservate, rimappabili")} />
               {stats.mentions > 0 && (
-                <Stat icon={Check} label="Contenuti" value={num(stats.mentions)}
-                  hint={stats.withSentiment ? `${num(stats.withSentiment)} con sentiment dal file` : 'righe con un testo, in archivio adesso'}
+                <Stat icon={Check} label={tr("Contenuti")} value={num(stats.mentions)}
+                  hint={stats.withSentiment ? trf("{0} con sentiment dal file", num(stats.withSentiment)) : tr("righe con un testo, in archivio adesso")}
                   tone="ok" />
               )}
               {stats.points > 0 && (
-                <Stat icon={LineChart} label="Misure" value={num(stats.points)}
-                  hint="punti di serie storica" tone="ok" />
+                <Stat icon={LineChart} label={tr("Misure")} value={num(stats.points)}
+                  hint={tr("punti di serie storica")} tone="ok" />
               )}
               {stats.datesFailed > 0 && (
-                <Stat icon={CalendarRange} label="Date illeggibili" value={num(stats.datesFailed)}
-                  hint="finite a oggi: controlla la colonna data" tone="warn" />
+                <Stat icon={CalendarRange} label={tr("Date illeggibili")} value={num(stats.datesFailed)}
+                  hint={tr("finite a oggi: controlla la colonna data")} tone="warn" />
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -662,20 +663,19 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
                 <button onClick={importAll} disabled={!!busy}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/90 px-3 py-1.5 text-xs font-medium text-slate-950 hover:bg-sky-400 disabled:opacity-50">
                   {busy === 'all' ? <Loader2 className="size-3.5 animate-spin" /> : <PlayCircle className="size-3.5" />}
-                  Importa i {stats.ready} pronti
-                </button>
+                  {tr("Importa i")} {stats.ready} {tr("pronti")}</button>
               )}
               {stats.exportable && (
                 <div className="flex items-center overflow-hidden rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-xs text-emerald-200">
-                  <span className="px-2.5 py-1.5 text-emerald-300/70">Normalizzato</span>
+                  <span className="px-2.5 py-1.5 text-emerald-300/70">{tr("Normalizzato")}</span>
                   <a href={`/api/import/normalized?project=${project.id}&format=xlsx`}
-                    title="Tutti i file, fusi e normalizzati, in un unico foglio Excel"
+                    title={tr("Tutti i file, fusi e normalizzati, in un unico foglio Excel")}
                     className="inline-flex items-center gap-1 border-l border-emerald-500/30 px-2.5 py-1.5 hover:bg-emerald-500/20">
-                    <Download className="size-3.5" /> Excel
+                    <Download className="size-3.5" /> {tr("Excel")}
                   </a>
                   <a href={`/api/import/normalized?project=${project.id}&format=csv`}
                     className="inline-flex items-center gap-1 border-l border-emerald-500/30 px-2.5 py-1.5 hover:bg-emerald-500/20">
-                    <Download className="size-3.5" /> CSV
+                    <Download className="size-3.5" /> {tr("CSV")}
                   </a>
                 </div>
               )}
@@ -697,15 +697,14 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       {stats.mentions > 0 && (
         <section className="panel flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3.5">
           <Rocket className="size-4 shrink-0 text-emerald-300" />
-          <span className="text-sm font-medium text-slate-200">Analista</span>
+          <span className="text-sm font-medium text-slate-200">{tr("Analista")}</span>
           <span className="min-w-0 flex-1 text-[11px] text-slate-600">
-            I contenuti sono in archivio. Posso farli leggere all’AI: sentiment, temi e rilevanza
-            rispetto al tema del progetto, come per le mention raccolte da Radar.
+            {tr("I contenuti sono in archivio. Posso farli leggere all’AI: sentiment, temi e rilevanza rispetto al tema del progetto, come per le mention raccolte da Radar.")}
           </span>
           <button onClick={analyzeNow} disabled={!!busy}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-xs text-violet-200 hover:bg-violet-500/20 disabled:opacity-50">
             {busy === 'analyze' ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
-            Analizza i contenuti
+            {tr("Analizza i contenuti")}
           </button>
           {analyzeMsg && <p className="w-full text-xs text-slate-400">{analyzeMsg}</p>}
         </section>
@@ -738,11 +737,11 @@ function FieldTip({ help, column, profiles }: {
           {help}
           {p && (
             <span className="mt-2 block border-t border-[var(--border)] pt-2 text-slate-500">
-              <span className="text-slate-300">{p.name}</span> — tipo {p.kind}, piena al {p.filled}%,
-              {' '}{p.distinct} valori distinti.
+              <span className="text-slate-300">{p.name}</span> {tr("— tipo")} {p.kind}{tr(", piena al")} {p.filled}%,
+              {' '}{p.distinct} {tr("valori distinti.")}
               {p.samples.length > 0 && (
                 <span className="mt-0.5 block truncate text-slate-600">
-                  es: {p.samples.slice(0, 2).join(' ¦ ')}
+                  {tr("es: ")}{p.samples.slice(0, 2).join(' ¦ ')}
                 </span>
               )}
             </span>
@@ -795,10 +794,10 @@ type Next = {
  */
 function NextStep({ n, projectId, role }: { n: Next; projectId: number; role: string }) {
   const tone = n.mood === 'you'
-    ? { ring: 'border-sky-500/50 bg-sky-500/[0.06]', label: 'ORA TOCCA A TE', color: 'text-sky-300', icon: ArrowRight }
+    ? { ring: 'border-sky-500/50 bg-sky-500/[0.06]', label: tr("ORA TOCCA A TE"), color: 'text-sky-300', icon: ArrowRight }
     : n.mood === 'me'
-      ? { ring: 'border-violet-500/40 bg-violet-500/[0.05]', label: 'CI PENSO IO', color: 'text-violet-300', icon: Loader2 }
-      : { ring: 'border-emerald-500/40 bg-emerald-500/[0.05]', label: 'TUTTO FATTO', color: 'text-emerald-300', icon: Check };
+      ? { ring: 'border-violet-500/40 bg-violet-500/[0.05]', label: tr("CI PENSO IO"), color: 'text-violet-300', icon: Loader2 }
+      : { ring: 'border-emerald-500/40 bg-emerald-500/[0.05]', label: tr("TUTTO FATTO"), color: 'text-emerald-300', icon: Check };
   const Icon = tone.icon;
 
   return (
@@ -831,16 +830,16 @@ function NextStep({ n, projectId, role }: { n: Next; projectId: number; role: st
               <span className="min-w-0 flex-1 text-[11px] text-slate-600">{f.why}</span>
               <button onClick={f.onFix}
                 className="shrink-0 rounded-lg bg-sky-500/90 px-3 py-1 text-xs font-medium text-slate-950 hover:bg-sky-400">
-                Sistemalo
+                {tr("Sistemalo")}
               </button>
               <button onClick={f.onDrop}
-                title="Toglie il foglio dal progetto: il file resta, questo foglio no."
+                title={tr("Toglie il foglio dal progetto: il file resta, questo foglio no.")}
                 className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-1 text-xs text-slate-400 hover:border-red-500/40 hover:text-red-300">
-                Scartalo
+                {tr("Scartalo")}
               </button>
             </div>
           ))}
-          {n.more ? <p className="px-1 text-[11px] text-slate-600">e altri {n.more}</p> : null}
+          {n.more ? <p className="px-1 text-[11px] text-slate-600">{tr("e altri")} {n.more}</p> : null}
         </div>
       )}
 
@@ -915,13 +914,13 @@ function ImportLog({ projectId, files, open, onToggle }: {
       <button onClick={onToggle} className="flex w-full flex-wrap items-center gap-2 text-left">
         {open ? <ChevronDown className="size-4 text-slate-500" /> : <ChevronRight className="size-4 text-slate-500" />}
         <ClipboardCheck className="size-4 text-emerald-400" />
-        <span className="text-sm font-medium text-slate-200">Cosa ho letto dai tuoi file</span>
+        <span className="text-sm font-medium text-slate-200">{tr("Cosa ho letto dai tuoi file")}</span>
         {audit && (
           <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] ${unexplained
             ? 'bg-red-500/15 text-red-300'
             : ignoredCols ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}`}>
-            {unexplained ? `${unexplained} fogli non tornano`
-              : ignoredCols ? `${ignoredCols} colonne non usate` : 'tutto spiegato'}
+            {unexplained ? trf("{0} fogli non tornano", unexplained)
+              : ignoredCols ? trf("{0} colonne non usate", ignoredCols) : tr("tutto spiegato")}
           </span>
         )}
       </button>
@@ -932,32 +931,28 @@ function ImportLog({ projectId, files, open, onToggle }: {
         <p className="mt-1.5 text-xs text-slate-400">
           {unexplained > 0
             ? <><AlertTriangle className="mr-1 inline size-3 text-red-400" />
-              <span className="text-red-300">Qualcosa non torna</span> in {unexplained}
-              {' '}{unexplained === 1 ? 'foglio' : 'fogli'}: apri qui sotto, te lo spiego riga per riga.</>
+              <span className="text-red-300">{tr("Qualcosa non torna")}</span> {tr("in ")}{unexplained}
+              {' '}{unexplained === 1 ? tr('foglio') : tr('fogli')}{tr(": apri qui sotto, te lo spiego riga per riga.")}</>
             : ignoredCols > 0
               ? <><Check className="mr-1 inline size-3 text-emerald-400" />
-                Tutte le righe sono a posto, ma <span className="text-amber-300">{ignoredCols} colonne</span> del
-                foglio non le sto usando. Se ti servono, aprile qui sotto e conservale.</>
+                {tr("Tutte le righe sono a posto, ma")} <span className="text-amber-300">{ignoredCols} {tr("colonne")}</span> {tr("del foglio non le sto usando. Se ti servono, aprile qui sotto e conservale.")}</>
               : <><Check className="mr-1 inline size-3 text-emerald-400" />
-                <span className="text-emerald-300">Tutto quadra.</span> Ogni riga dei tuoi file o è
-                entrata, o so dirti perché no — e puoi verificarlo tu su righe a campione.</>}
+                <span className="text-emerald-300">{tr("Tutto quadra.")}</span> {tr("Ogni riga dei tuoi file o è entrata, o so dirti perché no — e puoi verificarlo tu su righe a campione.")}</>}
         </p>
       )}
 
       {open && (
         <div className="mt-3 flex flex-col gap-2.5 border-t border-[var(--border)] pt-3">
-          {loading && <p className="text-xs text-slate-500"><Loader2 className="mr-1 inline size-3 animate-spin" /> Conteggio…</p>}
+          {loading && <p className="text-xs text-slate-500"><Loader2 className="mr-1 inline size-3 animate-spin" /> {tr("Conteggio…")}</p>}
 
           {audit && done.length > 0 && (
             <p className="text-xs text-slate-400">
-              In tutto ho messo in archivio <span className="text-emerald-300">{num(totalRows)}</span> righe
-              da <span className="text-slate-200">{done.length}</span> fogli.
-              {unexplained === 0 && ' Ogni riga del file o è entrata, o so dirti perché no.'}
+              {tr("In tutto ho messo in archivio")} <span className="text-emerald-300">{num(totalRows)}</span> {tr("righe da")} <span className="text-slate-200">{done.length}</span> {tr("fogli.")}{unexplained === 0 && tr(" Ogni riga del file o è entrata, o so dirti perché no.")}
             </p>
           )}
 
           {audit?.map((a) => <LogEntry key={a.fileId} a={a} projectId={projectId} />)}
-          {audit && audit.length === 0 && <p className="text-xs text-slate-600">Nessun file ancora.</p>}
+          {audit && audit.length === 0 && <p className="text-xs text-slate-600">{tr("Nessun file ancora.")}</p>}
         </div>
       )}
     </section>
@@ -969,7 +964,7 @@ function LogEntry({ a, projectId }: { a: Audit; projectId: number }) {
   if (a.status !== 'imported') {
     return (
       <p className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs text-slate-500">
-        <span className="font-medium text-slate-300">{a.label}</span> — non ancora importato.
+        <span className="font-medium text-slate-300">{a.label}</span> {tr("— non ancora importato.")}
       </p>
     );
   }
@@ -989,7 +984,7 @@ function LogEntry({ a, projectId }: { a: Audit; projectId: number }) {
       }
       return [...by.entries()].map(([field, cols]) => (cols.length === 1
         ? `${field} (${cols[0]})`
-        : `${cols.length} colonne di ${field}`));
+        : trf("{0} colonne di {1}", cols.length, field)));
     })()
     : [...new Set(a.mapped.map((m) => FIELD_LABEL[m.field] ?? m.field))];
 
@@ -1001,20 +996,20 @@ function LogEntry({ a, projectId }: { a: Audit; projectId: number }) {
           : <AlertTriangle className="mr-1 inline size-3 text-red-400" />}
         <span className="font-medium">{a.label}</span>
         <span className="text-slate-500">
-          {' '}— ho letto {num(a.rowsInSheet)} righe e ne ho create{' '}
+          {' '}{tr("— ho letto")} {num(a.rowsInSheet)} {tr("righe e ne ho create")}{' '}
           <span className="text-emerald-300">{num(a.produced)}</span>
           {' '}{a.kind === 'metrics' ? 'misure' : 'contenuti'}
-          {skippedText ? `. Ho lasciato fuori ${skippedText}` : ''}.
+          {skippedText ? trf(". Ho lasciato fuori {0}", skippedText) : ''}.
         </span>
       </p>
 
       <p className="mt-1 text-[11px] text-slate-600">
-        {fields.length > 0 && <>Ho riconosciuto: <span className="text-sky-300">{fields.join(', ')}</span>. </>}
-        {a.kept.length > 0 && <>Ho tenuto da parte: <span className="text-violet-300">{[...new Set(a.kept.map((k) => k.label))].join(', ')}</span>. </>}
+        {fields.length > 0 && <>{tr("Ho riconosciuto:")} <span className="text-sky-300">{fields.join(', ')}</span>. </>}
+        {a.kept.length > 0 && <>{tr("Ho tenuto da parte:")} <span className="text-violet-300">{[...new Set(a.kept.map((k) => k.label))].join(', ')}</span>. </>}
         {a.ignored.length > 0 && (
-          <>Non ho usato <span className="text-amber-300">{a.ignored.length} colonne</span>
+          <>{tr("Non ho usato")} <span className="text-amber-300">{a.ignored.length} {tr("colonne")}</span>
             {' '}({a.ignored.slice(0, 6).join(', ')}{a.ignored.length > 6 ? '…' : ''}):
-            {' '}se ti servono, aprile qui sopra e aggiungile ai campi conservati.</>
+            {' '}{tr("se ti servono, aprile qui sopra e aggiungile ai campi conservati.")}</>
         )}
       </p>
 
@@ -1057,19 +1052,18 @@ function SheetChooser({ filename, sheets, busy, onCancel, onConfirm }: {
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <Layers className="size-4 text-sky-400" />
         <p className="text-sm font-medium text-slate-200">
-          {filename} contiene {sheets.length} fogli
-        </p>
+          {filename} {tr("contiene ")}{sheets.length} {tr("fogli")}</p>
         <p className="text-xs text-slate-500">
-          {withData.length} con dati · scegli quali importare
+          {withData.length} {tr("con dati · scegli quali importare")}
         </p>
         <div className="ml-auto flex items-center gap-2 text-[11px]">
           <button onClick={() => setPicked(new Set(withData.map((s) => s.name)))}
-            className="text-sky-300 hover:underline">tutti</button>
+            className="text-sky-300 hover:underline">{tr("tutti")}</button>
           <span className="text-slate-700">·</span>
           <button onClick={() => setPicked(new Set(withData.filter((s) => !s.hidden).map((s) => s.name)))}
-            className="text-sky-300 hover:underline">solo visibili</button>
+            className="text-sky-300 hover:underline">{tr("solo visibili")}</button>
           <span className="text-slate-700">·</span>
-          <button onClick={() => setPicked(new Set())} className="text-slate-500 hover:underline">nessuno</button>
+          <button onClick={() => setPicked(new Set())} className="text-slate-500 hover:underline">{tr("nessuno")}</button>
         </div>
       </div>
 
@@ -1078,10 +1072,10 @@ function SheetChooser({ filename, sheets, busy, onCancel, onConfirm }: {
           <thead className="sticky top-0 bg-[var(--panel-2)]">
             <tr className="text-left text-[10px] uppercase tracking-wide text-slate-600">
               <th className="w-8 px-3 py-2"></th>
-              <th className="px-2 py-2">Foglio</th>
-              <th className="px-2 py-2 text-right">Righe</th>
-              <th className="px-2 py-2 text-right">Colonne</th>
-              <th className="px-2 py-2">Prime intestazioni</th>
+              <th className="px-2 py-2">{tr("Foglio")}</th>
+              <th className="px-2 py-2 text-right">{tr("Righe")}</th>
+              <th className="px-2 py-2 text-right">{tr("Colonne")}</th>
+              <th className="px-2 py-2">{tr("Prime intestazioni")}</th>
             </tr>
           </thead>
           <tbody>
@@ -1097,9 +1091,9 @@ function SheetChooser({ filename, sheets, busy, onCancel, onConfirm }: {
                   </td>
                   <td className="px-2 py-1.5">
                     <span className="font-medium text-slate-200">{s.name}</span>
-                    {s.hidden && <span className="ml-1.5 rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-slate-500">nascosto</span>}
-                    {s.twoRowHeader && <span className="ml-1.5 rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] text-violet-300">intestazione doppia</span>}
-                    {s.headerRow > 1 && <span className="ml-1.5 text-[10px] text-slate-600">intestazione a riga {s.headerRow}</span>}
+                    {s.hidden && <span className="ml-1.5 rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-slate-500">{tr("nascosto")}</span>}
+                    {s.twoRowHeader && <span className="ml-1.5 rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] text-violet-300">{tr("intestazione doppia")}</span>}
+                    {s.headerRow > 1 && <span className="ml-1.5 text-[10px] text-slate-600">{tr("intestazione a riga")} {s.headerRow}</span>}
                   </td>
                   <td className="px-2 py-1.5 text-right tabular-nums text-slate-400">{empty ? '—' : num(s.rows)}</td>
                   <td className="px-2 py-1.5 text-right tabular-nums text-slate-500">{s.columns}</td>
@@ -1115,18 +1109,18 @@ function SheetChooser({ filename, sheets, busy, onCancel, onConfirm }: {
         <button onClick={() => onConfirm([...picked])} disabled={busy || picked.size === 0}
           className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/90 px-3.5 py-1.5 text-xs font-medium text-slate-950 hover:bg-sky-400 disabled:opacity-40">
           {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5" />}
-          Importa {picked.size} {picked.size === 1 ? 'foglio' : 'fogli'}
+          {tr("Importa")} {picked.size} {picked.size === 1 ? tr('foglio') : tr('fogli')}
         </button>
         <button onClick={onCancel} disabled={busy}
           className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-slate-400 hover:bg-white/5 disabled:opacity-40">
-          Annulla
+          {tr("Annulla")}
         </button>
         {sheets.length > withData.length && (
           <button onClick={() => setShowEmpty((v) => !v)} className="text-[11px] text-slate-500 hover:text-slate-300">
-            {showEmpty ? 'nascondi' : 'mostra'} i {sheets.length - withData.length} fogli vuoti
+            {showEmpty ? 'nascondi' : 'mostra'} i {sheets.length - withData.length} {tr("fogli vuoti")}
           </button>
         )}
-        {busy && <span className="text-[11px] text-slate-500">Lettura e profilazione di ogni foglio: può richiedere qualche minuto.</span>}
+        {busy && <span className="text-[11px] text-slate-500">{tr("Lettura e profilazione di ogni foglio: può richiedere qualche minuto.")}</span>}
       </div>
     </section>
   );
@@ -1205,38 +1199,38 @@ function SourceHeader({ src, busy, onRemove, multi }: {
           {src.name}
         </span>
         <span className="shrink-0 text-[11px] text-slate-500">
-          {src.files.length === 1 ? '1 foglio' : `${src.files.length} fogli`} · {num(src.rawRows)} righe · {kb}
+          {src.files.length === 1 ? tr("1 foglio") : `${src.files.length} fogli`} · {num(src.rawRows)} {tr("righe ·")} {kb}
         </span>
         <button onClick={() => setAsking(true)} disabled={!!busy}
-          title="Togli questo file dal progetto, insieme ai dati che ne derivano"
+          title={tr("Togli questo file dal progetto, insieme ai dati che ne derivano")}
           className="shrink-0 rounded-lg p-1.5 text-slate-600 transition hover:text-red-400 disabled:opacity-50">
           {busyHere ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
         </button>
       </div>
       <p className="mt-0.5 text-[11px] text-slate-600">
-        Caricato il {quando}
-        {cosa && <> · nel progetto ci sono {cosa} che vengono da qui</>}
-        {src.pending > 0 && <> · {src.pending === 1 ? 'un foglio non è ancora importato' : `${src.pending} fogli non sono ancora importati`}</>}
+        {tr("Caricato il")} {quando}
+        {cosa && <> {tr("· nel progetto ci sono")} {cosa} {tr("che vengono da qui")}</>}
+        {src.pending > 0 && <> · {src.pending === 1 ? tr("un foglio non è ancora importato") : trf("{0} fogli non sono ancora importati", src.pending)}</>}
       </p>
 
       {asking && (
         <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/[0.05] px-3.5 py-3">
           <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-red-300">
-            <AlertTriangle className="size-4 shrink-0" /> Togliere “{src.name}”?
+            <AlertTriangle className="size-4 shrink-0" /> {tr("Togliere “")}{src.name}”?
           </p>
           <p className="mb-2.5 text-xs leading-relaxed text-slate-400">
-            Spariscono {src.files.length === 1 ? 'il foglio' : `i suoi ${src.files.length} fogli`}, il materiale grezzo
-            {cosa ? <> e {cosa} in archivio</> : null}
-            {multi ? ' — gli altri file restano dove sono.' : '.'} Per riaverli va ricaricato il file.
+            {tr("Spariscono")} {src.files.length === 1 ? tr("il foglio") : trf("i suoi {0} fogli", src.files.length)}{tr(", il materiale grezzo")}
+            {cosa ? <> e {cosa} {tr("in archivio")}</> : null}
+            {multi ? tr(" — gli altri file restano dove sono.") : '.'} {tr("Per riaverli va ricaricato il file.")}
           </p>
           <div className="flex items-center gap-2">
             <button onClick={() => { setAsking(false); onRemove(); }} disabled={!!busy}
               className="inline-flex items-center gap-1.5 rounded-lg bg-red-500/90 px-3.5 py-1.5 text-xs font-medium text-slate-950 hover:bg-red-400 disabled:opacity-50">
-              <Trash2 className="size-3.5" /> Togli tutto
+              <Trash2 className="size-3.5" /> {tr("Togli tutto")}
             </button>
             <button onClick={() => setAsking(false)}
               className="rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs text-slate-300 hover:bg-white/5">
-              Annulla
+              {tr("Annulla")}
             </button>
           </div>
         </div>
@@ -1287,21 +1281,20 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
           <span className="min-w-[7rem] flex-1 truncate text-sm font-medium text-slate-200">{file.sheetName ?? file.filename}</span>
           <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] ${file.kind === 'metrics' ? 'bg-violet-500/15 text-violet-300' : 'bg-sky-500/15 text-sky-300'}`}>{file.kind === 'metrics' ? 'misure' : 'contenuti'}</span>
           {file.person && (
-            <span title={`Il foglio si chiama come una persona: ogni riga risulta sua. Senza questo, ${file.person} non comparirebbe da nessuna parte.`}
+            <span title={trf("Il foglio si chiama come una persona: ogni riga risulta sua. Senza questo, {0} non comparirebbe da nessuna parte.", file.person)}
               className="inline-flex shrink-0 items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-200">
               <User className="size-3" />{file.person}
             </span>
           )}
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${st.cls}`}>{st.label}</span>
           <span className="shrink-0 text-[11px] text-slate-600">
-            {num(file.rowCount)} righe · {file.columns.length} colonne
-            {file.rawPurged && ' · grezzo eliminato'}
+            {num(file.rowCount)} {tr("righe ·")} {file.columns.length} {tr("colonne")}{file.rawPurged && tr(" · grezzo eliminato")}
           </span>
         </button>
         <div className="flex shrink-0 items-center gap-1.5">
           {file.status === 'imported' && !file.rawPurged && (
             <a href={`/api/import/normalized?project=${projectId}&file=${file.id}&format=xlsx`}
-              title="Scarica solo questo file, normalizzato"
+              title={tr("Scarica solo questo file, normalizzato")}
               className="rounded-lg p-1.5 text-slate-600 hover:text-emerald-300">
               <Download className="size-4" />
             </a>
@@ -1309,15 +1302,15 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
           {!file.rawPurged && (
             <button onClick={() => onAct(file.id, 'derive', { kind: file.kind })} disabled={!!busy || !isReady(file)}
               title={!isReady(file)
-                ? (file.kind === 'metrics' ? 'Scegli prima la data e almeno una colonna di valori' : 'Assegna prima la colonna del testo')
-                : file.status === 'imported' ? 'Rigenera i dati da questo foglio' : 'Deriva i dati'}
+                ? (file.kind === 'metrics' ? tr("Scegli prima la data e almeno una colonna di valori") : tr("Assegna prima la colonna del testo"))
+                : file.status === 'imported' ? tr("Rigenera i dati da questo foglio") : tr("Deriva i dati")}
               className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/90 px-3 py-1.5 text-xs font-medium text-slate-950 hover:bg-sky-400 disabled:opacity-50">
               {busyHere && busy.startsWith('derive') ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5" />}
-              {file.status === 'imported' ? 'Reimporta' : 'Importa'}
+              {file.status === 'imported' ? tr("Reimporta") : tr("Importa")}
             </button>
           )}
           <button onClick={() => setConfirmDel(true)} disabled={!!busy}
-            title="Togli questo foglio e i dati che ne derivano"
+            title={tr("Togli questo foglio e i dati che ne derivano")}
             className="rounded-lg p-1.5 text-slate-600 hover:text-red-400 disabled:opacity-50">
             <Trash2 className="size-4" />
           </button>
@@ -1329,22 +1322,22 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
         // pagina: va detto quante, prima.
         <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/[0.05] px-3.5 py-3">
           <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-red-300">
-            <AlertTriangle className="size-4 shrink-0" /> Togliere il foglio “{file.sheetName ?? file.filename}”?
+            <AlertTriangle className="size-4 shrink-0" /> {tr("Togliere il foglio “")}{file.sheetName ?? file.filename}”?
           </p>
           <p className="mb-2.5 text-xs leading-relaxed text-slate-400">
             {file.inArchive > 0
-              ? <>Spariscono dall’archivio {num(file.inArchive)} {file.kind === 'metrics' ? 'misure' : 'contenuti'} che vengono da questo foglio, insieme alle sue righe grezze.</>
-              : <>Questo foglio non ha ancora dati in archivio: sparisce solo il materiale grezzo.</>}
-            {' '}Per riaverlo va ricaricato il file.
+              ? <>{tr("Spariscono dall’archivio")} {num(file.inArchive)} {file.kind === 'metrics' ? 'misure' : 'contenuti'} {tr("che vengono da questo foglio, insieme alle sue righe grezze.")}</>
+              : <>{tr("Questo foglio non ha ancora dati in archivio: sparisce solo il materiale grezzo.")}</>}
+            {' '}{tr("Per riaverlo va ricaricato il file.")}
           </p>
           <div className="flex items-center gap-2">
             <button onClick={() => { setConfirmDel(false); onAct(file.id, 'delete'); }} disabled={!!busy}
               className="inline-flex items-center gap-1.5 rounded-lg bg-red-500/90 px-3.5 py-1.5 text-xs font-medium text-slate-950 hover:bg-red-400 disabled:opacity-50">
-              <Trash2 className="size-3.5" /> Togli il foglio
+              <Trash2 className="size-3.5" /> {tr("Togli il foglio")}
             </button>
             <button onClick={() => setConfirmDel(false)}
               className="rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs text-slate-300 hover:bg-white/5">
-              Annulla
+              {tr("Annulla")}
             </button>
           </div>
         </div>
@@ -1354,17 +1347,17 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
 
       {file.report && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px]">
-          <li className="text-emerald-300">{num(file.report.inserted)} importate</li>
-          {file.report.skippedEmpty > 0 && <li className="text-slate-500">{file.report.skippedEmpty} senza testo</li>}
-          {file.report.duplicates > 0 && <li className="text-slate-500">{file.report.duplicates} duplicati</li>}
+          <li className="text-emerald-300">{num(file.report.inserted)} {tr("importate")}</li>
+          {file.report.skippedEmpty > 0 && <li className="text-slate-500">{file.report.skippedEmpty} {tr("senza testo")}</li>}
+          {file.report.duplicates > 0 && <li className="text-slate-500">{file.report.duplicates} {tr("duplicati")}</li>}
           {file.report.datesFailed > 0 && (
             <li className="text-amber-300">
               <AlertTriangle className="mr-1 inline size-3" />
-              {file.report.datesFailed} date illeggibili — quelle righe sono finite a oggi
+              {file.report.datesFailed} {tr("date illeggibili — quelle righe sono finite a oggi")}
             </li>
           )}
           {file.report.sentimentImported > 0 && (
-            <li className="text-emerald-300">{file.report.sentimentImported} con sentiment dal file (nessun costo AI)</li>
+            <li className="text-emerald-300">{file.report.sentimentImported} {tr("con sentiment dal file (nessun costo AI)")}</li>
           )}
         </ul>
       )}
@@ -1377,9 +1370,9 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
             ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
             : <Check className="mt-0.5 size-3.5 shrink-0" />}
           <span>
-            {file.issues.formulas} celle calcolate con formule: Radar ne ha preso il risultato, non la formula.
-            {file.issues.formulaErrors > 0 && ` ${file.issues.formulaErrors} davano errore (#DIV/0!, #N/D…) e sono state lasciate vuote.`}
-            {file.issues.formulaNoValue > 0 && ` ${file.issues.formulaNoValue} non avevano il valore salvato nel file: riaprilo in Excel e risalvalo per recuperarle.`}
+            {file.issues.formulas} {tr("celle calcolate con formule: Radar ne ha preso il risultato, non la formula.")}
+            {file.issues.formulaErrors > 0 && trf(" {0} davano errore (#DIV/0!, #N/D…) e sono state lasciate vuote.", file.issues.formulaErrors)}
+            {file.issues.formulaNoValue > 0 && trf(" {0} non avevano il valore salvato nel file: riaprilo in Excel e risalvalo per recuperarle.", file.issues.formulaNoValue)}
           </span>
         </p>
       )}
@@ -1395,7 +1388,7 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
           {file.proposal && file.proposal.length > 0 && <ProposalPanel proposal={file.proposal} usedAi={file.usedAi} />}
 
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-500">Assegnazione dei campi</p>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-500">{tr("Assegnazione dei campi")}</p>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {FIELDS.map((f) => (
                 <label key={f.key} className="flex flex-col gap-1">
@@ -1409,7 +1402,7 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
                     className={`rounded-lg border bg-[var(--panel-2)] px-2.5 py-1.5 text-sm text-slate-100 outline-none ${
                       f.required && !map[f.key] ? 'border-sky-500/50' : 'border-[var(--border)]'
                     }`}>
-                    <option value="">— nessuna —</option>
+                    <option value="">{tr("— nessuna —")}</option>
                     {file.columns.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </label>
@@ -1417,26 +1410,26 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button onClick={runPreview} disabled={previewing || !map.content || file.rawPurged}
-                title={!map.content ? 'Serve almeno la colonna del testo' : 'Vedi come diventano le righe, senza scrivere niente'}
+                title={!map.content ? tr("Serve almeno la colonna del testo") : tr("Vedi come diventano le righe, senza scrivere niente")}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-200 hover:bg-sky-500/20 disabled:opacity-40">
                 {previewing ? <Loader2 className="size-3.5 animate-spin" /> : <Eye className="size-3.5" />}
-                Verifica il risultato
+                {tr("Verifica il risultato")}
               </button>
               <button onClick={() => onAct(file.id, 'map', { mapping: map })} disabled={!!busy || !dirty}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40">
                 {busyHere && busy.startsWith('map') ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
-                Salva assegnazione
+                {tr("Salva assegnazione")}
               </button>
               {dirty && (
                 <span className="text-[11px] text-amber-300">
-                  Modifiche non salvate — dopo il salvataggio usa &ldquo;Reimporta&rdquo; per rigenerare le mention.
+                  {tr("Modifiche non salvate — dopo il salvataggio usa “Reimporta” per rigenerare le mention.")}
                 </span>
               )}
               {!file.rawPurged && file.status === 'imported' && (
                 <button onClick={() => onAct(file.id, 'purge')} disabled={!!busy}
-                  title="Elimina le righe grezze per liberare spazio: le mention restano, ma il file non sarà più rimappabile"
+                  title={tr("Elimina le righe grezze per liberare spazio: le mention restano, ma il file non sarà più rimappabile")}
                   className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-slate-500 hover:text-slate-300 disabled:opacity-50">
-                  <Archive className="size-3.5" /> Libera spazio grezzo
+                  <Archive className="size-3.5" /> {tr("Libera spazio grezzo")}
                 </button>
               )}
             </div>
@@ -1466,12 +1459,12 @@ function KindSwitch({ file, busy, onAct }: {
   onAct: (fileId: number, action: string, payload?: Record<string, unknown>) => Promise<void>;
 }) {
   const opts: { k: 'mentions' | 'metrics'; label: string; hint: string }[] = [
-    { k: 'mentions', label: 'Contenuti', hint: 'righe con un testo: post, articoli, commenti' },
-    { k: 'metrics', label: 'Misure', hint: 'serie di numeri nel tempo: follower, impression, medie' },
+    { k: 'mentions', label: tr("Contenuti"), hint: tr("righe con un testo: post, articoli, commenti") },
+    { k: 'metrics', label: tr("Misure"), hint: tr("serie di numeri nel tempo: follower, impression, medie") },
   ];
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Questo foglio è</span>
+      <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">{tr("Questo foglio è")}</span>
       {opts.map((o) => (
         <button key={o.k} title={o.hint} disabled={!!busy}
           onClick={() => file.kind !== o.k && onAct(file.id, 'kind', { kind: o.k })}
@@ -1483,7 +1476,7 @@ function KindSwitch({ file, busy, onAct }: {
       ))}
       <span className="text-[11px] text-slate-600">
         {opts.find((o) => o.k === file.kind)?.hint}
-        {file.status === 'imported' && ' · cambiando tipo, quanto già importato da questo foglio viene rifatto'}
+        {file.status === 'imported' && tr(" · cambiando tipo, quanto già importato da questo foglio viene rifatto")}
       </span>
     </div>
   );
@@ -1508,27 +1501,27 @@ function MetricEditor({ file, busy, onAct }: {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Come leggere questo foglio</p>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">{tr("Come leggere questo foglio")}</p>
       <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-slate-300">Data <span className="text-sky-400">*</span><span className="text-slate-600"> · quando</span></span>
+          <span className="text-xs text-slate-300">{tr("Data")} <span className="text-sky-400">*</span><span className="text-slate-600"> {tr("· quando")}</span></span>
           <select value={m.date ?? ''} onChange={(e) => setM({ ...m, date: e.target.value })}
             className={`rounded-lg border bg-[var(--panel-2)] px-2.5 py-1.5 text-sm text-slate-100 ${m.date ? 'border-[var(--border)]' : 'border-sky-500/50'}`}>
-            <option value="">— nessuna —</option>
+            <option value="">{tr("— nessuna —")}</option>
             {file.columns.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-slate-300">Entità<span className="text-slate-600"> · chi</span></span>
+          <span className="text-xs text-slate-300">{tr("Entità")}<span className="text-slate-600"> {tr("· chi")}</span></span>
           <select value={m.entity ?? ''} onChange={(e) => setM({ ...m, entity: e.target.value })}
             className="rounded-lg border border-[var(--border)] bg-[var(--panel-2)] px-2.5 py-1.5 text-sm text-slate-100">
-            <option value="">— il foglio stesso —</option>
+            <option value="">{tr("— il foglio stesso —")}</option>
             {textual.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
         {!m.entity && (
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-slate-300">Nome dell&rsquo;entità<span className="text-slate-600"> · come chiamarla</span></span>
+            <span className="text-xs text-slate-300">{tr("Nome dell’entità")}<span className="text-slate-600"> {tr("· come chiamarla")}</span></span>
             <input value={m.entityLabel ?? ''} onChange={(e) => setM({ ...m, entityLabel: e.target.value })}
               placeholder={file.sheetName ?? file.filename}
               className="rounded-lg border border-[var(--border)] bg-[var(--panel-2)] px-2.5 py-1.5 text-sm text-slate-100" />
@@ -1538,8 +1531,8 @@ function MetricEditor({ file, busy, onAct }: {
 
       <div>
         <p className="mb-1 text-xs text-slate-300">
-          Colonne dei valori <span className="text-sky-400">*</span>
-          <span className="text-slate-600"> · ognuna diventa una serie ({(m.metrics ?? []).length} scelte)</span>
+          {tr("Colonne dei valori")} <span className="text-sky-400">*</span>
+          <span className="text-slate-600"> {tr("· ognuna diventa una serie (")}{(m.metrics ?? []).length} {tr("scelte)")}</span>
         </p>
         <div className="flex flex-wrap gap-1.5">
           {numeric.map((c) => {
@@ -1551,13 +1544,13 @@ function MetricEditor({ file, busy, onAct }: {
                   : 'border-[var(--border)] text-slate-400 hover:bg-white/5'}`}>{c}</button>
             );
           })}
-          {!numeric.length && <span className="text-[11px] text-slate-600">Nessuna colonna numerica in questo foglio.</span>}
+          {!numeric.length && <span className="text-[11px] text-slate-600">{tr("Nessuna colonna numerica in questo foglio.")}</span>}
         </div>
       </div>
 
       <div>
         <p className="mb-1 text-xs text-slate-300">
-          Dimensioni<span className="text-slate-600"> · come tagliare i numeri: canale, pillar, azienda ({(m.dims ?? []).length} scelte)</span>
+          {tr("Dimensioni")}<span className="text-slate-600"> {tr("· come tagliare i numeri: canale, pillar, azienda (")}{(m.dims ?? []).length} {tr("scelte)")}</span>
         </p>
         <div className="flex flex-wrap gap-1.5">
           {textual.filter((c) => c !== m.entity).map((c) => {
@@ -1575,9 +1568,9 @@ function MetricEditor({ file, busy, onAct }: {
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => onAct(file.id, 'map-metrics', { metricMap: m })} disabled={!!busy || !dirty}
           className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40">
-          <Check className="size-3.5" /> Salva la lettura
+          <Check className="size-3.5" /> {tr("Salva la lettura")}
         </button>
-        {dirty && <span className="text-[11px] text-amber-300">Modifiche non salvate — poi usa &ldquo;Reimporta&rdquo;.</span>}
+        {dirty && <span className="text-[11px] text-amber-300">{tr("Modifiche non salvate — poi usa “Reimporta”.")}</span>}
       </div>
     </div>
   );
@@ -1601,10 +1594,10 @@ function ExtrasEditor({ file, busy, onAct }: {
   return (
     <div>
       <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-        Campi conservati <span className="normal-case tracking-normal text-slate-600">— colonne che non sono un campo di Radar, ma che restano</span>
+        {tr("Campi conservati")} <span className="normal-case tracking-normal text-slate-600">{tr("— colonne che non sono un campo di Radar, ma che restano")}</span>
       </p>
       {Object.keys(ex).length === 0 && (
-        <p className="mb-2 text-xs text-slate-600">Nessuna: tutte le colonne utili sono già assegnate a un campo.</p>
+        <p className="mb-2 text-xs text-slate-600">{tr("Nessuna: tutte le colonne utili sono già assegnate a un campo.")}</p>
       )}
       <div className="flex flex-col gap-1.5">
         {Object.entries(ex).map(([col, label]) => (
@@ -1614,14 +1607,14 @@ function ExtrasEditor({ file, busy, onAct }: {
             <input value={label} onChange={(e) => setEx({ ...ex, [col]: e.target.value })}
               className="min-w-[10rem] flex-1 rounded-lg border border-[var(--border)] bg-[var(--panel-2)] px-2.5 py-1 text-xs text-slate-100" />
             <button onClick={() => { const n = { ...ex }; delete n[col]; setEx(n); }}
-              title="Non conservare questa colonna"
+              title={tr("Non conservare questa colonna")}
               className="text-slate-600 hover:text-red-300"><Trash2 className="size-3.5" /></button>
           </div>
         ))}
       </div>
       {available.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-slate-600">aggiungi:</span>
+          <span className="text-[11px] text-slate-600">{tr("aggiungi:")}</span>
           {available.slice(0, 14).map((c) => (
             <button key={c} onClick={() => setEx({ ...ex, [c]: c })}
               className="rounded-lg border border-dashed border-[var(--border)] px-2 py-0.5 text-[11px] text-slate-500 hover:text-slate-300">
@@ -1633,7 +1626,7 @@ function ExtrasEditor({ file, busy, onAct }: {
       {dirty && (
         <button onClick={() => onAct(file.id, 'extras', { extras: ex })} disabled={!!busy}
           className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40">
-          <Check className="size-3.5" /> Salva i campi conservati
+          <Check className="size-3.5" /> {tr("Salva i campi conservati")}
         </button>
       )}
     </div>
@@ -1647,24 +1640,24 @@ function PreviewTable({ preview }: { preview: { rows: PreviewRow[]; report: Repo
   return (
     <div className="rounded-lg border border-sky-500/25 bg-sky-500/[0.04] px-3 py-2.5">
       <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-sky-300">
-        <Eye className="size-3.5" /> Come diventeranno le righe
+        <Eye className="size-3.5" /> {tr("Come diventeranno le righe")}
       </p>
       <p className="mb-2 text-xs text-slate-500">
-        {`Prime ${rows.length} righe valide, prodotte dalla stessa funzione che scrive l’import: quello che vedi è quello che verrà salvato.`}
-        {report.skippedEmpty > 0 && <span className="text-slate-400"> · {report.skippedEmpty} righe scartate perché senza testo</span>}
-        {fellBack > 0 && <span className="text-amber-300"> · {fellBack} con data non leggibile, finite a oggi</span>}
+        {trf("Prime {0} righe valide, prodotte dalla stessa funzione che scrive l’import: quello che vedi è quello che verrà salvato.", rows.length)}
+        {report.skippedEmpty > 0 && <span className="text-slate-400"> · {report.skippedEmpty} {tr("righe scartate perché senza testo")}</span>}
+        {fellBack > 0 && <span className="text-amber-300"> · {fellBack} {tr("con data non leggibile, finite a oggi")}</span>}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[10px] uppercase tracking-wide text-slate-600">
-              <th className="pb-1 pr-3">Data</th>
-              <th className="pb-1 pr-3">Fonte</th>
-              <th className="pb-1 pr-3">Autore</th>
-              <th className="pb-1 pr-3">Testo</th>
-              <th className="pb-1 pr-3">Sent.</th>
-              <th className="pb-1 pr-3 text-right">Reach</th>
-              <th className="pb-1 text-right">Engag.</th>
+              <th className="pb-1 pr-3">{tr("Data")}</th>
+              <th className="pb-1 pr-3">{tr("Fonte")}</th>
+              <th className="pb-1 pr-3">{tr("Autore")}</th>
+              <th className="pb-1 pr-3">{tr("Testo")}</th>
+              <th className="pb-1 pr-3">{tr("Sent.")}</th>
+              <th className="pb-1 pr-3 text-right">{tr("Reach")}</th>
+              <th className="pb-1 text-right">{tr("Engag.")}</th>
             </tr>
           </thead>
           <tbody>
@@ -1703,30 +1696,30 @@ function ProposalPanel({ proposal, usedAi }: { proposal: Proposal[]; usedAi: boo
   return (
     <div>
       <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-        <Wand2 className="size-3.5 text-violet-400" /> Cosa ha capito Radar
+        <Wand2 className="size-3.5 text-violet-400" /> {tr("Cosa ha capito Radar")}
       </p>
       <p className="mb-2 text-xs text-slate-600">
-        Letto dai <span className="text-slate-400">valori</span> delle colonne, non dai loro nomi: funziona in qualsiasi lingua. Resta tutto modificabile qui sotto.
+        {tr("Letto dai")} <span className="text-slate-400">{tr("valori")}</span> {tr("delle colonne, non dai loro nomi: funziona in qualsiasi lingua. Resta tutto modificabile qui sotto.")}
         {!usedAi && (
-          <span className="text-amber-400"> · Riconoscimento automatico senza AI (chiave assente, tetto di spesa raggiunto o modello non raggiungibile): controlla le assegnazioni.</span>
+          <span className="text-amber-400"> {tr("· Riconoscimento automatico senza AI (chiave assente, tetto di spesa raggiunto o modello non raggiungibile): controlla le assegnazioni.")}</span>
         )}
       </p>
       <div className="flex flex-col gap-2">
         {sure.length > 0 && (
           <div>
-            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-emerald-300"><Check className="size-3" /> Riconosciute ({sure.length})</p>
+            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-emerald-300"><Check className="size-3" /> {tr("Riconosciute (")}{sure.length})</p>
             <ul className="flex flex-col gap-0.5">{sure.map((p) => <Row key={p.column} p={p} />)}</ul>
           </div>
         )}
         {unsure.length > 0 && (
           <div>
-            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-amber-300"><AlertTriangle className="size-3" /> Da controllare ({unsure.length})</p>
+            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-amber-300"><AlertTriangle className="size-3" /> {tr("Da controllare (")}{unsure.length})</p>
             <ul className="flex flex-col gap-0.5">{unsure.map((p) => <Row key={p.column} p={p} />)}</ul>
           </div>
         )}
         {ignored.length > 0 && (
           <div>
-            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500"><EyeOff className="size-3" /> Non importate ({ignored.length})</p>
+            <p className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500"><EyeOff className="size-3" /> {tr("Non importate (")}{ignored.length})</p>
             <p className="text-xs text-slate-600">{ignored.map((p) => p.column).join(' · ')}</p>
           </div>
         )}
@@ -1741,18 +1734,18 @@ function ColumnTable({ profiles, mapping }: { profiles: Profile[]; mapping: Reco
   return (
     <details className="rounded-lg border border-[var(--border)] px-3 py-2">
       <summary className="cursor-pointer list-none text-[11px] font-semibold uppercase tracking-widest text-slate-500 [&::-webkit-details-marker]:hidden">
-        <RefreshCw className="mr-1 inline size-3" /> Colonne del file ({profiles.length})
+        <RefreshCw className="mr-1 inline size-3" /> {tr("Colonne del file (")}{profiles.length})
       </summary>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[10px] uppercase tracking-wide text-slate-600">
-              <th className="pb-1 pr-3">Colonna</th>
-              <th className="pb-1 pr-3">Tipo</th>
-              <th className="pb-1 pr-3 text-right">Piena</th>
-              <th className="pb-1 pr-3 text-right">Distinti</th>
-              <th className="pb-1 pr-3">Esempi</th>
-              <th className="pb-1">Assegnata a</th>
+              <th className="pb-1 pr-3">{tr("Colonna")}</th>
+              <th className="pb-1 pr-3">{tr("Tipo")}</th>
+              <th className="pb-1 pr-3 text-right">{tr("Piena")}</th>
+              <th className="pb-1 pr-3 text-right">{tr("Distinti")}</th>
+              <th className="pb-1 pr-3">{tr("Esempi")}</th>
+              <th className="pb-1">{tr("Assegnata a")}</th>
             </tr>
           </thead>
           <tbody>

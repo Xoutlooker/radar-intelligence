@@ -1,10 +1,11 @@
+import { tr } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
 import { emotionDistribution } from '@/lib/insights';
 import { PageHeader, EmptyState } from '@/components/ui';
 import { getT } from '@/lib/i18n';
 import { EmotionRadar } from '@/components/insight-charts';
 
-export const metadata = { title: 'Emotion radar' };
+export const metadata = { title: tr("Emotion radar") };
 
 const LABEL: Record<string, string> = {
   joy: 'Joy', trust: 'Trust', fear: 'Fear', anger: 'Anger', sadness: 'Sadness', surprise: 'Surprise',
@@ -21,21 +22,21 @@ export default async function EmotionsInsightPage() {
     <>
       <PageHeader
         title={t('ins.emotions.title', 'Emotion radar')}
-        info="The emotional fingerprint of the conversation beyond sentiment (joy, trust, fear, anger, sadness, surprise). Data: the AI emotion tag on each mention. Period: last 30 days. Source: your collected mentions across all active sources."
-        subtitle="Beyond positive/negative: the emotional fingerprint of the conversation (last 30 days). It separates a crisis driven by fear from one driven by anger — very different responses. Emotions are AI-tagged on newly analyzed mentions."
+        info={tr("The emotional fingerprint of the conversation beyond sentiment (joy, trust, fear, anger, sadness, surprise). Data: the AI emotion tag on each mention. Period: last 30 days. Source: your collected mentions across all active sources.")}
+        subtitle={tr("Beyond positive/negative: the emotional fingerprint of the conversation (last 30 days). It separates a crisis driven by fear from one driven by anger — very different responses. Emotions are AI-tagged on newly analyzed mentions.")}
       />
       {data.length === 0 ? (
-        <EmptyState message="No emotion-tagged mentions yet. Tagging runs automatically as new mentions are analyzed." />
+        <EmptyState message={tr("No emotion-tagged mentions yet. Tagging runs automatically as new mentions are analyzed.")} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <section className="panel px-4 py-5">
             <EmotionRadar data={data} />
           </section>
           <section className="panel px-5 py-4">
-            <h2 className="mb-3 text-sm font-semibold text-slate-300">Breakdown</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Breakdown")}</h2>
             {top && (
               <p className="mb-3 text-xs text-slate-500">
-                Dominant emotion: <span className="text-violet-300">{LABEL[top.emotion] ?? top.emotion}</span> ({top.share}%).
+                {tr("Dominant emotion:")} <span className="text-violet-300">{LABEL[top.emotion] ?? top.emotion}</span> ({top.share}%).
               </p>
             )}
             <div className="flex flex-col gap-2.5">

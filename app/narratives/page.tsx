@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import Link from 'next/link';
 import { AlertTriangle, GitBranch } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
@@ -13,7 +14,7 @@ const STANCE_STYLE: Record<string, string> = {
   polarizing: 'bg-amber-500/15 text-amber-400',
 };
 
-export const metadata = { title: 'Narratives' };
+export const metadata = { title: tr("Narratives") };
 
 /** Link ai post di una narrazione: id esatti se disponibili, altrimenti gli account coinvolti. */
 function coordHref(n: { mentionIds: number[]; accounts: string[] }): string | null {
@@ -51,18 +52,18 @@ export default async function NarrativesPage() {
                   coordHref(n) ? (
                     <Link href={coordHref(n)!}
                       className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-400 transition hover:bg-amber-500/25"
-                      title="See the coordinated posts">
-                      <AlertTriangle className="size-3" /> possible coordination →
+                      title={tr("See the coordinated posts")}>
+                      <AlertTriangle className="size-3" /> {tr("possible coordination →")}
                     </Link>
                   ) : (
                     <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-400">
-                      <AlertTriangle className="size-3" /> possible coordination
+                      <AlertTriangle className="size-3" /> {tr("possible coordination")}
                     </span>
                   )
                 )}
                 <span className="ml-auto text-xs text-slate-500">
                   {coordHref(n) ? (
-                    <Link href={coordHref(n)!} className="text-sky-400 hover:text-sky-300" title="See this narrative's posts">{n.mentionCount} post</Link>
+                    <Link href={coordHref(n)!} className="text-sky-400 hover:text-sky-300" title={tr("See this narrative's posts")}>{n.mentionCount} {tr("post")}</Link>
                   ) : `${n.mentionCount} post`}
                   {' · '}{fmtDate(n.createdAt)}
                 </span>
@@ -70,11 +71,11 @@ export default async function NarrativesPage() {
               {n.description && <p className="mt-2 text-sm leading-relaxed text-slate-300">{n.description}</p>}
               {n.accounts.length > 0 && (
                 <p className="mt-2 text-xs text-slate-500">
-                  Most active accounts:{' '}
+                  {tr("Most active accounts:")}{' '}
                   {n.accounts.map((a) => (
                     <Link key={a} href={`/listening?autore=${encodeURIComponent(a)}`}
                       className="mr-1.5 inline-block rounded bg-white/5 px-1.5 py-0.5 text-slate-400 transition hover:bg-sky-500/15 hover:text-sky-300"
-                      title={`See ${a}'s posts`}>{a}</Link>
+                      title={trf("See {0}'s posts", a)}>{a}</Link>
                   ))}
                 </p>
               )}

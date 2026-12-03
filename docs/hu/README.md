@@ -9,7 +9,7 @@ alakítja át magyar online sajtó figyelésére. Az eredeti funkciók változat
 |---|---|
 | Google News | Magyar kiadás (`hl=hu`, `gl=HU`). Projektben a **Hungarian** nyelvet vagy a **Hungary** országot kell bejelölni. |
 | AI által írt szövegek | Napi összefoglaló, narratívák, Álláspont stb. **magyarul** is készülhetnek (🇭🇺 zászló az „AI writes in” kapcsolón). |
-| Felület | Magyar felületi nyelv (🇭🇺 zászló). A még le nem fordított szövegek angolul jelennek meg. |
+| Felület | Magyar felületi nyelv (🇭🇺 zászló). A teljes felület magyarítása a 4. fázisban készült el (lásd lent). |
 | Fordítás | Az említések magyarra is fordíthatók. |
 | RSS | Projektenként legfeljebb **150** csatorna (eddig 15), egyszerre 8 letöltéssel. Állítható: `RSS_MAX_FEEDS`, `RSS_CONCURRENCY`. |
 | RSS-szűrés | Egy hírportál csatornájából csak azok a cikkek kerülnek be, amelyek címében vagy kivonatában valamelyik kulcsszó **szó elején** szerepel – toldalékkal is („MOL” → „MOL-nál”, „Mollal”), ékezettől függetlenül. Korábban a csatorna minden cikke bekerült. Kikapcsolható: `RSS_FILTER=0`. |
@@ -162,7 +162,41 @@ ajánlott: a tesztben a kis („small”) modell érthető, de hibás szöveget 
 
 A hang darabolásához **ffmpeg** kell. A Docker-kép tartalmazza.
 
+## 4. fázis: magyar felület
+
+A teljes felület magyarul jelenik meg: menük, oldalak, gombok, súgószövegek, hibaüzenetek,
+grafikonfeliratok, a forrásbeállítások leírásai, a KPI- és adatmegbízhatósági magyarázatok és
+az időszakos riport szövege. A korábban olasz nyelvű részek (import, mérőszámok, személyek,
+Studio Graph, egyedi riport) is magyarul látszanak.
+
+| Beállítás | Hatás |
+|---|---|
+| `RADAR_UI_LANG=hu` | Magyar felület. A Docker-telepítésben ez az alapértelmezés. |
+| `RADAR_UI_LANG=en` vagy üres | Angol felület (az eredeti Radar). |
+
+A nyelv az egész telepítésre vonatkozik. A felhasználónként választható nyelv (🇭🇺/🇬🇧/🇮🇹 zászló)
+továbbra is működik; alapértéke a telepítés nyelve. A gyűjtött tartalmat (cikkeket, bejegyzéseket)
+a Radar nem fordítja le, csak kérésre (🌐 fordítás).
+
+### Hogyan működik
+
+- A feliratok a kódban angolul (néhol olaszul) maradnak, `tr("…")`, `trf("… {0} …", érték)` vagy
+  `pick(lang, olasz, angol)` hívásba csomagolva (`lib/tr.ts`).
+- A magyar szöveg a `lib/i18n-hu-text.ts` szótárban van, kulcsa a pontos forrásszöveg. A `{0}`, `{1}`
+  helyőrzők a fordításban szabadon áthelyezhetők.
+- Egy fordítás javításához elég a szótárban átírni a magyar oldalt; az alkalmazást újra kell építeni.
+- A `tests/hu-ui.test.ts` teszt minden feliratot kigyűjt a kódból, és jelzi, ha valamelyiknek nincs
+  magyar fordítása. Új felirat felvételekor ezért a szótárba is be kell írni.
+
+### Ami még angol
+
+- Az exportált fájlok (Word, Excel, PowerPoint, PDF) fejlécei és táblázatfeliratai.
+- Néhány ritka szerveroldali hibaüzenet (pl. API-hívások technikai hibái).
+- Az MCP-végpont eszközleírásai az MI-kliensek felé (a felületen már magyarul látszanak).
+- Az AI-nak szóló utasítások (promptok): ezek nem jelennek meg a felületen; az AI magyarul válaszol,
+  ha a projekt tartalomnyelve magyar.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.
-- A felület további részeinek fordítása.
+- Az exportált fájlok (Word, Excel, PowerPoint, PDF) magyarítása.

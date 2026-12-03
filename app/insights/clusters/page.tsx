@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
 import { getClusters } from '@/lib/insights';
 import { claudeAvailable } from '@/lib/claude';
@@ -6,7 +7,7 @@ import { getT } from '@/lib/i18n';
 import { ClusterTreemap } from '@/components/insight-charts';
 import { GenerateRefresh } from '@/components/generate-refresh';
 
-export const metadata = { title: 'Conversation clusters' };
+export const metadata = { title: tr("Conversation clusters") };
 
 const SENT_STYLE: Record<string, string> = {
   positive: 'text-emerald-400', neutral: 'text-slate-400', negative: 'text-red-400',
@@ -23,18 +24,18 @@ export default async function ClustersPage() {
     <>
       <PageHeader
         title={t('ins.clusters.title', 'Conversation clusters')}
-        info="The families of discourse (the framings) your conversation splits into, sized by share. Data: an AI clustering of your topics and content, refreshed daily. Period: recent window. Source: your collected mentions across all active sources (AI-derived grouping)."
-        subtitle="The families of discourse used to talk about the topic: not the subject (the topics), but the frame — price, scandal, irony, quality, politics, customer care… Size = weight in the conversation, color = tone."
+        info={tr("The families of discourse (the framings) your conversation splits into, sized by share. Data: an AI clustering of your topics and content, refreshed daily. Period: recent window. Source: your collected mentions across all active sources (AI-derived grouping).")}
+        subtitle={tr("The families of discourse used to talk about the topic: not the subject (the topics), but the frame — price, scandal, irony, quality, politics, customer care… Size = weight in the conversation, color = tone.")}
       />
       {!clusters ? (
         <div className="panel flex flex-col items-center gap-3 px-6 py-12">
           <p className="text-sm text-slate-400">
             {aiOn
-              ? 'Generate the map of discourse families (once a day, ~2 cents).'
-              : 'You need the Claude API key for clusters.'}
+              ? tr("Generate the map of discourse families (once a day, ~2 cents).")
+              : tr("You need the Claude API key for clusters.")}
           </p>
           {aiOn && (
-            <GenerateRefresh endpoint="/api/insights/clusters" label="Generate clusters" busyLabel="Analyzing conversations…" />
+            <GenerateRefresh endpoint="/api/insights/clusters" label={tr("Generate clusters")} busyLabel={tr("Analyzing conversations…")} />
           )}
         </div>
       ) : (
@@ -43,7 +44,7 @@ export default async function ClustersPage() {
             <ClusterTreemap clusters={clusters} />
           </section>
           <section className="panel px-5 py-4">
-            <h2 className="mb-3 text-sm font-semibold text-slate-300">Family detail</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-300">{tr("Family detail")}</h2>
             <div className="flex flex-col gap-3">
               {clusters.map((c) => (
                 <div key={c.family}>
@@ -56,7 +57,7 @@ export default async function ClustersPage() {
               ))}
             </div>
             <div className="mt-4">
-              <GenerateRefresh endpoint="/api/insights/clusters" label="Regenerate" busyLabel="Re-analyzing…" />
+              <GenerateRefresh endpoint="/api/insights/clusters" label={tr("Regenerate")} busyLabel={tr("Re-analyzing…")} />
             </div>
           </section>
         </div>

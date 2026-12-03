@@ -1,3 +1,5 @@
+import { tr, pickf } from './tr';
+import { pick, trf } from '@/lib/tr';
 import { and, eq, gte, lt, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { mentions, projects } from '@/lib/db/schema';
@@ -24,7 +26,7 @@ import {
 // osservazione → evidenza → perché è un problema → confidenza → verifica.
 // ---------------------------------------------------------------------------
 
-const L = (lang: Lang, it: string, en: string) => (lang === 'it' ? it : en);
+const L = (lang: Lang, it: string, en: string) => pick(lang, it, en);
 
 export type Confidence = 'high' | 'medium' | 'low';
 export type Severity = 'info' | 'caution' | 'critical';
@@ -229,11 +231,10 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
   if (!isUpload && zeroDays.length && avgDaily >= 5) {
     findings.push({
       id: 'gaps', area: 'completeness', severity: 'caution',
-      observation: L(lang,
-        zeroDays.length === 1 ? 'Un giorno senza nessuna menzione' : `${zeroDays.length} giorni senza nessuna menzione`,
-        zeroDays.length === 1 ? 'One day with no mentions at all' : `${zeroDays.length} days with no mentions at all`),
-      evidence: L(lang, `media di ${fmt(avgDaily, 1)} menzioni al giorno; giorni a zero: ${zeroDays.slice(0, 5).map((d) => d.day).join(', ')}`,
-        `average of ${fmt(avgDaily, 1)} mentions a day; zero days: ${zeroDays.slice(0, 5).map((d) => d.day).join(', ')}`),
+      observation: zeroDays.length === 1
+        ? L(lang, 'Un giorno senza nessuna menzione', 'One day with no mentions at all')
+        : pickf(lang, `${zeroDays.length} giorni senza nessuna menzione`, '{0} days with no mentions at all', zeroDays.length),
+      evidence: pickf(lang, `media di ${fmt(avgDaily, 1)} menzioni al giorno; giorni a zero: ${zeroDays.slice(0, 5).map((d) => d.day).join(', ')}`, "average of {0} mentions a day; zero days: {1}", fmt(avgDaily, 1), zeroDays.slice(0, 5).map((d) => d.day).join(', ')),
       why: L(lang, 'con questo volume un giorno a zero è più probabilmente una raccolta interrotta che un silenzio: abbassa totali e medie.',
         'at this volume a zero day is more likely an interrupted collection than silence: it lowers totals and averages.'),
       confidence: 'medium',
@@ -248,15 +249,14 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
     findings.push({
       id: 'engCoverage', area: 'validity', severity: 'caution',
       observation: L(lang, 'L’engagement copre meno della metà delle menzioni', 'Engagement covers less than half of the mentions'),
-      evidence: L(lang, `${fmt(cur.withEng)} menzioni su ${fmt(cur.n)} riportano like, commenti o condivisioni (${fmt(covEng * 100)}%)`,
-        `${fmt(cur.withEng)} of ${fmt(cur.n)} mentions carry likes, comments or shares (${fmt(covEng * 100)}%)`),
+      evidence: pickf(lang, `${fmt(cur.withEng)} menzioni su ${fmt(cur.n)} riportano like, commenti o condivisioni (${fmt(covEng * 100)}%)`, "{0} of {1} mentions carry likes, comments or shares ({2}%)", fmt(cur.withEng), fmt(cur.n), fmt(covEng * 100)),
       why: L(lang, 'i KPI di engagement descrivono solo i canali che lo misurano: non sono l’engagement della conversazione.',
         'engagement KPIs describe only the channels that measure it: they are not the engagement of the whole conversation.'),
       confidence: 'high',
       verify: L(lang, 'leggi l’engagement per canale, non in totale.', 'read engagement by channel, not as a total.'),
     });
     for (const id of ['engagement', 'engPerMention', 'amplification', 'conversation'] as KpiId[]) {
-      caution(id, L(lang, `copre il ${fmt(covEng * 100)}% delle menzioni`, `covers ${fmt(covEng * 100)}% of mentions`));
+      caution(id, pickf(lang, `copre il ${fmt(covEng * 100)}% delle menzioni`, "covers {0}% of mentions", fmt(covEng * 100)));
     }
   }
   const engSources = k.channels.filter((c) => c.engagement !== null && c.engagement > 0);
@@ -264,8 +264,7 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
     findings.push({
       id: 'engMixed', area: 'validity', severity: 'info',
       observation: L(lang, 'L’engagement totale somma metriche di canali diversi', 'Total engagement adds up metrics from different channels'),
-      evidence: L(lang, `canali con engagement: ${engSources.map((c) => c.source).join(', ')}`,
-        `channels with engagement: ${engSources.map((c) => c.source).join(', ')}`),
+      evidence: pickf(lang, `canali con engagement: ${engSources.map((c) => c.source).join(', ')}`, "channels with engagement: {0}", engSources.map((c) => c.source).join(', ')),
       why: L(lang, 'una reaction di Facebook, un like di Instagram e un upvote non valgono lo stesso: il totale è un indicatore, non una misura omogenea.',
         'a Facebook reaction, an Instagram like and an upvote are not worth the same: the total is an indicator, not a homogeneous measure.'),
       confidence: 'high',
@@ -274,13 +273,11 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
   }
   const covReach = cur.withReach / cur.n;
   if (cur.withReach && covReach < 0.5) {
-    caution('reach', L(lang, `copre il ${fmt(covReach * 100)}% delle menzioni`, `covers ${fmt(covReach * 100)}% of mentions`));
+    caution('reach', pickf(lang, `copre il ${fmt(covReach * 100)}% delle menzioni`, "covers {0}% of mentions", fmt(covReach * 100)));
     caution('erReach', L(lang, 'reach disponibile solo su una parte delle menzioni', 'reach available only for part of the mentions'));
   }
   if (cur.withReach) {
-    cannotSay.push(L(lang,
-      `Non si può dire che il messaggio ha raggiunto ${fmt(cur.reach)} persone: la reach è potenziale, stimata dalle fonti${covReach < 1 ? `, e manca per il ${fmt((1 - covReach) * 100)}% delle menzioni` : ''}.`,
-      `You can't say the message reached ${fmt(cur.reach)} people: reach is potential, estimated by sources${covReach < 1 ? `, and missing for ${fmt((1 - covReach) * 100)}% of mentions` : ''}.`));
+    cannotSay.push(pickf(lang, `Non si può dire che il messaggio ha raggiunto ${fmt(cur.reach)} persone: la reach è potenziale, stimata dalle fonti${covReach < 1 ? trf(", e manca per il {0}% delle menzioni", fmt((1 - covReach) * 100)) : ''}.`, "You can't say the message reached {0} people: reach is potential, estimated by sources{1}.", fmt(cur.reach), covReach < 1 ? trf(", and missing for {0}% of mentions", fmt((1 - covReach) * 100)) : ''));
   }
 
   // 3. COERENZA — un autore che fa il volume, testi ripetuti.
@@ -288,8 +285,8 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
   if (top && top.n / cur.n > DOMINANT_AUTHOR && cur.n >= 20) {
     findings.push({
       id: 'dominantAuthor', area: 'coherence', severity: 'caution',
-      observation: L(lang, `Un solo autore produce il ${fmt((top.n / cur.n) * 100)}% delle menzioni`, `A single author produces ${fmt((top.n / cur.n) * 100)}% of mentions`),
-      evidence: L(lang, `${top.author}: ${fmt(top.n)} menzioni su ${fmt(cur.n)}`, `${top.author}: ${fmt(top.n)} of ${fmt(cur.n)} mentions`),
+      observation: pickf(lang, `Un solo autore produce il ${fmt((top.n / cur.n) * 100)}% delle menzioni`, "A single author produces {0}% of mentions", fmt((top.n / cur.n) * 100)),
+      evidence: pickf(lang, `${top.author}: ${fmt(top.n)} menzioni su ${fmt(cur.n)}`, "{0}: {1} of {2} mentions", top.author, fmt(top.n), fmt(cur.n)),
       why: L(lang, 'il volume misura quanto scrive quell’account, non quanto si parla del tema; può essere una testata prolifica, un bot o un aggregatore.',
         'volume then measures how much that account posts, not how much the topic is discussed; it may be a prolific outlet, a bot or an aggregator.'),
       confidence: 'high',
@@ -301,14 +298,12 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
   const dups = dup.extra;
   if (dups / cur.n > 0.1 && dups >= 10) {
     const worst = dup.top
-      ? L(lang, `; il più ripetuto (${fmt(dup.top.n)} volte, ${fmt(dup.top.authors)} ${dup.top.authors === 1 ? 'account' : 'account'}, ${dup.top.sources}): «${dup.top.text}…»`,
-        `; the most repeated (${fmt(dup.top.n)} times, ${fmt(dup.top.authors)} account${dup.top.authors === 1 ? '' : 's'}, ${dup.top.sources}): “${dup.top.text}…”`)
+      ? pickf(lang, `; il più ripetuto (${fmt(dup.top.n)} volte, ${fmt(dup.top.authors)} ${dup.top.authors === 1 ? 'account' : 'account'}, ${dup.top.sources}): «${dup.top.text}…»`, "; the most repeated ({0} times, {1} account{2}, {3}): “{4}…”", fmt(dup.top.n), fmt(dup.top.authors), dup.top.authors === 1 ? '' : 's', dup.top.sources, dup.top.text)
       : '';
     findings.push({
       id: 'duplicates', area: 'coherence', severity: 'caution',
       observation: L(lang, 'Molti contenuti hanno lo stesso testo', 'Many items share the same text'),
-      evidence: L(lang, `${fmt(dups)} menzioni (${fmt((dups / cur.n) * 100)}%) ripetono un testo già presente${worst}`,
-        `${fmt(dups)} mentions (${fmt((dups / cur.n) * 100)}%) repeat a text already present${worst}`),
+      evidence: pickf(lang, `${fmt(dups)} menzioni (${fmt((dups / cur.n) * 100)}%) ripetono un testo già presente${worst}`, "{0} mentions ({1}%) repeat a text already present{2}", fmt(dups), fmt((dups / cur.n) * 100), worst),
       why: L(lang, 'ripubblicazioni, lanci d’agenzia copiati o bot gonfiano il volume senza aggiungere voci.',
         'reposts, copied wire stories or bots inflate volume without adding voices.'),
       confidence: 'medium',
@@ -329,33 +324,30 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
         id: 'top3', area: 'extremes', severity: 'caution',
         observation: L(lang, 'L’engagement dipende da pochissimi contenuti', 'Engagement depends on very few items'),
         evidence: L(lang,
-          `i 3 contenuti migliori valgono il ${fmt(share * 100)}% dell’engagement`
-            + (d.pctWith !== null && d.pctWithout !== null ? `; variazione ${fmt(d.pctWith, 1)}% con loro, ${fmt(d.pctWithout, 1)}% senza` : ''),
+          trf("i 3 contenuti migliori valgono il {0}% dell’engagement", fmt(share * 100))
+            + (d.pctWith !== null && d.pctWithout !== null ? trf("; variazione {0}% con loro, {1}% senza", fmt(d.pctWith, 1), fmt(d.pctWithout, 1)) : ''),
           `the top 3 items account for ${fmt(share * 100)}% of engagement`
-            + (d.pctWith !== null && d.pctWithout !== null ? `; change ${fmt(d.pctWith, 1)}% with them, ${fmt(d.pctWithout, 1)}% without` : '')),
+            + (d.pctWith !== null && d.pctWithout !== null ? trf("; change {0}% with them, {1}% without", fmt(d.pctWith, 1), fmt(d.pctWithout, 1)) : '')),
         why: L(lang, 'la variazione racconta tre post, non l’andamento del periodo.', 'the change tells the story of three posts, not of the period.'),
         confidence: 'high',
         verify: L(lang, 'nel report cita i tre contenuti per nome invece di dare la variazione in totale.', 'in the report, name the three items instead of giving the total change.'),
       });
       caution('engagement', L(lang, 'guidato dai 3 contenuti principali', 'driven by the top 3 items'));
       if (d.driven && d.pctWith !== null) {
-        cannotSay.push(L(lang,
-          `Non si può dire che l’engagement è ${d.pctWith >= 0 ? 'cresciuto' : 'calato'} del ${fmt(Math.abs(d.pctWith), 1)}%: senza i 3 contenuti principali la variazione è ${fmt(d.pctWithout ?? 0, 1)}%.`,
-          `You can't say engagement ${d.pctWith >= 0 ? 'grew' : 'fell'} ${fmt(Math.abs(d.pctWith), 1)}%: without the top 3 items the change is ${fmt(d.pctWithout ?? 0, 1)}%.`));
+        cannotSay.push(pickf(lang, `Non si può dire che l’engagement è ${d.pctWith >= 0 ? 'cresciuto' : 'calato'} del ${fmt(Math.abs(d.pctWith), 1)}%: senza i 3 contenuti principali la variazione è ${fmt(d.pctWithout ?? 0, 1)}%.`, "You can't say engagement {0} {1}%: without the top 3 items the change is {2}%.", d.pctWith >= 0 ? tr('grew') : tr('fell'), fmt(Math.abs(d.pctWith), 1), fmt(d.pctWithout ?? 0, 1)));
       }
     }
     if (engCur.mean !== null && engCur.median !== null && engCur.median > 0 && engCur.mean > 3 * engCur.median) {
       findings.push({
         id: 'meanMedian', area: 'extremes', severity: 'info',
         observation: L(lang, 'La media dell’engagement non rappresenta il contenuto tipico', 'Average engagement does not represent the typical item'),
-        evidence: L(lang, `media ${fmt(engCur.mean, 1)}, mediana ${fmt(engCur.median, 1)} per contenuto`,
-          `mean ${fmt(engCur.mean, 1)}, median ${fmt(engCur.median, 1)} per item`),
+        evidence: pickf(lang, `media ${fmt(engCur.mean, 1)}, mediana ${fmt(engCur.median, 1)} per contenuto`, "mean {0}, median {1} per item", fmt(engCur.mean, 1), fmt(engCur.median, 1)),
         why: L(lang, 'pochi contenuti molto forti alzano la media: il contenuto tipico ne fa molto meno.',
           'a few very strong items lift the mean: the typical item gets far less.'),
         confidence: 'high',
         verify: L(lang, 'riporta la mediana come “engagement del contenuto tipico”.', 'report the median as “engagement of the typical item”.'),
       });
-      caution('engPerMention', L(lang, `usa la mediana (${fmt(engCur.median, 1)})`, `use the median (${fmt(engCur.median, 1)})`));
+      caution('engPerMention', pickf(lang, `usa la mediana (${fmt(engCur.median, 1)})`, "use the median ({0})", fmt(engCur.median, 1)));
     }
   }
 
@@ -370,28 +362,25 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
       findings.push({
         id: 'mentionsNoise', area: 'significance', severity: 'caution',
         observation: L(lang, 'La variazione delle menzioni sta nella normale oscillazione', 'The change in mentions is within normal fluctuation'),
-        evidence: L(lang, `${change > 0 ? '+' : ''}${fmt(change)} menzioni (${fmt(pct, 1)}%); oscillazione tipica fra periodi: ±${fmt(sd)} (su ${historyWindows + 1} periodi)`,
-          `${change > 0 ? '+' : ''}${fmt(change)} mentions (${fmt(pct, 1)}%); typical swing between periods: ±${fmt(sd)} (over ${historyWindows + 1} periods)`),
+        evidence: pickf(lang, `${change > 0 ? '+' : ''}${fmt(change)} menzioni (${fmt(pct, 1)}%); oscillazione tipica fra periodi: ±${fmt(sd)} (su ${historyWindows + 1} periodi)`, "{0}{1} mentions ({2}%); typical swing between periods: ±{3} (over {4} periods)", change > 0 ? '+' : '', fmt(change), fmt(pct, 1), fmt(sd), historyWindows + 1),
         why: L(lang, 'una variazione di questa ampiezza capita anche senza che succeda niente: comunicarla come cambiamento è rumore.',
           'a swing of this size happens even when nothing happens: reporting it as a change is noise.'),
         confidence: historyWindows >= 6 ? 'high' : 'medium',
         verify: L(lang, 'guarda se la tendenza continua nel prossimo periodo prima di commentarla.', 'check whether the trend continues next period before commenting on it.'),
       });
       caution('mentions', L(lang, 'il valore è solido, la variazione è nella norma', 'the value is solid, the change is within normal range'));
-      cannotSay.push(L(lang,
-        `Non si può dire che le menzioni sono ${change > 0 ? 'cresciute' : 'calate'} del ${fmt(Math.abs(pct), 1)}%: la variazione sta dentro l’oscillazione normale (±${fmt(sd)}).`,
-        `You can't say mentions ${change > 0 ? 'grew' : 'fell'} ${fmt(Math.abs(pct), 1)}%: the change is within normal fluctuation (±${fmt(sd)}).`));
+      cannotSay.push(pickf(lang, `Non si può dire che le menzioni sono ${change > 0 ? 'cresciute' : 'calate'} del ${fmt(Math.abs(pct), 1)}%: la variazione sta dentro l’oscillazione normale (±${fmt(sd)}).`, "You can't say mentions {0} {1}%: the change is within normal fluctuation (±{2}).", change > 0 ? tr('grew') : tr('fell'), fmt(Math.abs(pct), 1), fmt(sd)));
     } else if (noise === null) {
       findings.push({
         id: 'shortHistory', area: 'significance', severity: 'info',
         observation: L(lang, 'Storico troppo corto per dire se una variazione è normale', 'History too short to tell whether a change is normal'),
-        evidence: L(lang, `${historyWindows + 1} periodi di ${days} giorni disponibili; ne servono almeno 5`,
-          `${historyWindows + 1} periods of ${days} days available; at least 5 are needed`),
+        evidence: pickf(lang, `${historyWindows + 1} periodi di ${days} giorni disponibili; ne servono almeno 5`, "{0} periods of {1} days available; at least 5 are needed", historyWindows + 1, days),
         why: L(lang, 'senza una misura dell’oscillazione abituale ogni variazione sembra un segnale.',
           'without a measure of the usual swing every change looks like a signal.'),
         confidence: 'high',
-        verify: L(lang, isUpload ? 'importa un periodo più lungo, o usa un periodo più breve.' : `usa un periodo più breve: le menzioni raccolte restano ${RETENTION_DAYS} giorni.`,
-          isUpload ? 'import a longer period, or use a shorter one.' : `use a shorter period: collected mentions are kept ${RETENTION_DAYS} days.`),
+        verify: isUpload
+          ? L(lang, 'importa un periodo più lungo, o usa un periodo più breve.', 'import a longer period, or use a shorter one.')
+          : pickf(lang, `usa un periodo più breve: le menzioni raccolte restano ${RETENTION_DAYS} giorni.`, 'use a shorter period: collected mentions are kept {0} days.', RETENTION_DAYS),
       });
     }
 
@@ -402,10 +391,8 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
     if (nssNow !== null && nssPrev !== null) {
       const n = withinNoise(nssNow - nssPrev, nssSeries);
       if (n.noise === true && Math.abs(nssNow - nssPrev) >= 1) {
-        caution('nss', L(lang, `variazione dentro l’oscillazione normale (±${fmt(n.sd, 1)} punti)`, `change within normal fluctuation (±${fmt(n.sd, 1)} points)`));
-        cannotSay.push(L(lang,
-          `Non si può dire che il sentiment è ${nssNow > nssPrev ? 'migliorato' : 'peggiorato'}: lo scarto di ${fmt(Math.abs(nssNow - nssPrev), 1)} punti di NSS è nella norma.`,
-          `You can't say sentiment ${nssNow > nssPrev ? 'improved' : 'worsened'}: the ${fmt(Math.abs(nssNow - nssPrev), 1)}-point NSS shift is within normal range.`));
+        caution('nss', pickf(lang, `variazione dentro l’oscillazione normale (±${fmt(n.sd, 1)} punti)`, "change within normal fluctuation (±{0} points)", fmt(n.sd, 1)));
+        cannotSay.push(pickf(lang, `Non si può dire che il sentiment è ${nssNow > nssPrev ? 'migliorato' : 'peggiorato'}: lo scarto di ${fmt(Math.abs(nssNow - nssPrev), 1)} punti di NSS è nella norma.`, "You can't say sentiment {0}: the {1}-point NSS shift is within normal range.", nssNow > nssPrev ? tr('improved') : tr('worsened'), fmt(Math.abs(nssNow - nssPrev), 1)));
       }
     }
   }
@@ -416,23 +403,21 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
     findings.push({
       id: 'sentimentPending', area: 'sentiment', severity: 'caution',
       observation: L(lang, 'Una parte delle menzioni non ha ancora il sentiment', 'Part of the mentions has no sentiment yet'),
-      evidence: L(lang, `sentiment calcolato su ${fmt(cur.withSentiment)} menzioni su ${fmt(cur.n)} (${fmt(covSent * 100)}%)`,
-        `sentiment computed on ${fmt(cur.withSentiment)} of ${fmt(cur.n)} mentions (${fmt(covSent * 100)}%)`),
+      evidence: pickf(lang, `sentiment calcolato su ${fmt(cur.withSentiment)} menzioni su ${fmt(cur.n)} (${fmt(covSent * 100)}%)`, "sentiment computed on {0} of {1} mentions ({2}%)", fmt(cur.withSentiment), fmt(cur.n), fmt(covSent * 100)),
       why: L(lang, 'le percentuali si riferiscono alle sole menzioni analizzate: le altre possono spostarle.',
         'percentages refer to analysed mentions only: the rest may shift them.'),
       confidence: 'high',
       verify: L(lang, 'lancia l’analisi delle menzioni in attesa e ricontrolla.', 'run the analysis on pending mentions and check again.'),
     });
     for (const id of ['positive', 'neutral', 'negative', 'nss'] as KpiId[]) {
-      caution(id, L(lang, `sentiment su ${fmt(covSent * 100)}% delle menzioni`, `sentiment on ${fmt(covSent * 100)}% of mentions`));
+      caution(id, pickf(lang, `sentiment su ${fmt(covSent * 100)}% delle menzioni`, "sentiment on {0}% of mentions", fmt(covSent * 100)));
     }
   }
   if (cur.withSentiment) {
     findings.push({
       id: 'sentimentError', area: 'sentiment', severity: 'info',
       observation: L(lang, 'Il tasso d’errore del sentiment automatico non è misurato', 'The error rate of automatic sentiment is not measured'),
-      evidence: L(lang, `${fmt(cur.withSentiment)} menzioni classificate dal modello, nessuna verificata a mano`,
-        `${fmt(cur.withSentiment)} mentions classified by the model, none checked by hand`),
+      evidence: pickf(lang, `${fmt(cur.withSentiment)} menzioni classificate dal modello, nessuna verificata a mano`, "{0} mentions classified by the model, none checked by hand", fmt(cur.withSentiment)),
       why: L(lang, 'ironia, sarcasmo e dialetto ingannano la classificazione; senza una verifica non si sa in che direzione sbaglia.',
         'irony, sarcasm and dialect fool the classifier; without a check you don’t know which way it errs.'),
       confidence: 'medium',
@@ -453,9 +438,7 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
     findings.push({
       id: 'newSources', area: 'comparison', severity: 'critical',
       observation: L(lang, 'Una parte del periodo viene da fonti che prima non c’erano', 'Part of the period comes from sources that weren’t there before'),
-      evidence: L(lang,
-        `${fmt(fromNew)} menzioni su ${fmt(cur.n)} (${fmt((fromNew / cur.n) * 100)}%) da fonti assenti nel periodo precedente: ${newSources.slice(0, 5).map((c) => `${c.source} ${fmt(c.mentions)}`).join(', ')}`,
-        `${fmt(fromNew)} of ${fmt(cur.n)} mentions (${fmt((fromNew / cur.n) * 100)}%) from sources absent in the previous period: ${newSources.slice(0, 5).map((c) => `${c.source} ${fmt(c.mentions)}`).join(', ')}`),
+      evidence: pickf(lang, `${fmt(fromNew)} menzioni su ${fmt(cur.n)} (${fmt((fromNew / cur.n) * 100)}%) da fonti assenti nel periodo precedente: ${newSources.slice(0, 5).map((c) => `${c.source} ${fmt(c.mentions)}`).join(', ')}`, "{0} of {1} mentions ({2}%) from sources absent in the previous period: {3}", fmt(fromNew), fmt(cur.n), fmt((fromNew / cur.n) * 100), newSources.slice(0, 5).map((c) => `${c.source} ${fmt(c.mentions)}`).join(', ')),
       why: L(lang, 'la variazione misura il perimetro della raccolta che si è allargato, non la conversazione che cresce.',
         'the change measures a wider collection scope, not a growing conversation.'),
       confidence: 'high',
@@ -466,9 +449,7 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
       caution(id, L(lang, 'il confronto include fonti nuove', 'the comparison includes new sources'));
     }
     if (growth !== null) {
-      cannotSay.push(L(lang,
-        `Non si può attribuire alla conversazione la variazione delle menzioni (${growth >= 0 ? '+' : '−'}${fmt(Math.abs(growth), 1)}%): il ${fmt((fromNew / cur.n) * 100)}% del periodo viene da fonti che prima non c’erano.`,
-        `The change in mentions (${growth >= 0 ? '+' : '−'}${fmt(Math.abs(growth), 1)}%) can’t be attributed to the conversation: ${fmt((fromNew / cur.n) * 100)}% of the period comes from sources that weren’t there before.`));
+      cannotSay.push(pickf(lang, `Non si può attribuire alla conversazione la variazione delle menzioni (${growth >= 0 ? '+' : '−'}${fmt(Math.abs(growth), 1)}%): il ${fmt((fromNew / cur.n) * 100)}% del periodo viene da fonti che prima non c’erano.`, "The change in mentions ({0}{1}%) can’t be attributed to the conversation: {2}% of the period comes from sources that weren’t there before.", growth >= 0 ? '+' : '−', fmt(Math.abs(growth), 1), fmt((fromNew / cur.n) * 100)));
     }
   }
 
@@ -476,8 +457,7 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
     findings.push({
       id: 'comparisonRetention', area: 'comparison', severity: 'critical',
       observation: L(lang, 'Il periodo di confronto è incompleto', 'The comparison period is incomplete'),
-      evidence: L(lang, `comincia il ${k.previous.from.toISOString().slice(0, 10)}, oltre i ${RETENTION_DAYS} giorni di conservazione delle menzioni raccolte`,
-        `it starts on ${k.previous.from.toISOString().slice(0, 10)}, beyond the ${RETENTION_DAYS}-day retention of collected mentions`),
+      evidence: pickf(lang, `comincia il ${k.previous.from.toISOString().slice(0, 10)}, oltre i ${RETENTION_DAYS} giorni di conservazione delle menzioni raccolte`, "it starts on {0}, beyond the {1}-day retention of collected mentions", k.previous.from.toISOString().slice(0, 10), RETENTION_DAYS),
       why: L(lang, 'ogni variazione sembrerebbe una crescita: è solo la parte di archivio che non c’è più.',
         'every change would look like growth: it is only the part of the archive that no longer exists.'),
       confidence: 'high',
@@ -489,8 +469,7 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
     findings.push({
       id: 'comparisonThin', area: 'comparison', severity: 'caution',
       observation: L(lang, 'Il periodo di confronto è molto più povero', 'The comparison period is much thinner'),
-      evidence: L(lang, `${fmt(prev.n)} menzioni contro ${fmt(cur.n)}, e nessun periodo più vecchio`,
-        `${fmt(prev.n)} mentions against ${fmt(cur.n)}, and no older period`),
+      evidence: pickf(lang, `${fmt(prev.n)} menzioni contro ${fmt(cur.n)}, e nessun periodo più vecchio`, "{0} mentions against {1}, and no older period", fmt(prev.n), fmt(cur.n)),
       why: L(lang, 'quando il progetto è appena nato, la crescita è la raccolta che si avvia, non la conversazione che aumenta.',
         'when the project has just started, growth is the collection ramping up, not the conversation growing.'),
       confidence: 'medium',
@@ -515,12 +494,12 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
       return { id: x.id, label: x.label, verdict: 'unusable', reason: x.note ?? L(lang, 'non disponibile', 'not available') };
     }
     if (x.base < 30) {
-      return { id: x.id, label: x.label, verdict: 'unusable', reason: L(lang, `base di ${x.base} menzioni: troppo piccola`, `base of ${x.base} mentions: too small`) };
+      return { id: x.id, label: x.label, verdict: 'unusable', reason: pickf(lang, `base di ${x.base} menzioni: troppo piccola`, "base of {0} mentions: too small", x.base) };
     }
     const c = cautions.get(x.id);
     if (c) return { id: x.id, label: x.label, verdict: 'caution', reason: c };
     if (x.smallSample) {
-      return { id: x.id, label: x.label, verdict: 'caution', reason: L(lang, `campione limitato (${x.base} menzioni, sotto ${SMALL_SAMPLE})`, `limited sample (${x.base} mentions, under ${SMALL_SAMPLE})`) };
+      return { id: x.id, label: x.label, verdict: 'caution', reason: pickf(lang, `campione limitato (${x.base} menzioni, sotto ${SMALL_SAMPLE})`, "limited sample ({0} mentions, under {1})", x.base, SMALL_SAMPLE) };
     }
     return { id: x.id, label: x.label, verdict: 'reliable', reason: L(lang, 'base ampia, nessun rilievo', 'large base, no issues') };
   });
@@ -529,11 +508,10 @@ export async function assessReliability(projectId: number, k: StandardKpis, now 
   const cautionsN = findings.filter((f) => f.severity === 'caution').length;
   const overall: Reliability['overall'] = cur.n < 30 ? 'unsuitable' : criticals || cautionsN ? 'caution' : 'suitable';
   const overallReason = cur.n < 30
-    ? L(lang, `solo ${cur.n} menzioni nel periodo: troppo poche per un report`, `only ${cur.n} mentions in the period: too few for a report`)
+    ? pickf(lang, `solo ${cur.n} menzioni nel periodo: troppo poche per un report`, "only {0} mentions in the period: too few for a report", cur.n)
     : overall === 'suitable'
       ? L(lang, 'nessun rilievo sui dati del periodo', 'no issues with this period’s data')
-      : L(lang, `${criticals + cautionsN} ${criticals + cautionsN === 1 ? 'rilievo' : 'rilievi'} da dichiarare nel report`,
-        `${criticals + cautionsN} ${criticals + cautionsN === 1 ? 'issue' : 'issues'} to disclose in the report`);
+      : pickf(lang, `${criticals + cautionsN} ${criticals + cautionsN === 1 ? 'rilievo' : 'rilievi'} da dichiarare nel report`, "{0} {1} to disclose in the report", criticals + cautionsN, criticals + cautionsN === 1 ? tr('issue') : tr('issues'));
 
   const order: Record<Severity, number> = { critical: 0, caution: 1, info: 2 };
   findings.sort((a, b) => order[a.severity] - order[b.severity]);

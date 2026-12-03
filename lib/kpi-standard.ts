@@ -1,3 +1,5 @@
+import { pickf } from './tr';
+import { pick } from '@/lib/tr';
 import { and, eq, gte, ilike, lt, or, sql, type SQL } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { benchmarkEntities, mentions, projects } from '@/lib/db/schema';
@@ -26,8 +28,9 @@ import { benchmarkEntities, mentions, projects } from '@/lib/db/schema';
 //   si muove di cinque punti per tre post.
 // ---------------------------------------------------------------------------
 
-export type Lang = 'it' | 'en';
-const L = (lang: Lang, it: string, en: string) => (lang === 'it' ? it : en);
+// Felületi nyelv: olasz, angol vagy magyar (magyarul az angol szöveg fordítása, lib/tr.ts).
+export type Lang = 'it' | 'en' | 'hu';
+const L = (lang: Lang, it: string, en: string) => pick(lang, it, en);
 
 /** Sotto questa base una percentuale va letta con cautela. */
 export const SMALL_SAMPLE = 100;
@@ -296,8 +299,7 @@ function kpi(
 function coverage(lang: Lang, part: number, total: number): string | undefined {
   if (!total || part >= total) return undefined;
   const pct = Math.round((part / total) * 100);
-  return L(lang, `calcolato sul ${pct}% delle menzioni (${part} su ${total}): le altre non riportano il dato`,
-    `computed on ${pct}% of mentions (${part} of ${total}): the others don't carry the value`);
+  return pickf(lang, `calcolato sul ${pct}% delle menzioni (${part} su ${total}): le altre non riportano il dato`, "computed on {0}% of mentions ({1} of {2}): the others don't carry the value", pct, part, total);
 }
 
 export async function standardKpis(
@@ -325,12 +327,10 @@ export async function standardKpis(
   const retentionCut = new Date(now.getTime() - RETENTION_DAYS * 86400_000);
   const previousIncomplete = project?.mode !== 'upload' && previous.from < retentionCut;
   if (previousIncomplete) {
-    notes.push(L(lang,
-      `Il periodo di confronto comincia oltre i ${RETENTION_DAYS} giorni di conservazione delle menzioni raccolte: i suoi valori sono incompleti e le variazioni non vanno comunicate.`,
-      `The comparison period starts beyond the ${RETENTION_DAYS}-day retention of collected mentions: its values are incomplete and the changes shouldn't be reported.`));
+    notes.push(pickf(lang, `Il periodo di confronto comincia oltre i ${RETENTION_DAYS} giorni di conservazione delle menzioni raccolte: i suoi valori sono incompleti e le variazioni non vanno comunicate.`, "The comparison period starts beyond the {0}-day retention of collected mentions: its values are incomplete and the changes shouldn't be reported.", RETENTION_DAYS));
   }
 
-  const nd = (why: string) => L(lang, `n.d. — ${why}`, `n/a — ${why}`);
+  const nd = (why: string) => pickf(lang, `n.d. — ${why}`, "n/a — {0}", why);
   const noReach = L(lang, 'nessuna menzione del periodo riporta la reach', 'no mention in the period carries reach');
   const noEng = L(lang, 'nessuna menzione del periodo riporta like, commenti o condivisioni',
     'no mention in the period carries likes, comments or shares');
@@ -439,7 +439,7 @@ export async function standardKpis(
       unit: 'index', base: cur.n,
       formula: L(lang, 'menzioni del giorno più alto / media giornaliera del periodo di confronto',
         'mentions on the highest day / daily average of the comparison period'),
-      note: peakIdx !== null ? (maxDay.day ? L(lang, `giorno di picco: ${maxDay.day}`, `peak day: ${maxDay.day}`) : undefined)
+      note: peakIdx !== null ? (maxDay.day ? pickf(lang, `giorno di picco: ${maxDay.day}`, "peak day: {0}", maxDay.day) : undefined)
         : nd(previousIncomplete
           ? L(lang, 'periodo di confronto incompleto', 'comparison period incomplete')
           : L(lang, 'nessuna menzione nel periodo di confronto', 'no mention in the comparison period')),
@@ -513,25 +513,19 @@ async function competitiveKpis(
   const union = await aggregate(projectId, current, or(...usable.map((e) => match(e.keywords))));
   const sumN = rows.reduce((s, r) => s + r.c.n, 0);
   if (sumN > union.n) {
-    notes.push(L(lang,
-      `${fmtNumber(sumN - union.n, 'it')} menzioni citano più di un’entità del set e contano per ciascuna: le quote (SOV, SOE) sono calcolate sulle citazioni.`,
-      `${fmtNumber(sumN - union.n, 'en')} mentions name more than one entity in the set and count for each: shares (SOV, SOE) are computed on citations.`));
+    notes.push(pickf(lang, `${fmtNumber(sumN - union.n, 'it')} menzioni citano più di un’entità del set e contano per ciascuna: le quote (SOV, SOE) sono calcolate sulle citazioni.`, "{0} mentions name more than one entity in the set and count for each: shares (SOV, SOE) are computed on citations.", fmtNumber(sumN - union.n, 'en')));
   }
 
   const thin = rows.filter((r) => r.c.positive + r.c.negative < MIN_NSS_BASE).map((r) => r.e.name);
   if (thin.length) {
-    notes.push(L(lang,
-      `NSS non mostrato per ${thin.join(', ')}: meno di ${MIN_NSS_BASE} menzioni positive o negative.`,
-      `NSS not shown for ${thin.join(', ')}: fewer than ${MIN_NSS_BASE} positive or negative mentions.`));
+    notes.push(pickf(lang, `NSS non mostrato per ${thin.join(', ')}: meno di ${MIN_NSS_BASE} menzioni positive o negative.`, "NSS not shown for {0}: fewer than {1} positive or negative mentions.", thin.join(', '), MIN_NSS_BASE));
   }
   const small = rows.filter((r) => {
     const b = r.c.positive + r.c.negative;
     return b >= MIN_NSS_BASE && b < SMALL_SAMPLE;
   });
   if (small.length) {
-    notes.push(L(lang,
-      `NSS su campione limitato (meno di ${SMALL_SAMPLE} menzioni con sentiment): ${small.map((r) => `${r.e.name} ${r.c.positive + r.c.negative}`).join(', ')}.`,
-      `NSS on a limited sample (fewer than ${SMALL_SAMPLE} mentions with sentiment): ${small.map((r) => `${r.e.name} ${r.c.positive + r.c.negative}`).join(', ')}.`));
+    notes.push(pickf(lang, `NSS su campione limitato (meno di ${SMALL_SAMPLE} menzioni con sentiment): ${small.map((r) => `${r.e.name} ${r.c.positive + r.c.negative}`).join(', ')}.`, "NSS on a limited sample (fewer than {0} mentions with sentiment): {1}.", SMALL_SAMPLE, small.map((r) => `${r.e.name} ${r.c.positive + r.c.negative}`).join(', ')));
   }
 
   const totN = sumN;
@@ -568,7 +562,7 @@ async function competitiveKpis(
  * dei report chiedono "1.234,5".
  */
 export function fmtNumber(v: number, lang: Lang, digits = 0): string {
-  return v.toLocaleString(lang === 'it' ? 'it-IT' : 'en-US', {
+  return v.toLocaleString(lang === 'it' ? 'it-IT' : lang === 'hu' ? 'hu-HU' : 'en-US', {
     minimumFractionDigits: digits, maximumFractionDigits: digits,
     useGrouping: 'always',
   } as Intl.NumberFormatOptions);

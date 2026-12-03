@@ -1,3 +1,5 @@
+import { pickf } from './tr';
+import { pick } from '@/lib/tr';
 import { sourceLabel } from '@/lib/source-label';
 import { formatDelta, formatKpi, formatPct, fmtNumber, type Lang, type StandardKpis } from '@/lib/kpi-standard';
 import type { Reliability, Verdict } from '@/lib/data-reliability';
@@ -10,7 +12,7 @@ import type { Reliability, Verdict } from '@/lib/data-reliability';
 // dettaglio che un lettore attento nota, e da lì smette di fidarsi degli altri.
 // ---------------------------------------------------------------------------
 
-const L = (lang: Lang, it: string, en: string) => (lang === 'it' ? it : en);
+const L = (lang: Lang, it: string, en: string) => pick(lang, it, en);
 
 export type Grid = { headers: string[]; rows: string[][] };
 
@@ -33,9 +35,7 @@ export function overallLabel(r: Reliability, lang: Lang): string {
 
 export function periodLine(k: StandardKpis): string {
   const d = (x: Date) => x.toISOString().slice(0, 10);
-  return L(k.lang,
-    `Periodo ${d(k.current.from)} → ${d(k.current.to)}, confronto ${d(k.previous.from)} → ${d(k.previous.to)} (Europe/Rome). Reach potenziale, sentiment automatico. n.d. = dato non disponibile.`,
-    `Period ${d(k.current.from)} → ${d(k.current.to)}, compared with ${d(k.previous.from)} → ${d(k.previous.to)} (Europe/Rome). Potential reach, automatic sentiment. n/a = not available.`);
+  return pickf(k.lang, `Periodo ${d(k.current.from)} → ${d(k.current.to)}, confronto ${d(k.previous.from)} → ${d(k.previous.to)} (Europe/Rome). Reach potenziale, sentiment automatico. n.d. = dato non disponibile.`, "Period {0} → {1}, compared with {2} → {3} (Europe/Rome). Potential reach, automatic sentiment. n/a = not available.", d(k.current.from), d(k.current.to), d(k.previous.from), d(k.previous.to));
 }
 
 /** KPI | Valore | Prec. | Δ | Δ% | Affidabilità | Formula e note. */
@@ -106,9 +106,9 @@ export function peaksLine(k: StandardKpis): string {
   if (!k.peaks.length) return '';
   const peaks = k.peaks.map((p) => `${p.day} (${fmtNumber(p.value, lang)}${p.index !== null ? `, ${formatKpi(p.index, 'index', lang)}` : ''})`).join(', ');
   const anom = k.anomalies.length
-    ? L(lang, ` Oltre 2σ: ${k.anomalies.map((a) => a.day).join(', ')}.`, ` Beyond 2σ: ${k.anomalies.map((a) => a.day).join(', ')}.`)
+    ? pickf(lang, ` Oltre 2σ: ${k.anomalies.map((a) => a.day).join(', ')}.`, " Beyond 2σ: {0}.", k.anomalies.map((a) => a.day).join(', '))
     : L(lang, ' Nessun giorno oltre 2σ.', ' No day beyond 2σ.');
-  return L(lang, `Giorni di picco: ${peaks}.`, `Peak days: ${peaks}.`) + anom;
+  return pickf(lang, `Giorni di picco: ${peaks}.`, "Peak days: {0}.", peaks) + anom;
 }
 
 /** Osservazione | Evidenza | Perché conta | Confidenza | Verifica. */

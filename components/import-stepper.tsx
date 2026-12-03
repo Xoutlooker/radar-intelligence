@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import { Archive, LineChart, Brain, ShieldCheck, Rocket, Check, Minus } from 'lucide-react';
 import type { Stage, StageId } from '@/lib/import-stages';
@@ -57,7 +58,7 @@ export function ImportStepper({ list }: { list: Stage[] }) {
               </span>
             </span>
             <span className={`text-[10px] leading-snug ${current ? 'text-slate-400' : 'text-slate-600'}`}>
-              {done && s.outcome ? s.outcome : skipped ? 'a disposizione, se serve' : s.does}
+              {done && s.outcome ? s.outcome : skipped ? tr("a disposizione, se serve") : s.does}
             </span>
           </li>
         );

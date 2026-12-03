@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useState } from 'react';
 import { FileUp, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
@@ -60,16 +61,16 @@ export function PrintUpload({ projectId, projectName, outlets, initial }: {
   return (
     <div className="space-y-6">
       <section className="rounded-xl border border-[var(--border)] bg-white/[0.02] p-5">
-        <p className="mb-4 text-xs text-slate-400">Projekt: <span className="text-slate-200">{projectName}</span></p>
+        <p className="mb-4 text-xs text-slate-400">{tr("Projekt:")} <span className="text-slate-200">{projectName}</span></p>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="text-xs text-slate-400">
-            A lap neve
+            {tr("A lap neve")}
             <input list="print-outlets" value={outlet} onChange={(e) => setOutlet(e.target.value)}
-              className={`${inputCls} mt-1`} placeholder="pl. Népszava" />
+              className={`${inputCls} mt-1`} placeholder={tr("pl. Népszava")} />
             <datalist id="print-outlets">{outlets.map((o) => <option key={o} value={o} />)}</datalist>
           </label>
           <label className="text-xs text-slate-400">
-            Megjelenés napja
+            {tr("Megjelenés napja")}
             <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} className={`${inputCls} mt-1`} />
           </label>
         </div>
@@ -77,24 +78,24 @@ export function PrintUpload({ projectId, projectName, outlets, initial }: {
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border)] px-4 py-8 text-center hover:border-sky-500/60">
           <FileUp className="size-6 text-sky-400" />
           <span className="text-sm text-slate-300">
-            {files.length ? files.map((f) => f.name).join(', ') : 'Válaszd ki vagy húzd ide az e-lap PDF-jét (több is lehet)'}
+            {files.length ? files.map((f) => f.name).join(', ') : tr("Válaszd ki vagy húzd ide az e-lap PDF-jét (több is lehet)")}
           </span>
-          <span className="text-[11px] text-slate-500">Egy feltöltésben egy lap egy napi száma, vagy ugyanazon lap több része</span>
+          <span className="text-[11px] text-slate-500">{tr("Egy feltöltésben egy lap egy napi száma, vagy ugyanazon lap több része")}</span>
           <input type="file" accept="application/pdf,.pdf" multiple className="hidden" disabled={busy}
             onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
         </label>
 
         <label className="mt-4 flex items-center gap-2 text-xs text-slate-400">
           <input type="checkbox" checked={matchAll} onChange={(e) => setMatchAll(e.target.checked)} />
-          A lap minden cikkét vegye fel, ne csak a projekt kulcsszavaira illeszkedőket
+          {tr("A lap minden cikkét vegye fel, ne csak a projekt kulcsszavaira illeszkedőket")}
         </label>
 
         <div className="mt-4 flex items-center gap-3">
           <button onClick={upload} disabled={busy || !outlet.trim() || files.length === 0}
             className="rounded-lg bg-sky-500/90 px-5 py-2 text-sm font-medium text-slate-950 transition hover:bg-sky-400 disabled:opacity-40">
-            {busy ? 'Feldolgozás…' : 'Feltöltés és feldolgozás'}
+            {busy ? tr("Feldolgozás…") : tr("Feltöltés és feldolgozás")}
           </button>
-          {!outlet.trim() && files.length > 0 && <span className="text-xs text-amber-400">Add meg a lap nevét</span>}
+          {!outlet.trim() && files.length > 0 && <span className="text-xs text-amber-400">{tr("Add meg a lap nevét")}</span>}
         </div>
 
         {rows.length > 0 && (
@@ -118,17 +119,17 @@ export function PrintUpload({ projectId, projectName, outlets, initial }: {
       </section>
 
       <section>
-        <h2 className="mb-2 text-sm font-semibold text-slate-300">Eddigi feltöltések</h2>
+        <h2 className="mb-2 text-sm font-semibold text-slate-300">{tr("Eddigi feltöltések")}</h2>
         {history.length === 0
-          ? <p className="text-xs text-slate-500">Még nem töltöttél fel e-lapot ebbe a projektbe.</p>
+          ? <p className="text-xs text-slate-500">{tr("Még nem töltöttél fel e-lapot ebbe a projektbe.")}</p>
           : (
             <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
               <table className="w-full text-left text-xs">
                 <thead className="text-slate-500">
                   <tr>
-                    <th className="px-3 py-2">Lap</th><th className="px-3 py-2">Szám</th><th className="px-3 py-2">Fájl</th>
-                    <th className="px-3 py-2 text-right">Oldal</th><th className="px-3 py-2 text-right">Cikk</th>
-                    <th className="px-3 py-2 text-right">Releváns</th><th className="px-3 py-2 text-right">Új</th>
+                    <th className="px-3 py-2">{tr("Lap")}</th><th className="px-3 py-2">{tr("Szám")}</th><th className="px-3 py-2">{tr("Fájl")}</th>
+                    <th className="px-3 py-2 text-right">{tr("Oldal")}</th><th className="px-3 py-2 text-right">{tr("Cikk")}</th>
+                    <th className="px-3 py-2 text-right">{tr("Releváns")}</th><th className="px-3 py-2 text-right">Új</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -137,7 +138,7 @@ export function PrintUpload({ projectId, projectName, outlets, initial }: {
                       <td className="px-3 py-2">{h.outlet}</td>
                       <td className="px-3 py-2">{h.date}</td>
                       <td className="px-3 py-2 text-slate-400">{h.fileName}</td>
-                      <td className="px-3 py-2 text-right">{h.pages}{h.scanned.length ? <span className="text-amber-400"> ({h.scanned.length} szkennelt)</span> : null}</td>
+                      <td className="px-3 py-2 text-right">{h.pages}{h.scanned.length ? <span className="text-amber-400"> ({h.scanned.length} {tr("szkennelt)")}</span> : null}</td>
                       <td className="px-3 py-2 text-right">{h.articles}</td>
                       <td className="px-3 py-2 text-right">{h.matched}</td>
                       <td className="px-3 py-2 text-right">{h.inserted}</td>
@@ -153,11 +154,11 @@ export function PrintUpload({ projectId, projectName, outlets, initial }: {
 }
 
 function summary(r: Upload): string {
-  const parts = [`${r.pages} oldal, ${r.articles} cikk, ebből ${r.matched} releváns, ${r.inserted} új említés`];
-  if (r.matched > r.inserted) parts.push(`${r.matched - r.inserted} már korábban bekerült`);
+  const parts = [trf("{0} oldal, {1} cikk, ebből {2} releváns, {3} új említés", r.pages, r.articles, r.matched, r.inserted)];
+  if (r.matched > r.inserted) parts.push(trf("{0} már korábban bekerült", r.matched - r.inserted));
   if (r.scanned.length) {
     const list = r.scanned.slice(0, 10).join(', ') + (r.scanned.length > 10 ? '…' : '');
-    parts.push(`szövegréteg nélküli (szkennelt) oldalak: ${list} — ezeket nem tudta kiolvasni`);
+    parts.push(trf("szövegréteg nélküli (szkennelt) oldalak: {0} — ezeket nem tudta kiolvasni", list));
   }
   if (r.articles === 0 && !r.scanned.length) parts.push('nem talált olvasható szöveget');
   return parts.join('; ');

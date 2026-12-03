@@ -1,15 +1,16 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { UserCog, Users, Database, Wallet, Scale } from 'lucide-react';
 
 const TABS = [
-  { href: '/impostazioni/account', label: 'My account', icon: UserCog, adminOnly: false },
-  { href: '/impostazioni/team', label: 'Team', icon: Users, adminOnly: true },
-  { href: '/impostazioni/fonti', label: 'Sources', icon: Database, adminOnly: false },
-  { href: '/impostazioni/budget', label: 'Budget', icon: Wallet, adminOnly: false },
-  { href: '/impostazioni/credits', label: 'Credits & Legal', icon: Scale, adminOnly: false },
+  { href: '/impostazioni/account', label: tr("My account"), icon: UserCog, adminOnly: false },
+  { href: '/impostazioni/team', label: tr("Team"), icon: Users, adminOnly: true },
+  { href: '/impostazioni/fonti', label: tr("Sources"), icon: Database, adminOnly: false },
+  { href: '/impostazioni/budget', label: tr("Budget"), icon: Wallet, adminOnly: false },
+  { href: '/impostazioni/credits', label: tr("Credits & Legal"), icon: Scale, adminOnly: false },
 ] as const;
 
 export function SettingsTabs({ isAdmin }: { isAdmin: boolean }) {

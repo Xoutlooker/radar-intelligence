@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { getCurrentProject, listeningData } from '@/lib/data';
@@ -25,7 +26,7 @@ function buildQS(params: Record<string, string | number | undefined>) {
   return s ? `?${s}` : '';
 }
 
-export const metadata = { title: 'Listening' };
+export const metadata = { title: tr("Listening") };
 
 export default async function ListeningPage({ searchParams }: {
   searchParams: Promise<Record<string, string | undefined>>;
@@ -81,8 +82,7 @@ export default async function ListeningPage({ searchParams }: {
         {semanticTerms && (
           <span className="flex items-center gap-1 rounded-full bg-violet-500/15 px-2.5 py-1 text-violet-300"
             title={semanticTerms.join(', ')}>
-            ✨ semantic search: {semanticTerms.length} terms
-          </span>
+            {tr("✨ semantic search:")} {semanticTerms.length} {tr("terms")}</span>
         )}
 
         <FilterGroup label={t('ui.kind', 'Type')} items={[
@@ -90,7 +90,7 @@ export default async function ListeningPage({ searchParams }: {
           { value: 'post', label: t('ui.posts', 'posts') },
         ]} param="tipo" current={current} />
         {planQueries.length > 0 && (
-          <FilterGroup label="Query" items={planQueries.map((q) => ({ value: q.id, label: q.name }))}
+          <FilterGroup label={tr("Query")} items={planQueries.map((q) => ({ value: q.id, label: q.name }))}
             param="query" current={current} />
         )}
         <FilterGroup label={t('ui.source', 'Source')} items={sources.map((s) => ({ value: s.id, label: sourceLabel(s.id) }))}
@@ -109,7 +109,7 @@ export default async function ListeningPage({ searchParams }: {
         {sp.fonte && sources.some((s) => s.id === sp.fonte) && (
           <Link href={`/source/${sp.fonte}`}
             className="flex items-center gap-1 rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 font-semibold text-sky-300 transition hover:bg-sky-500/25"
-            title={`Full channel analysis of ${sourceLabel(sp.fonte)}: volume, sentiment, topics and authors compared with the whole project`}>
+            title={trf("Full channel analysis of {0}: volume, sentiment, topics and authors compared with the whole project", sourceLabel(sp.fonte))}>
             {/* Il nome va preso dal vocabolario, non dal catalogo dei connettori:
                 una fonte arrivata da un foglio Excel non ha una voce lì, e
                 leggerla faceva cadere l'intera pagina. */}
@@ -118,17 +118,17 @@ export default async function ListeningPage({ searchParams }: {
         )}
         {sp.autore && (
           <span className="flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-1 text-sky-300">
-            author: {sp.autore}
+            {tr("author: ")}{sp.autore}
           </span>
         )}
         {sp.ids && (
           <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-amber-300">
-            a specific set of {filters.ids?.length ?? 0} posts (from a narrative)
+            {tr("a specific set of")} {filters.ids?.length ?? 0} {tr("posts (from a narrative)")}
           </span>
         )}
         {sp.autori && (
           <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-amber-300">
-            posts from {filters.authors?.length ?? 0} accounts (from a narrative)
+            {tr("posts from")} {filters.authors?.length ?? 0} {tr("accounts (from a narrative)")}
           </span>
         )}
 
@@ -145,14 +145,13 @@ export default async function ListeningPage({ searchParams }: {
       {coverage.articles > 0 && (
         <p className="mb-3 text-xs leading-relaxed text-slate-500">
           <span className="text-slate-400">
-            {fmtNum(coverage.withText)} of {fmtNum(coverage.articles)} articles can be read in full here.
+            {fmtNum(coverage.withText)} {tr("of ")}{fmtNum(coverage.articles)} {tr("articles can be read in full here.")}
           </span>
           {coverage.opaque > 0 && (
-            <> {fmtNum(coverage.opaque)} come from Google News, whose links do not lead to the publisher,
-              so their text cannot be retrieved — add that outlet’s RSS feed in Projects to get the full pieces.</>
+            <> {fmtNum(coverage.opaque)} {tr("come from Google News, whose links do not lead to the publisher, so their text cannot be retrieved — add that outlet’s RSS feed in Projects to get the full pieces.")}</>
           )}
           {coverage.withText === 0 && coverage.opaque < coverage.articles && (
-            <> Extraction runs with the daily cycle: press “Refresh now” to fetch them straight away.</>
+            <> {tr("Extraction runs with the daily cycle: press “Refresh now” to fetch them straight away.")}</>
           )}
         </p>
       )}

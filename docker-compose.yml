@@ -32,6 +32,8 @@ services:
       DATABASE_URL: postgresql://radar:${POSTGRES_PASSWORD:-radar}@db:5432/radar
       DATABASE_DRIVER: pg
       TZ: ${RADAR_TZ:-Europe/Budapest}
+      # A felület nyelve: hu = magyar (alapértelmezés ebben a változatban), en = angol.
+      RADAR_UI_LANG: ${RADAR_UI_LANG:-hu}
     ports:
       - "${RADAR_PORT:-3000}:3000"
     depends_on:

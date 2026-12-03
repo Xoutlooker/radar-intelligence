@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf, uiLocale } from '@/lib/tr';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -83,7 +84,7 @@ export function Sidebar({ projects, currentId, lastIngest, alertCount = 0, peopl
 
       {/* Header mobile/tablet (sotto lg) */}
       <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-[var(--border)] bg-[#0c1226]/95 px-4 py-2.5 backdrop-blur lg:hidden">
-        <button onClick={() => setOpen(true)} aria-label="Open menu"
+        <button onClick={() => setOpen(true)} aria-label={tr("Open menu")}
           className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10">
           <Menu className="size-5" />
         </button>
@@ -101,7 +102,7 @@ export function Sidebar({ projects, currentId, lastIngest, alertCount = 0, peopl
           <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col gap-4 overflow-y-auto bg-[#0c1226] px-3 py-4 shadow-2xl">
             <div className="flex items-center gap-2 px-2">
               <Brand />
-              <button onClick={() => setOpen(false)} aria-label="Close menu"
+              <button onClick={() => setOpen(false)} aria-label={tr("Close menu")}
                 className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-white/10">
                 <X className="size-5" />
               </button>
@@ -214,7 +215,7 @@ function NavLinks({ pathname, alertCount = 0, peopleCount = 0, t, onNavigate }: 
                 numero, un progetto che ne contiene quindici sembra non averne
                 nessuna — e la pagina non la cerca più nessuno. */}
             {href === '/measures' && peopleCount > 0 && (
-              <span title={`${peopleCount} persone in questo progetto`}
+              <span title={trf("{0} persone in questo progetto", peopleCount)}
                 className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-white/10 px-1.5 text-[11px] font-semibold text-slate-300">
                 {peopleCount}
               </span>
@@ -237,8 +238,8 @@ function FooterBlock({ lastIngest }: { lastIngest: string | null }) {
       <RefreshButton />
       <p className="px-1 text-[11px] leading-4 text-slate-500">
         {lastIngest
-          ? `Last update: ${new Date(lastIngest).toLocaleString('en-US', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
-          : 'No data collected yet'}
+          ? trf("Last update: {0}", new Date(lastIngest).toLocaleString(uiLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))
+          : tr("No data collected yet")}
       </p>
     </div>
   );

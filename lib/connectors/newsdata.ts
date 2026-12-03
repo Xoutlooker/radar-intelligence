@@ -1,3 +1,4 @@
+import { tr } from '../tr';
 import type { Connector, ListeningQuery, RawMention } from './types';
 import { stripHtml, truncate } from './util';
 import { cfg } from '@/lib/connector-config';
@@ -127,10 +128,10 @@ export function toMention(a: Article): RawMention | null {
 
 export const newsdata: Connector = {
   id: 'newsdata',
-  label: 'NewsData.io',
+  label: tr("NewsData.io"),
   tier: 'freekey',
   enabled: () => Boolean(cfg('NEWSDATA_API_KEY')),
-  disabledReason: 'Missing NEWSDATA_API_KEY (free at newsdata.io/register)',
+  disabledReason: tr("Missing NEWSDATA_API_KEY (free at newsdata.io/register)"),
   async fetchMentions(q) {
     const key = cfg('NEWSDATA_API_KEY');
     if (!key) return [];

@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -24,13 +25,13 @@ type Edition = {
 };
 
 const CADENCES: { key: string; label: string; note: string }[] = [
-  { key: 'daily', label: 'Giornaliero', note: 'tesi riusata' },
-  { key: 'weekly', label: 'Settimanale', note: 'tesi riusata' },
-  { key: 'biweekly', label: 'Quindicinale', note: 'tesi riusata' },
-  { key: 'monthly', label: 'Mensile', note: 'tesi nuova' },
-  { key: 'quarterly', label: 'Trimestrale', note: 'tesi nuova' },
-  { key: 'semiannual', label: 'Semestrale', note: 'tesi nuova' },
-  { key: 'annual', label: 'Annuale', note: 'tesi nuova' },
+  { key: 'daily', label: tr("Giornaliero"), note: tr("tesi riusata") },
+  { key: 'weekly', label: tr("Settimanale"), note: tr("tesi riusata") },
+  { key: 'biweekly', label: tr("Quindicinale"), note: tr("tesi riusata") },
+  { key: 'monthly', label: tr("Mensile"), note: tr("tesi nuova") },
+  { key: 'quarterly', label: tr("Trimestrale"), note: tr("tesi nuova") },
+  { key: 'semiannual', label: tr("Semestrale"), note: tr("tesi nuova") },
+  { key: 'annual', label: tr("Annuale"), note: tr("tesi nuova") },
 ];
 const LABEL = new Map(CADENCES.map((c) => [c.key, c.label]));
 
@@ -61,7 +62,7 @@ export function PeriodicReports() {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cadences: next }),
     });
-    if (!res.ok) { setMsg({ kind: 'warn', text: 'Cadenza non salvata' }); load(); }
+    if (!res.ok) { setMsg({ kind: 'warn', text: tr("Cadenza non salvata") }); load(); }
   };
 
   const generate = async (cadence: string) => {
@@ -77,8 +78,8 @@ export function PeriodicReports() {
       setMsg({
         kind: 'ok',
         text: p.povGeneratedAt
-          ? `Edizione ${LABEL.get(cadence)?.toLowerCase()} pronta: ${d.pages} pagine, tesi ${p.povReused ? 'riusata' : 'generata ora'} su ${p.povWindowDays} giorni.`
-          : `Edizione ${LABEL.get(cadence)?.toLowerCase()} pronta: ${d.pages} pagine, ma nessuna tesi era disponibile — genera un Point of View e rigenera l'edizione.`,
+          ? trf("Edizione {0} pronta: {1} pagine, tesi {2} su {3} giorni.", LABEL.get(cadence)?.toLowerCase(), d.pages, p.povReused ? tr('riusata') : tr('generata ora'), p.povWindowDays)
+          : trf("Edizione {0} pronta: {1} pagine, ma nessuna tesi era disponibile — genera un Point of View e rigenera l'edizione.", LABEL.get(cadence)?.toLowerCase(), d.pages),
       });
       load();
     } catch (e) {
@@ -95,36 +96,32 @@ export function PeriodicReports() {
     <div className="flex flex-col gap-4">
       <section className="panel px-5 py-4">
         <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-slate-200">
-          <CalendarClock className="size-4 text-sky-400" /> Genera un&rsquo;edizione
+          <CalendarClock className="size-4 text-sky-400" /> {tr("Genera un’edizione")}
         </h2>
         <p className="mb-3 text-[11px] text-slate-600">
-          Unisce i numeri del periodo, il brief e la tesi. Le cadenze brevi riusano il Point of View corrente
-          invece di riscriverlo — dal mensile in su ne viene generato uno nuovo sulla finestra giusta.
-          In entrambi i casi il documento dichiara sempre da dove viene la tesi.
+          {tr("Unisce i numeri del periodo, il brief e la tesi. Le cadenze brevi riusano il Point of View corrente invece di riscriverlo — dal mensile in su ne viene generato uno nuovo sulla finestra giusta. In entrambi i casi il documento dichiara sempre da dove viene la tesi.")}
         </p>
         <div className="flex flex-wrap gap-2">
           {CADENCES.map((c) => (
             <div key={c.key}
               className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 ${active.includes(c.key)
                 ? 'border-sky-500/40 bg-sky-500/[0.07]' : 'border-[var(--border)]'}`}>
-              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-300" title="Esce da solo a questa cadenza">
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-300" title={tr("Esce da solo a questa cadenza")}>
                 <input type="checkbox" checked={active.includes(c.key)} onChange={() => toggle(c.key)}
                   className="size-3.5 accent-sky-500" />
                 {c.label}
               </label>
               <span className="text-[10px] text-slate-600">{c.note}</span>
               <button onClick={() => generate(c.key)} disabled={!!busy}
-                title="Genera un'edizione adesso"
+                title={tr("Genera un'edizione adesso")}
                 className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] text-slate-400 hover:bg-white/5 disabled:opacity-40">
                 {busy === c.key ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
-                ora
-              </button>
+                {tr("ora")}</button>
             </div>
           ))}
         </div>
         <p className="mt-2 text-[11px] text-slate-600">
-          La spunta accende la cadenza: l&rsquo;edizione esce da sola ogni mattina, quando il periodo è trascorso.
-          &ldquo;Ora&rdquo; ne produce una subito senza toccare la programmazione.
+          {tr("La spunta accende la cadenza: l’edizione esce da sola ogni mattina, quando il periodo è trascorso. “Ora” ne produce una subito senza toccare la programmazione.")}
         </p>
       </section>
 
@@ -139,7 +136,7 @@ export function PeriodicReports() {
 
       {editions.length === 0 ? (
         <p className="panel px-5 py-8 text-center text-xs text-slate-600">
-          Nessuna edizione ancora. Generane una scegliendo una cadenza qui sopra.
+          {tr("Nessuna edizione ancora. Generane una scegliendo una cadenza qui sopra.")}
         </p>
       ) : (
         <div className="flex flex-col gap-2">
@@ -153,17 +150,17 @@ export function PeriodicReports() {
                 <p className="mt-0.5 flex items-start gap-1.5 text-[11px] text-slate-500">
                   <Info className="mt-0.5 size-3 shrink-0" />
                   {e.provenance?.povGeneratedAt
-                    ? `Tesi ${e.provenance.povReused ? 'riusata' : 'generata per questa edizione'}, scritta il `
-                      + `${new Date(e.provenance.povGeneratedAt).toLocaleDateString('it-IT')} su ${e.provenance.povWindowDays} giorni `
+                    ? trf("Tesi {0}, scritta il ", e.provenance.povReused ? 'riusata' : 'generata per questa edizione')
+                      + trf("{0} su {1} giorni ", new Date(e.provenance.povGeneratedAt).toLocaleDateString('it-IT'), e.provenance.povWindowDays)
                       + `e ${(e.provenance.povMentions ?? 0).toLocaleString('it-IT')} menzioni · `
-                      + `${e.provenance.periodMentions.toLocaleString('it-IT')} menzioni nel periodo`
-                    : 'Nessuna tesi disponibile al momento della generazione'}
+                      + trf("{0} menzioni nel periodo", e.provenance.periodMentions.toLocaleString('it-IT'))
+                    : tr("Nessuna tesi disponibile al momento della generazione")}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <a href={`/api/export/periodic?id=${e.id}`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200 hover:bg-emerald-500/20">
-                  <Download className="size-3.5" /> PDF
+                  <Download className="size-3.5" /> {tr("PDF")}
                 </a>
                 <button onClick={() => remove(e.id)}
                   className="rounded-lg border border-[var(--border)] p-1.5 text-slate-600 hover:bg-red-500/10 hover:text-red-300">

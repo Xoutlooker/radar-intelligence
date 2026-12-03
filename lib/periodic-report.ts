@@ -1,3 +1,4 @@
+import { tr, trf, uiLang } from '@/lib/tr';
 import { and, desc, eq, gte, lt, sql } from 'drizzle-orm';
 import { getDb, getMeta, setMeta } from '@/lib/db';
 import { mentions, periodicReports, projects } from '@/lib/db/schema';
@@ -33,13 +34,13 @@ export const CADENCES: {
   /** Finestra della tesi. null = riusa quella in cache, non generarne una nuova. */
   povDays: number | null;
 }[] = [
-  { key: 'daily', label: 'Giornaliero', days: 1, povDays: null },
-  { key: 'weekly', label: 'Settimanale', days: 7, povDays: null },
-  { key: 'biweekly', label: 'Quindicinale', days: 14, povDays: null },
-  { key: 'monthly', label: 'Mensile', days: 30, povDays: 30 },
-  { key: 'quarterly', label: 'Trimestrale', days: 90, povDays: 90 },
-  { key: 'semiannual', label: 'Semestrale', days: 180, povDays: 180 },
-  { key: 'annual', label: 'Annuale', days: 365, povDays: 365 },
+  { key: 'daily', label: tr("Giornaliero"), days: 1, povDays: null },
+  { key: 'weekly', label: tr("Settimanale"), days: 7, povDays: null },
+  { key: 'biweekly', label: tr("Quindicinale"), days: 14, povDays: null },
+  { key: 'monthly', label: tr("Mensile"), days: 30, povDays: 30 },
+  { key: 'quarterly', label: tr("Trimestrale"), days: 90, povDays: 90 },
+  { key: 'semiannual', label: tr("Semestrale"), days: 180, povDays: 180 },
+  { key: 'annual', label: tr("Annuale"), days: 365, povDays: 365 },
 ];
 
 export const CADENCE = new Map(CADENCES.map((c) => [c.key, c]));
@@ -67,7 +68,7 @@ export type PeriodicReport = {
 };
 
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
-const itDate = (s: string) => new Date(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+const itDate = (s: string) => new Date(s).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** I numeri del periodo, da SQL. Nessun modello li tocca. */
 async function periodStats(projectId: number, from: Date, to: Date) {
@@ -119,22 +120,22 @@ async function periodStats(projectId: number, from: Date, to: Date) {
 /** L'apertura del report: prosa deterministica, costruita sui numeri appena letti. */
 function periodSummary(stats: Awaited<ReturnType<typeof periodStats>>, from: string, to: string): string {
   const parts: string[] = [
-    `Dal ${itDate(from)} al ${itDate(to)} sono state raccolte ${stats.total.toLocaleString('it-IT')} menzioni`
+    trf("Dal {0} al {1} sono state raccolte {2} menzioni", itDate(from), itDate(to), stats.total.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'))
     + (stats.changePct === null
-      ? ' (non c\'è un periodo precedente con cui confrontarle)'
-      : `, ${stats.changePct >= 0 ? '+' : ''}${stats.changePct}% rispetto al periodo precedente, che ne aveva ${stats.prev.toLocaleString('it-IT')}`)
-    + `, da ${stats.sources} fonti e ${stats.authors.toLocaleString('it-IT')} autori distinti.`,
+      ? tr(' (non c\'è un periodo precedente con cui confrontarle)')
+      : trf(", {0}{1}% rispetto al periodo precedente, che ne aveva {2}", stats.changePct >= 0 ? '+' : '', stats.changePct, stats.prev.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')))
+    + trf(", da {0} fonti e {1} autori distinti.", stats.sources, stats.authors.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')),
   ];
   if (stats.sentiment !== null) {
-    const label = stats.sentiment > 0.15 ? 'orientato al positivo'
-      : stats.sentiment < -0.15 ? 'orientato al negativo' : 'sostanzialmente neutro';
-    parts.push(`Il sentiment medio del periodo è ${stats.sentiment.toFixed(2)} su una scala da -1 a +1: ${label}.`);
+    const label = stats.sentiment > 0.15 ? tr('orientato al positivo')
+      : stats.sentiment < -0.15 ? tr('orientato al negativo') : tr('sostanzialmente neutro');
+    parts.push(trf("Il sentiment medio del periodo è {0} su una scala da -1 a +1: {1}.", stats.sentiment.toFixed(2), label));
   }
   if (stats.peak) {
-    parts.push(`Il giorno più intenso è stato il ${itDate(stats.peak.day)}, con ${stats.peak.n.toLocaleString('it-IT')} menzioni.`);
+    parts.push(trf("Il giorno più intenso è stato il {0}, con {1} menzioni.", itDate(stats.peak.day), stats.peak.n.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')));
   }
   if (stats.topSources.length) {
-    parts.push(`Le fonti che hanno pesato di più: ${stats.topSources.map((s) => `${sourceLabel(s.source)} (${s.n.toLocaleString('it-IT')})`).join(', ')}.`);
+    parts.push(trf("Le fonti che hanno pesato di più: {0}.", stats.topSources.map((s) => `${sourceLabel(s.source)} (${s.n.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')})`).join(', ')));
   }
   return parts.join(' ');
 }
@@ -142,29 +143,28 @@ function periodSummary(stats: Awaited<ReturnType<typeof periodStats>>, from: str
 /** La nota di provenienza della tesi. È il requisito esplicito: mai omessa. */
 function provenanceNote(p: Provenance): string {
   if (!p.povGeneratedAt) {
-    return 'Nessuna tesi (Point of View) era disponibile al momento della generazione di questo report: '
-      + 'questo documento riporta quindi solo i numeri e i fatti del periodo. '
-      + `Periodo coperto: dal ${itDate(p.periodFrom)} al ${itDate(p.periodTo)}, ${p.periodMentions.toLocaleString('it-IT')} menzioni.`;
+    return tr('Nessuna tesi (Point of View) era disponibile al momento della generazione di questo report: questo documento riporta quindi solo i numeri e i fatti del periodo. ')
+      + trf("Periodo coperto: dal {0} al {1}, {2} menzioni.", itDate(p.periodFrom), itDate(p.periodTo), p.periodMentions.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'));
   }
-  const when = new Date(p.povGeneratedAt).toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' });
-  const age = p.povAgeDays === 0 ? 'oggi stesso'
-    : p.povAgeDays === 1 ? 'ieri' : `${p.povAgeDays} giorni fa`;
-  return `Provenienza della tesi — Point of View ${p.povReused ? 'riusato' : 'generato per questo report'} il ${when} (${age}), `
-    + `su una finestra di ${p.povWindowDays} giorni che conteneva ${(p.povMentions ?? 0).toLocaleString('it-IT')} menzioni `
-    + `da ${p.povSources ?? 0} fonti. `
+  const when = new Date(p.povGeneratedAt).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { dateStyle: 'long', timeStyle: 'short' });
+  const age = p.povAgeDays === 0 ? tr('oggi stesso')
+    : p.povAgeDays === 1 ? tr('ieri') : trf("{0} giorni fa", p.povAgeDays);
+  return trf("Provenienza della tesi — Point of View {0} il {1} ({2}), ", p.povReused ? tr('riusato') : tr('generato per questo report'), when, age)
+    + trf("su una finestra di {0} giorni che conteneva {1} menzioni ", p.povWindowDays, (p.povMentions ?? 0).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'))
+    + trf("da {0} fonti. ", p.povSources ?? 0)
     + (p.povReused
-      ? 'Non è stata rigenerata per questo periodo: la lettura di fondo è quella corrente, i numeri delle pagine precedenti sono invece quelli del periodo di questo report.'
-      : 'È stata scritta sui dati della finestra indicata, non su quelli dell\'intero archivio.')
-    + ` Il periodo coperto da questo report va dal ${itDate(p.periodFrom)} al ${itDate(p.periodTo)} e contiene ${p.periodMentions.toLocaleString('it-IT')} menzioni.`;
+      ? tr('Non è stata rigenerata per questo periodo: la lettura di fondo è quella corrente, i numeri delle pagine precedenti sono invece quelli del periodo di questo report.')
+      : tr('È stata scritta sui dati della finestra indicata, non su quelli dell\'intero archivio.'))
+    + trf(" Il periodo coperto da questo report va dal {0} al {1} e contiene {2} menzioni.", itDate(p.periodFrom), itDate(p.periodTo), p.periodMentions.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'));
 }
 
 /** Le sezioni che compongono un'edizione, nell'ordine. Quelle senza dati saltano. */
 const OUTLINE: { title: string; sections: SectionId[] }[] = [
-  { title: 'Il periodo in numeri', sections: ['kpi', 'kpiStandard', 'volume', 'sentiment', 'topics'] },
-  { title: 'Quanto reggono i numeri', sections: ['reliability'] },
-  { title: 'La tesi', sections: ['pov'] },
-  { title: 'I fatti del periodo', sections: ['brief', 'alerts', 'timeline'] },
-  { title: 'Il confronto', sections: ['benchmark', 'sov'] },
+  { title: tr("Il periodo in numeri"), sections: ['kpi', 'kpiStandard', 'volume', 'sentiment', 'topics'] },
+  { title: tr("Quanto reggono i numeri"), sections: ['reliability'] },
+  { title: tr("La tesi"), sections: ['pov'] },
+  { title: tr("I fatti del periodo"), sections: ['brief', 'alerts', 'timeline'] },
+  { title: tr("Il confronto"), sections: ['benchmark', 'sov'] },
 ];
 
 /**
@@ -229,14 +229,14 @@ export async function buildPeriodicReport(project: Project, cadence: Cadence): P
   const pages: ReportPage[] = [];
   for (const group of OUTLINE) {
     const sections = group.sections.filter((s) => SECTION_RENDERERS[s].has(withPov));
-    if (!sections.length && group.title !== 'La tesi') continue;
+    if (!sections.length && group.title !== tr('La tesi')) continue;
     const page: ReportPage = { title: group.title, blocks: [] };
-    if (group.title === 'Il periodo in numeri') {
+    if (group.title === tr('Il periodo in numeri')) {
       page.blocks.push({ type: 'text', text: periodSummary(stats, fmt(from), fmt(to)), role: 'intro' });
     }
     page.blocks.push(...sections.map((s) => ({ type: 'chart' as const, section: s })));
     // La provenienza chiude la pagina della tesi: sta accanto a ciò che qualifica.
-    if (group.title === 'La tesi') {
+    if (group.title === tr('La tesi')) {
       page.blocks.push({ type: 'text', text: provenanceNote(provenance), role: 'free' });
     }
     if (page.blocks.length) pages.push(page);

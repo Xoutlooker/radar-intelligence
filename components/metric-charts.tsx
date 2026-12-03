@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '@/lib/tr';
 
 import { useMemo, useState } from 'react';
 import {
@@ -55,7 +56,7 @@ function fold(series: Series[]): { kept: Series[]; folded: number } {
   const byDate = new Map<string, number>();
   for (const s of rest) for (const p of s.points) byDate.set(p.date, (byDate.get(p.date) ?? 0) + p.value);
   kept.push({
-    name: 'Altro',
+    name: tr("Altro"),
     points: [...byDate.entries()].sort((a, b) => a[0].localeCompare(b[0]))
       .map(([date, value]) => ({ date, value })),
   });
@@ -111,8 +112,7 @@ export function TrendChart({ series, title, hint }: {
         ) : undefined} />
       {spread >= 8 && !indexed && (
         <p className="mb-2 text-[11px] text-amber-300/80">
-          Le serie differiscono di {Math.round(spread)} volte: le più piccole risultano schiacciate.
-          Indicizzando a 100 si confrontano le crescite.
+          {tr("Le serie differiscono di")} {Math.round(spread)} {tr("volte: le più piccole risultano schiacciate. Indicizzando a 100 si confrontano le crescite.")}
         </p>
       )}
       <ResponsiveContainer width="100%" height={260}>
@@ -125,7 +125,7 @@ export function TrendChart({ series, title, hint }: {
           {kept.length > 1 && <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />}
           {kept.map((s, i) => (
             <Line key={s.name} type="monotone" dataKey={s.name} connectNulls
-              stroke={s.name === 'Altro' ? OVERFLOW_COLOR : entityColor(i)}
+              stroke={s.name === tr('Altro') ? OVERFLOW_COLOR : entityColor(i)}
               strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
           ))}
         </LineChart>
@@ -202,15 +202,15 @@ export function CustomPerformance({ rows, field }: {
   return (
     <section className="panel px-5 py-4">
       <Head title={field}
-        hint="Quanti contenuti per ciascuna voce e quanto rende in media: il volume da solo non dice se ha funzionato." />
+        hint={tr("Quanti contenuti per ciascuna voce e quanto rende in media: il volume da solo non dice se ha funzionato.")} />
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[10px] uppercase tracking-wide text-slate-600">
-              <th className="pb-1.5 pr-3">Voce</th>
-              <th className="pb-1.5 pr-3 text-right">Contenuti</th>
-              <th className="pb-1.5 pr-3 text-right">Engagement totale</th>
-              <th className="pb-1.5">Engagement medio</th>
+              <th className="pb-1.5 pr-3">{tr("Voce")}</th>
+              <th className="pb-1.5 pr-3 text-right">{tr("Contenuti")}</th>
+              <th className="pb-1.5 pr-3 text-right">{tr("Engagement totale")}</th>
+              <th className="pb-1.5">{tr("Engagement medio")}</th>
             </tr>
           </thead>
           <tbody>
@@ -251,7 +251,7 @@ function Head({ title, hint, folded, action, newId, latest }: {
         {newId && <NewBadge id={newId} latest={latest} />}
         {folded ? (
           <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-slate-500">
-            {folded} serie minori raccolte in &ldquo;Altro&rdquo;
+            {folded} {tr("serie minori raccolte in “Altro”")}
           </span>
         ) : null}
         {action && <span className="ml-auto">{action}</span>}
@@ -265,7 +265,7 @@ function Empty({ title }: { title: string }) {
   return (
     <section className="panel px-5 py-6">
       <h3 className="text-sm font-semibold text-slate-300">{title}</h3>
-      <p className="mt-1 text-xs text-slate-600">Nessun dato per questa vista nel progetto corrente.</p>
+      <p className="mt-1 text-xs text-slate-600">{tr("Nessun dato per questa vista nel progetto corrente.")}</p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 // ---------------------------------------------------------------------------
 // Provider-agnostic AI engine. Radar can run on Anthropic (Claude), OpenAI,
 // xAI (Grok) or Azure OpenAI (Microsoft Foundry) — the last one for companies
@@ -39,7 +40,7 @@ export type AiProviderDef = {
 export const AI_PROVIDERS: Record<AiProviderId, AiProviderDef> = {
   anthropic: {
     id: 'anthropic',
-    label: 'Claude (Anthropic)',
+    label: tr("Claude (Anthropic)"),
     keyEnv: 'ANTHROPIC_API_KEY',
     models: { fast: 'claude-haiku-4-5', smart: 'claude-sonnet-4-6' },
     prices: {
@@ -52,7 +53,7 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderDef> = {
   },
   openai: {
     id: 'openai',
-    label: 'OpenAI',
+    label: tr("OpenAI"),
     keyEnv: 'OPENAI_API_KEY',
     endpoint: 'https://api.openai.com/v1/chat/completions',
     maxTokensField: 'max_completion_tokens',
@@ -68,7 +69,7 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderDef> = {
   },
   grok: {
     id: 'grok',
-    label: 'Grok (xAI)',
+    label: tr("Grok (xAI)"),
     keyEnv: 'XAI_API_KEY',
     endpoint: 'https://api.x.ai/v1/chat/completions',
     maxTokensField: 'max_tokens',
@@ -81,7 +82,7 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderDef> = {
   },
   azure: {
     id: 'azure',
-    label: 'Azure OpenAI (Microsoft)',
+    label: tr("Azure OpenAI (Microsoft)"),
     keyEnv: 'AZURE_OPENAI_API_KEY',
     endpointEnv: 'AZURE_OPENAI_ENDPOINT',
     authHeader: 'api-key',
