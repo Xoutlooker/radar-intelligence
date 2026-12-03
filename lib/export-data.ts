@@ -1,3 +1,4 @@
+import { tr, uiLang } from '@/lib/tr';
 import { and, desc, eq, gte } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { mentions } from '@/lib/db/schema';
@@ -91,8 +92,9 @@ export async function collectExportData(project: Project, days = 30) {
   // I KPI standard e il loro giudizio di affidabilità, sulla stessa finestra
   // dell'export: sono SQL, non costano niente. La lingua è quella dei contenuti,
   // perché note e rilievi sono testo che finisce nel documento.
-  // Le etichette dei KPI esistono in italiano e inglese: le altre lingue usano l'inglese.
-  const lang = (await getContentLocale()) === 'it' ? 'it' as const : 'en' as const;
+  // Le etichette dei KPI esistono in italiano e inglese; magyarul a fordítóréteg adja őket.
+  const cl = await getContentLocale();
+  const lang = cl === 'it' ? 'it' as const : cl === 'hu' || uiLang() === 'hu' ? 'hu' as const : 'en' as const;
   const standard = await standardKpis(project.id, days, lang);
   const reliability = await assessReliability(project.id, standard);
 
@@ -100,6 +102,25 @@ export async function collectExportData(project: Project, days = 30) {
 }
 
 export type ExportData = Awaited<ReturnType<typeof collectExportData>>;
+
+/**
+ * Az adatban tárolt szó (hangnem, álláspont, kvadráns, válságszint, érzelem) a felület nyelvén.
+ * Angol felületen a tárolt érték marad, ahogy eddig.
+ */
+export function sentimentWord(s: string | null | undefined): string {
+  if (!s) return '';
+  if (uiLang() !== 'hu') return s;
+  const m: Record<string, string> = {
+    positive: tr('positive'), negative: tr('negative'), neutral: tr('neutral'), polarizing: tr('polarizing'),
+    positiva: tr('positive'), negativa: tr('negative'), neutra: tr('neutral'), polarizzante: tr('polarizing'),
+    mixed: tr('mixed'), analyzing: tr('analyzing'), awaiting: tr('awaiting'),
+    'Rising stars': tr('Rising stars'), Emerging: tr('Emerging'), Steady: tr('Steady'), Declining: tr('Declining'),
+    Excellent: tr('Excellent'), Good: tr('Good'), Fair: tr('Fair'), 'At risk': tr('At risk'),
+    Critical: tr('Critical'), Elevated: tr('Elevated'), Watch: tr('Watch'), Calm: tr('Calm'),
+    joy: tr('joy'), trust: tr('trust'), fear: tr('fear'), anger: tr('anger'), sadness: tr('sadness'), surprise: tr('surprise'),
+  };
+  return m[s] ?? s;
+}
 
 export function sourceLabel(id: string): string {
   return SOURCE_META[id]?.label ?? id;

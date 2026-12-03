@@ -1,3 +1,4 @@
+import { uiLang } from '@/lib/tr';
 // ---------------------------------------------------------------------------
 // I codici dei paesi.
 //
@@ -64,7 +65,19 @@ export const A2_NAME: Record<string, string> = {
   eh: 'Western Sahara', ye: 'Yemen', zm: 'Zambia', zw: 'Zimbabwe',
 };
 
-export const countryName = (a2: string): string => A2_NAME[a2] ?? a2.toUpperCase();
+let huNames: Intl.DisplayNames | null | undefined;
+/** Az ország neve a felület nyelvén (magyarul az Intl adja, angolul a fenti tábla). */
+export const countryName = (a2: string): string => {
+  if (uiLang() === 'hu') {
+    if (huNames === undefined) {
+      try { huNames = new Intl.DisplayNames(['hu'], { type: 'region' }); } catch { huNames = null; }
+    }
+    if (huNames && A2_NAME[a2]) {
+      try { return huNames.of(a2.toUpperCase()) ?? A2_NAME[a2]; } catch { /* ismeretlen kód */ }
+    }
+  }
+  return A2_NAME[a2] ?? a2.toUpperCase();
+};
 
 /** La bandiera, dai due caratteri del codice: nessuna tabella da mantenere. */
 export function countryFlag(a2: string): string {

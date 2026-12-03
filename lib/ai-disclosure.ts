@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 // ---------------------------------------------------------------------------
 // Informativa AI Act — Regolamento (UE) 2024/1689, art. 50.
 //
@@ -19,25 +20,21 @@
 // ---------------------------------------------------------------------------
 
 /** Riga breve: piè di pagina di ogni pagina/slide/foglio. */
-export const AI_DISCLOSURE_SHORT =
+export const AI_DISCLOSURE_SHORT = tr(
   // 2024/1689 è il numero dell'atto (anno di adozione), non la data
   // dell'obbligo: l'art. 50 è applicabile dal 2 agosto 2026. Le due date
   // convivono nella riga apposta, perché insieme sono meno ambigue.
-  'Realizzato con il supporto dell’intelligenza artificiale — Reg. (UE) 2024/1689 (AI Act), '
-  + 'art. 50, applicabile dal 2 agosto 2026';
+  'Realizzato con il supporto dell’intelligenza artificiale — Reg. (UE) 2024/1689 (AI Act), art. 50, applicabile dal 2 agosto 2026',
+);
 
 /** Nota estesa: pagina delle note, foglio "Note", metadati. */
-export const AI_DISCLOSURE_LONG =
-  'Realizzato con il supporto dell’intelligenza artificiale. Questo documento contiene testi '
-  + 'generati automaticamente da sistemi di IA generativa (sintesi, commenti, Point of View, brief, '
-  + 'classificazioni di sentiment e temi). I valori numerici e le classifiche derivano da '
-  + 'interrogazioni dirette sull’archivio del progetto, non dal modello. '
-  + 'Informativa resa ai sensi dell’art. 50 del Regolamento (UE) 2024/1689 (AI Act), '
-  + 'applicabile dal 2 agosto 2026.';
+export const AI_DISCLOSURE_LONG = tr(
+  'Realizzato con il supporto dell’intelligenza artificiale. Questo documento contiene testi generati automaticamente da sistemi di IA generativa (sintesi, commenti, Point of View, brief, classificazioni di sentiment e temi). I valori numerici e le classifiche derivano da interrogazioni dirette sull’archivio del progetto, non dal modello. Informativa resa ai sensi dell’art. 50 del Regolamento (UE) 2024/1689 (AI Act), applicabile dal 2 agosto 2026.',
+);
 
 /** Marcatura leggibile da una macchina: metadati del file. */
 export const AI_DISCLOSURE_META = {
-  subject: 'Contenuto generato con il supporto dell’intelligenza artificiale (AI-generated content)',
-  keywords: 'AI-generated, intelligenza artificiale, EU AI Act, Regolamento (UE) 2024/1689 art. 50, synthetic text',
+  subject: tr('Contenuto generato con il supporto dell’intelligenza artificiale (AI-generated content)'),
+  keywords: tr('AI-generated, intelligenza artificiale, EU AI Act, Regolamento (UE) 2024/1689 art. 50, synthetic text'),
   description: AI_DISCLOSURE_LONG,
 } as const;

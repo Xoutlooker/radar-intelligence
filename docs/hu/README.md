@@ -190,13 +190,28 @@ a Radar nem fordítja le, csak kérésre (🌐 fordítás).
 
 ### Ami még angol
 
-- Az exportált fájlok (Word, Excel, PowerPoint, PDF) fejlécei és táblázatfeliratai.
 - Néhány ritka szerveroldali hibaüzenet (pl. API-hívások technikai hibái).
 - Az MCP-végpont eszközleírásai az MI-kliensek felé (a felületen már magyarul látszanak).
 - Az AI-nak szóló utasítások (promptok): ezek nem jelennek meg a felületen; az AI magyarul válaszol,
   ha a projekt tartalomnyelve magyar.
 
+## 5. fázis: magyar exportfájlok
+
+`RADAR_UI_LANG=hu` mellett az exportált fájlok is magyarul készülnek: Word, Excel, PowerPoint, PDF,
+az egyedi riport és az időszakos riport.
+
+| Terület | Változás |
+|---|---|
+| Feliratok | Címek, táblázatfejlécek, Excel-munkalapnevek (legfeljebb 31 karakter, egyedi), diák, lábléc, oldalszám. |
+| Tárolt értékek | A hangnem, az álláspont, a válságszint, az egészségminősítés, a lendületkvadráns és az érzelmek magyarul jelennek meg. Az országnevek is (Magyarország, Németország…). |
+| Számok és dátumok | Magyar formátum: `1 323`, `2026. december 3.`. |
+| MI-tájékoztató | Az (EU) 2024/1689 rendelet (MI-rendelet) 50. cikke szerinti tájékoztatás magyarul: minden oldal alján, a megjegyzésekben és a fájl metaadataiban. |
+| PDF betűtípus | A PDF eddig a beépített Helvetica betűtípust használta, amelyből hiányzik az ő és az ű: ezek eltűntek a szövegből (a „főváros” „fváros” lett). Most a PDF a Liberation Sans betűtípust ágyazza be (`lib/fonts/`, SIL Open Font License 1.1). Ennek ugyanazok a betűméretei, mint a Helveticáé, így a tördelés nem változik. |
+| Javítás | A válságradar csúcsnapi tartalmainál a cím nélküli közösségi bejegyzések „null” helyett a szövegük elejével jelennek meg. |
+
+A tárolt AI-szövegek (napi összefoglaló, Álláspont, kommentárok) azon a nyelven maradnak, amelyen készültek.
+A korábban elmentett riasztások szövege is változatlan; az újak már magyarul készülnek.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.
-- Az exportált fájlok (Word, Excel, PowerPoint, PDF) magyarítása.

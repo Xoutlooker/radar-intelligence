@@ -105,3 +105,30 @@ test('tr/trf/pick: a nyelv a telepítésé (RADAR_UI_LANG)', () => {
   assert.equal(pickf('hu', 'x', 'Remove {0}', 'Y'), 'Y eltávolítása');
   assert.equal(pickf('it', 'Rimuovi Y', 'Remove {0}', 'Y'), 'Rimuovi Y');
 });
+
+test('PDF: a beágyazott betűtípussal az ő és az ű megmarad', async () => {
+  const { sanitize } = await import('../lib/report-pdf');
+  assert.equal(sanitize('Hőség, tűz — „idézet” és 1 323'), 'Hőség, tűz — „idézet” és 1 323');
+  // amit a betűtípus nem tud (emoji, CJK), az továbbra is kimarad
+  assert.equal(sanitize('ok 🚀 漢字'), 'ok');
+});
+
+test('exportok: a tárolt szavak (hangnem, szint, kvadráns) és az országnevek magyarul', async () => {
+  const { sentimentWord } = await import('../lib/export-data');
+  const { countryName } = await import('../lib/country-codes');
+  const prev = process.env.RADAR_UI_LANG;
+  try {
+    process.env.RADAR_UI_LANG = 'hu';
+    assert.equal(sentimentWord('negative'), 'negatív');
+    assert.equal(sentimentWord('neutra'), 'semleges');
+    assert.equal(sentimentWord('Watch'), 'Figyelendő');
+    assert.equal(sentimentWord('Rising stars'), HU_TEXT['Rising stars']);
+    assert.equal(sentimentWord('ismeretlen'), 'ismeretlen');
+    assert.equal(countryName('hu'), 'Magyarország');
+    delete process.env.RADAR_UI_LANG;
+    assert.equal(sentimentWord('neutra'), 'neutra');
+    assert.equal(countryName('hu'), 'Hungary');
+  } finally {
+    if (prev === undefined) delete process.env.RADAR_UI_LANG; else process.env.RADAR_UI_LANG = prev;
+  }
+});

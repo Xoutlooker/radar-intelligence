@@ -1,7 +1,8 @@
+import { tr, trf } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import ExcelJS from 'exceljs';
 import { getCurrentProject } from '@/lib/data';
-import { collectExportData, parseExportOptions, parseStudioIds, slugify, sourceLabel, todayStamp } from '@/lib/export-data';
+import { collectExportData, parseExportOptions, parseStudioIds, slugify, sourceLabel, todayStamp, sentimentWord } from '@/lib/export-data';
 import { resolveStudioBlocks } from '@/lib/studio';
 import { AI_DISCLOSURE_LONG, AI_DISCLOSURE_META, AI_DISCLOSURE_SHORT } from '@/lib/ai-disclosure';
 import { competitiveTitle, findingGrid, overallLabel, periodLine, verdictGroups, verdictLabel } from '@/lib/kpi-export';
@@ -15,8 +16,20 @@ const HEADER_STYLE: Partial<ExcelJS.Style> = {
   fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF16203C' } },
 };
 
+/**
+ * Munkalapnév az Excel szabályai szerint: legfeljebb 31 karakter, a : \ / ? * [ ]
+ * jelek nélkül, és egyedi. A fordítás (pl. magyar) hosszabb lehet az eredetinél.
+ */
+function sheetName(wb: ExcelJS.Workbook, name: string): string {
+  const base = name.replace(/[:\\/?*[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Sheet';
+  const taken = new Set(wb.worksheets.map((w) => w.name.toLowerCase()));
+  let out = base;
+  for (let i = 2; taken.has(out.toLowerCase()); i++) out = `${base.slice(0, 31 - String(i).length - 1)} ${i}`;
+  return out;
+}
+
 function sheet(wb: ExcelJS.Workbook, name: string, columns: { header: string; key: string; width?: number }[]) {
-  const ws = wb.addWorksheet(name);
+  const ws = wb.addWorksheet(sheetName(wb, name));
   ws.columns = columns.map((c) => ({ ...c, width: c.width ?? 18 }));
   ws.getRow(1).eachCell((cell) => Object.assign(cell, { style: HEADER_STYLE }));
   ws.views = [{ state: 'frozen', ySplit: 1 }];
@@ -52,21 +65,21 @@ export async function GET(req: Request) {
 
   // 1. Mention
   if (has('mentions')) {
-  const wsM = sheet(wb, 'Mentions', [
-    { header: 'Date', key: 'data', width: 17 },
-    { header: 'Source', key: 'fonte', width: 13 },
-    { header: 'Title', key: 'titolo', width: 45 },
-    { header: 'Text', key: 'testo', width: 60 },
-    { header: 'Author', key: 'autore', width: 20 },
-    { header: 'Community', key: 'community', width: 20 },
-    { header: 'Language', key: 'lingua', width: 8 },
-    { header: 'Sentiment', key: 'sentiment', width: 11 },
-    { header: 'Score', key: 'score', width: 8 },
-    { header: 'Like', key: 'like', width: 8 },
-    { header: 'Comments', key: 'commenti', width: 10 },
-    { header: 'Shares', key: 'condivisioni', width: 12 },
-    { header: 'Engagement', key: 'engagement', width: 12 },
-    { header: 'Topics', key: 'temi', width: 30 },
+  const wsM = sheet(wb, tr("Mentions"), [
+    { header: tr("Date"), key: 'data', width: 17 },
+    { header: tr("Source"), key: 'fonte', width: 13 },
+    { header: tr("Title"), key: 'titolo', width: 45 },
+    { header: tr("Text"), key: 'testo', width: 60 },
+    { header: tr("Author"), key: 'autore', width: 20 },
+    { header: tr("Community"), key: 'community', width: 20 },
+    { header: tr("Language"), key: 'lingua', width: 8 },
+    { header: tr("Sentiment"), key: 'sentiment', width: 11 },
+    { header: tr("Score"), key: 'score', width: 8 },
+    { header: tr("Like"), key: 'like', width: 8 },
+    { header: tr("Comments"), key: 'commenti', width: 10 },
+    { header: tr("Shares"), key: 'condivisioni', width: 12 },
+    { header: tr("Engagement"), key: 'engagement', width: 12 },
+    { header: tr("Topics"), key: 'temi', width: 30 },
     { header: 'URL', key: 'url', width: 45 },
   ]);
   for (const m of data.allMentions) {
@@ -74,7 +87,7 @@ export async function GET(req: Request) {
       data: m.publishedAt, fonte: sourceLabel(m.source), titolo: m.title ?? '',
       testo: m.content.slice(0, 500), autore: m.authorHandle ?? m.author ?? '',
       community: m.community ?? '', lingua: m.language ?? '',
-      sentiment: m.sentiment ?? 'awaiting', score: m.sentimentScore,
+      sentiment: sentimentWord(m.sentiment ?? 'awaiting'), score: m.sentimentScore,
       like: m.engagement?.likes, commenti: m.engagement?.comments,
       condivisioni: m.engagement?.shares, engagement: Math.round(m.engagementScore),
       temi: (m.topics ?? []).join(', '), url: m.url ?? '',
@@ -84,10 +97,10 @@ export async function GET(req: Request) {
 
   // 2. Volume giornaliero per fonte
   if (has('volume')) {
-  const wsV = sheet(wb, 'Daily volume', [
-    { header: 'Day', key: 'g', width: 12 },
-    { header: 'Source', key: 'f', width: 15 },
-    { header: 'Mentions', key: 'n', width: 10 },
+  const wsV = sheet(wb, tr("Daily volume"), [
+    { header: tr("Day"), key: 'g', width: 12 },
+    { header: tr("Source"), key: 'f', width: 15 },
+    { header: tr("Mentions"), key: 'n', width: 10 },
   ]);
   for (const r of data.dashboard.volumeByDay) {
     wsV.addRow({ g: r.day, f: sourceLabel(r.source), n: Number(r.n) });
@@ -96,11 +109,11 @@ export async function GET(req: Request) {
 
   // 3. Sentiment
   if (has('sentiment')) {
-  const wsS = sheet(wb, 'Sentiment', [
-    { header: 'Sentiment', key: 's', width: 14 },
-    { header: 'Mentions (7 days)', key: 'n', width: 18 },
+  const wsS = sheet(wb, tr("Sentiment"), [
+    { header: tr("Sentiment"), key: 's', width: 14 },
+    { header: tr("Mentions (7 days)"), key: 'n', width: 18 },
   ]);
-  for (const r of data.dashboard.sentimentDist) wsS.addRow({ s: r.sentiment, n: r.n });
+  for (const r of data.dashboard.sentimentDist) wsS.addRow({ s: sentimentWord(r.sentiment), n: r.n });
   }
 
   // 3·kpi. KPI standard — numeri veri, non testo: chi apre il file deve poter
@@ -109,17 +122,17 @@ export async function GET(req: Request) {
     const k = data.standard;
     const it = k.lang === 'it';
     const verdicts = new Map(data.reliability.verdicts.map((v) => [v.id, v]));
-    const wsK = sheet(wb, 'Standard KPIs', [
+    const wsK = sheet(wb, tr("Standard KPIs"), [
       { header: 'KPI', key: 'k', width: 34 },
-      { header: it ? 'Valore' : 'Value', key: 'v', width: 14 },
-      { header: it ? 'Periodo prec.' : 'Previous', key: 'p', width: 14 },
+      { header: it ? 'Valore' : tr("Value"), key: 'v', width: 14 },
+      { header: it ? 'Periodo prec.' : tr("Previous"), key: 'p', width: 14 },
       { header: 'Δ', key: 'd', width: 12 },
-      { header: it ? 'Δ% (Δ in punti per le percentuali)' : 'Δ% (Δ in points for percentages)', key: 'dp', width: 16 },
-      { header: it ? 'Tipo' : 'Type', key: 't', width: 12 },
-      { header: it ? 'Base (menzioni)' : 'Base (mentions)', key: 'b', width: 14 },
-      { header: it ? 'Affidabilità' : 'Reliability', key: 'r', width: 40 },
-      { header: 'Formula', key: 'f', width: 60 },
-      { header: it ? 'Note' : 'Notes', key: 'n', width: 60 },
+      { header: it ? 'Δ% (Δ in punti per le percentuali)' : tr("Δ% (Δ in points for percentages)"), key: 'dp', width: 16 },
+      { header: it ? 'Tipo' : tr("Type"), key: 't', width: 12 },
+      { header: it ? 'Base (menzioni)' : tr("Base (mentions)"), key: 'b', width: 14 },
+      { header: it ? 'Affidabilità' : tr("Reliability"), key: 'r', width: 40 },
+      { header: tr("Formula"), key: 'f', width: 60 },
+      { header: it ? 'Note' : tr("Notes"), key: 'n', width: 60 },
     ]);
     for (const x of k.kpis) {
       const v = verdicts.get(x.id);
@@ -129,7 +142,7 @@ export async function GET(req: Request) {
         p: x.previous ?? (it ? 'n.d.' : 'n/a'),
         d: x.delta ?? '',
         dp: x.deltaPct === null ? '' : x.deltaPct / 100,
-        t: x.kind === 'absolute' ? (it ? 'assoluto' : 'absolute') : (it ? 'calcolato' : 'calculated'),
+        t: x.kind === 'absolute' ? (it ? 'assoluto' : tr('absolute')) : (it ? 'calcolato' : tr('calculated')),
         b: x.base,
         r: v ? verdictLabel(v.verdict, k.lang) + (v.verdict !== 'reliable' ? ` — ${v.reason}` : '') : '',
         f: x.formula ?? '', n: x.note ?? '',
@@ -142,17 +155,17 @@ export async function GET(req: Request) {
     for (const n of k.notes) wsK.addRow({ k: n });
 
     if (k.channels.length) {
-      const wsCh = sheet(wb, 'KPIs by channel', [
-        { header: it ? 'Canale' : 'Channel', key: 'c', width: 18 },
-        { header: it ? 'Menzioni' : 'Mentions', key: 'm', width: 11 },
-        { header: it ? 'Menzioni periodo prec.' : 'Previous mentions', key: 'pm', width: 14 },
-        { header: it ? '% sul totale' : '% of total', key: 's', width: 11 },
-        { header: it ? 'Reach potenziale' : 'Potential reach', key: 'r', width: 14 },
-        { header: 'Engagement', key: 'e', width: 12 },
-        { header: it ? 'Eng. medio' : 'Avg eng.', key: 'em', width: 11 },
-        { header: 'ER reach %', key: 'er', width: 11 },
+      const wsCh = sheet(wb, tr("KPIs by channel"), [
+        { header: it ? 'Canale' : tr("Channel"), key: 'c', width: 18 },
+        { header: it ? 'Menzioni' : tr("Mentions"), key: 'm', width: 11 },
+        { header: it ? 'Menzioni periodo prec.' : tr("Previous mentions"), key: 'pm', width: 14 },
+        { header: it ? '% sul totale' : tr("% of total"), key: 's', width: 11 },
+        { header: it ? 'Reach potenziale' : tr("Potential reach"), key: 'r', width: 14 },
+        { header: tr("Engagement"), key: 'e', width: 12 },
+        { header: it ? 'Eng. medio' : tr("Avg eng."), key: 'em', width: 11 },
+        { header: tr("ER reach %"), key: 'er', width: 11 },
         { header: 'NSS', key: 'nss', width: 8 },
-        { header: it ? 'Δ% menzioni' : 'Δ% mentions', key: 'dm', width: 12 },
+        { header: it ? 'Δ% menzioni' : tr("Δ% mentions"), key: 'dm', width: 12 },
       ]);
       for (const c of k.channels) {
         const row = wsCh.addRow({
@@ -173,21 +186,21 @@ export async function GET(req: Request) {
     }
 
     if (k.competitive.length) {
-      const wsCo = sheet(wb, 'Competitive KPIs', [
-        { header: it ? 'Entità' : 'Entity', key: 'n', width: 22 },
-        { header: it ? 'Il tuo brand' : 'Your brand', key: 'b', width: 11 },
-        { header: it ? 'Menzioni' : 'Mentions', key: 'm', width: 11 },
+      const wsCo = sheet(wb, tr("Competitive KPIs"), [
+        { header: it ? 'Entità' : tr("Entity"), key: 'n', width: 22 },
+        { header: it ? 'Il tuo brand' : tr("Your brand"), key: 'b', width: 11 },
+        { header: it ? 'Menzioni' : tr("Mentions"), key: 'm', width: 11 },
         { header: 'SOV', key: 'sov', width: 9 },
-        { header: it ? 'Δ SOV (punti)' : 'Δ SOV (points)', key: 'd', width: 13 },
-        { header: 'Engagement', key: 'e', width: 12 },
+        { header: it ? 'Δ SOV (punti)' : tr("Δ SOV (points)"), key: 'd', width: 13 },
+        { header: tr("Engagement"), key: 'e', width: 12 },
         { header: 'SOE', key: 'soe', width: 9 },
-        { header: it ? 'Positive' : 'Positive', key: 'pos', width: 9 },
-        { header: 'Share of Positive Voice', key: 'spv', width: 20 },
+        { header: it ? 'Positive' : tr("Positive"), key: 'pos', width: 9 },
+        { header: tr("Share of Positive Voice"), key: 'spv', width: 20 },
         { header: 'NSS', key: 'nss', width: 8 },
       ]);
       for (const c of k.competitive) {
         const row = wsCo.addRow({
-          n: c.name, b: c.isOwnBrand ? (it ? 'sì' : 'yes') : '',
+          n: c.name, b: c.isOwnBrand ? (it ? 'sì' : tr('yes')) : '',
           m: c.mentions,
           sov: c.sov === null ? '' : c.sov / 100,
           d: k.previousIncomplete || c.sovDeltaPoints === null ? '' : c.sovDeltaPoints,
@@ -212,7 +225,7 @@ export async function GET(req: Request) {
     const lang = data.standard.lang;
     const it = lang === 'it';
     const g = findingGrid(r, lang);
-    const wsR = sheet(wb, 'Data reliability', g.headers.map((h, i) => ({ header: h, key: `c${i}`, width: [40, 50, 50, 12, 45][i] })));
+    const wsR = sheet(wb, tr("Data reliability"), g.headers.map((h, i) => ({ header: h, key: `c${i}`, width: [40, 50, 50, 12, 45][i] })));
     for (const row of g.rows) {
       const added = wsR.addRow(Object.fromEntries(row.map((v, i) => [`c${i}`, v])));
       added.alignment = { wrapText: true, vertical: 'top' };
@@ -221,7 +234,7 @@ export async function GET(req: Request) {
     wsR.addRow({ c0: `${overallLabel(r, lang)} — ${r.overallReason}` }).font = { bold: true };
     if (r.cannotSay.length) {
       wsR.addRow({});
-      wsR.addRow({ c0: it ? 'Cosa non si può scrivere nel report' : 'What the report cannot say' }).font = { bold: true };
+      wsR.addRow({ c0: it ? 'Cosa non si può scrivere nel report' : tr("What the report cannot say") }).font = { bold: true };
       for (const c of r.cannotSay) wsR.addRow({ c0: c });
     }
     for (const grp of verdictGroups(r, lang)) {
@@ -233,56 +246,56 @@ export async function GET(req: Request) {
 
   // 3a. Health Index (market + brand + confronto)
   if (has('health') && data.health.theme.total > 0) {
-  const wsH = sheet(wb, 'Health Index', [
-    { header: 'Scope', key: 'sc', width: 20 },
-    { header: 'Metric', key: 'm', width: 20 },
-    { header: 'Value (0-100)', key: 'v', width: 14 },
-    { header: 'Weight', key: 'w', width: 10 },
+  const wsH = sheet(wb, tr("Health Index"), [
+    { header: tr("Scope"), key: 'sc', width: 20 },
+    { header: tr("Metric"), key: 'm', width: 20 },
+    { header: tr("Value (0-100)"), key: 'v', width: 14 },
+    { header: tr("Weight"), key: 'w', width: 10 },
   ]);
-  wsH.addRow({ sc: 'Market', m: `OVERALL — ${data.health.theme.grade}`, v: data.health.theme.score, w: '100%' });
-  for (const c of data.health.theme.components) wsH.addRow({ sc: 'Market', m: c.label, v: c.value, w: `${Math.round(c.weight * 100)}%` });
+  wsH.addRow({ sc: tr("Market"), m: trf("OVERALL — {0}", sentimentWord(data.health.theme.grade)), v: data.health.theme.score, w: '100%' });
+  for (const c of data.health.theme.components) wsH.addRow({ sc: tr("Market"), m: c.label, v: c.value, w: `${Math.round(c.weight * 100)}%` });
   if (data.health.brand) {
-    wsH.addRow({ sc: `Brand: ${data.health.brand.name}`, m: `OVERALL — ${data.health.brand.health.grade}`, v: data.health.brand.health.score, w: '100%' });
-    for (const c of data.health.brand.health.components) wsH.addRow({ sc: `Brand: ${data.health.brand.name}`, m: c.label, v: c.value, w: `${Math.round(c.weight * 100)}%` });
+    wsH.addRow({ sc: trf("Brand: {0}", data.health.brand.name), m: trf("OVERALL — {0}", sentimentWord(data.health.brand.health.grade)), v: data.health.brand.health.score, w: '100%' });
+    for (const c of data.health.brand.health.components) wsH.addRow({ sc: trf("Brand: {0}", data.health.brand.name), m: c.label, v: c.value, w: `${Math.round(c.weight * 100)}%` });
   }
   if (data.health.compare.length > 1) {
-    const wsC = sheet(wb, 'Health ranking', [
-      { header: 'Entity', key: 'e', width: 26 },
-      { header: 'Health score', key: 's', width: 14 },
-      { header: 'Mentions', key: 'n', width: 10 },
-      { header: 'Your brand', key: 'b', width: 12 },
+    const wsC = sheet(wb, tr("Health ranking"), [
+      { header: tr("Entity"), key: 'e', width: 26 },
+      { header: tr("Health score"), key: 's', width: 14 },
+      { header: tr("Mentions"), key: 'n', width: 10 },
+      { header: tr("Your brand"), key: 'b', width: 12 },
     ]);
-    for (const c of data.health.compare) wsC.addRow({ e: c.name, s: c.score, n: c.total, b: c.isBrand ? 'yes' : '' });
+    for (const c of data.health.compare) wsC.addRow({ e: c.name, s: c.score, n: c.total, b: c.isBrand ? tr('yes') : '' });
   }
   }
 
   // 3b. Emotion radar
   if (has('emotions') && data.emotions.length) {
-  const wsE = sheet(wb, 'Emotion radar', [
-    { header: 'Emotion', key: 'e', width: 14 },
-    { header: 'Mentions', key: 'n', width: 10 },
-    { header: 'Share %', key: 'sh', width: 10 },
+  const wsE = sheet(wb, tr("Emotion radar"), [
+    { header: tr("Emotion"), key: 'e', width: 14 },
+    { header: tr("Mentions"), key: 'n', width: 10 },
+    { header: tr("Share %"), key: 'sh', width: 10 },
   ]);
-  for (const e of data.emotions) wsE.addRow({ e: e.emotion, n: e.value, sh: e.share });
+  for (const e of data.emotions) wsE.addRow({ e: sentimentWord(e.emotion), n: e.value, sh: e.share });
   }
 
   // 4. Temi
   if (has('topics')) {
-  const wsT = sheet(wb, 'Topics', [
-    { header: 'Topic', key: 't', width: 30 },
-    { header: 'Mentions', key: 'n', width: 10 },
+  const wsT = sheet(wb, tr("Topics"), [
+    { header: tr("Topic"), key: 't', width: 30 },
+    { header: tr("Mentions"), key: 'n', width: 10 },
   ]);
   for (const r of data.dashboard.topTopics) wsT.addRow({ t: r.topic, n: Number(r.n) });
   }
 
   // 4·pyramid. Author influence pyramid
   if (has('pyramid') && data.pyramid.tiers.length) {
-  const wsPy = sheet(wb, 'Author pyramid', [
-    { header: 'Tier', key: 't', width: 16 },
-    { header: 'Authors', key: 'a', width: 10 },
-    { header: 'Reach', key: 'r', width: 12 },
-    { header: 'Share of reach %', key: 's', width: 16 },
-    { header: 'Examples', key: 'e', width: 40 },
+  const wsPy = sheet(wb, tr("Author pyramid"), [
+    { header: tr("Tier"), key: 't', width: 16 },
+    { header: tr("Authors"), key: 'a', width: 10 },
+    { header: tr("Reach"), key: 'r', width: 12 },
+    { header: tr("Share of reach %"), key: 's', width: 16 },
+    { header: tr("Examples"), key: 'e', width: 40 },
   ]);
   for (const t of data.pyramid.tiers) {
     wsPy.addRow({ t: t.label, a: t.authors, r: Math.round(t.reach), s: t.sharePct, e: t.examples.join(', ') });
@@ -291,12 +304,12 @@ export async function GET(req: Request) {
 
   // 4·network. Influencer network (top autori per community)
   if (has('network') && data.network.nodes.length) {
-  const wsNet = sheet(wb, 'Influencer network', [
-    { header: 'Author', key: 'a', width: 24 },
-    { header: 'Focus topic', key: 'c', width: 22 },
-    { header: 'Source', key: 'f', width: 14 },
-    { header: 'Posts', key: 'p', width: 8 },
-    { header: 'Engagement', key: 'e', width: 12 },
+  const wsNet = sheet(wb, tr("Influencer network"), [
+    { header: tr("Author"), key: 'a', width: 24 },
+    { header: tr("Focus topic"), key: 'c', width: 22 },
+    { header: tr("Source"), key: 'f', width: 14 },
+    { header: tr("Posts"), key: 'p', width: 8 },
+    { header: tr("Engagement"), key: 'e', width: 12 },
   ]);
   for (const n of [...data.network.nodes].sort((a, b) => b.engagement - a.engagement)) {
     wsNet.addRow({ a: n.label, c: n.community, f: sourceLabel(n.source), p: n.posts, e: n.engagement });
@@ -306,10 +319,10 @@ export async function GET(req: Request) {
   // 4·flow. Conversation flow (Source → Topic → Sentiment)
   if (has('flow') && data.flow.links.length) {
   const lbl = new Map(data.flow.nodes.map((n) => [n.key, n.label]));
-  const wsF = sheet(wb, 'Conversation flow', [
-    { header: 'From', key: 'a', width: 24 },
-    { header: 'To', key: 'b', width: 24 },
-    { header: 'Mentions', key: 'n', width: 10 },
+  const wsF = sheet(wb, tr("Conversation flow"), [
+    { header: tr("From"), key: 'a', width: 24 },
+    { header: tr("To"), key: 'b', width: 24 },
+    { header: tr("Mentions"), key: 'n', width: 10 },
   ]);
   for (const l of [...data.flow.links].sort((a, b) => b.value - a.value)) {
     wsF.addRow({ a: lbl.get(l.source) ?? l.source, b: lbl.get(l.target) ?? l.target, n: l.value });
@@ -318,17 +331,17 @@ export async function GET(req: Request) {
 
   // 4·constellation. Semantic constellation (termini + co-occorrenze)
   if (has('constellation') && data.constellation.nodes.length) {
-  const wsN = sheet(wb, 'Key terms', [
-    { header: 'Term', key: 't', width: 26 },
-    { header: 'Frequency', key: 'f', width: 12 },
-    { header: 'Avg sentiment', key: 's', width: 16 },
+  const wsN = sheet(wb, tr("Key terms"), [
+    { header: tr("Term"), key: 't', width: 26 },
+    { header: tr("Frequency"), key: 'f', width: 12 },
+    { header: tr("Avg sentiment"), key: 's', width: 16 },
   ]);
   for (const n of data.constellation.nodes) wsN.addRow({ t: n.term, f: n.freq, s: n.sentiment });
   if (data.constellation.edges.length) {
-    const wsE = sheet(wb, 'Term co-occurrence', [
-      { header: 'Term A', key: 'a', width: 24 },
-      { header: 'Term B', key: 'b', width: 24 },
-      { header: 'Together (n)', key: 'w', width: 12 },
+    const wsE = sheet(wb, tr("Term co-occurrence"), [
+      { header: tr("Term A"), key: 'a', width: 24 },
+      { header: tr("Term B"), key: 'b', width: 24 },
+      { header: tr("Together (n)"), key: 'w', width: 12 },
     ]);
     for (const e of data.constellation.edges) wsE.addRow({ a: e.a, b: e.b, w: e.weight });
   }
@@ -336,24 +349,24 @@ export async function GET(req: Request) {
 
   // 4a. Momentum quadrant
   if (has('momentum') && data.momentum.length) {
-  const wsQ = sheet(wb, 'Momentum quadrant', [
-    { header: 'Topic', key: 't', width: 26 },
-    { header: 'Volume', key: 'v', width: 10 },
-    { header: 'Acceleration %', key: 'a', width: 15 },
-    { header: 'Quadrant', key: 'q', width: 16 },
-    { header: 'Avg sentiment', key: 's', width: 16 },
+  const wsQ = sheet(wb, tr("Momentum quadrant"), [
+    { header: tr("Topic"), key: 't', width: 26 },
+    { header: tr("Volume"), key: 'v', width: 10 },
+    { header: tr("Acceleration %"), key: 'a', width: 15 },
+    { header: tr("Quadrant"), key: 'q', width: 16 },
+    { header: tr("Avg sentiment"), key: 's', width: 16 },
   ]);
-  for (const p of data.momentum) wsQ.addRow({ t: p.topic, v: p.volume, a: p.acceleration, q: p.quadrant, s: p.sentiment });
+  for (const p of data.momentum) wsQ.addRow({ t: p.topic, v: p.volume, a: p.acceleration, q: sentimentWord(p.quadrant), s: p.sentiment });
   }
 
   // 4b. Geographic map (per lingua/area)
   if (has('geo') && data.geo.length) {
-  const wsG = sheet(wb, 'Geographic map', [
-    { header: 'Area / language', key: 'c', width: 24 },
-    { header: 'Lang', key: 'l', width: 8 },
-    { header: 'Mentions', key: 'n', width: 10 },
-    { header: 'Share %', key: 'sh', width: 10 },
-    { header: 'Avg sentiment', key: 's', width: 16 },
+  const wsG = sheet(wb, tr("Geographic map"), [
+    { header: tr("Area / language"), key: 'c', width: 24 },
+    { header: tr("Lang"), key: 'l', width: 8 },
+    { header: tr("Mentions"), key: 'n', width: 10 },
+    { header: tr("Share %"), key: 'sh', width: 10 },
+    { header: tr("Avg sentiment"), key: 's', width: 16 },
   ]);
   for (const g of data.geo) {
     wsG.addRow({ c: g.country, l: g.lang, n: g.volume, sh: g.share, s: g.sentiment });
@@ -362,8 +375,8 @@ export async function GET(req: Request) {
 
   // 4c. Share of Voice over time (giorno × entità)
   if (has('sov') && data.sov.entities.length) {
-  const wsSov = sheet(wb, 'Share of Voice', [
-    { header: 'Day', key: 'day', width: 12 },
+  const wsSov = sheet(wb, tr("Share of Voice"), [
+    { header: tr("Day"), key: 'day', width: 12 },
     ...data.sov.entities.map((e) => ({ header: e, key: e, width: 16 })),
   ]);
   for (const row of data.sov.days) {
@@ -376,12 +389,12 @@ export async function GET(req: Request) {
   // 5. Benchmark
   if (has('benchmark')) {
   const total = data.benchmark.reduce((s, r) => s + r.total, 0);
-  const wsB = sheet(wb, 'Benchmark', [
-    { header: 'Entity', key: 'e', width: 20 },
-    { header: 'Keyword', key: 'k', width: 35 },
-    { header: 'Mentions (14 days)', key: 'n', width: 18 },
-    { header: 'Share of voice %', key: 'sov', width: 16 },
-    { header: 'Avg sentiment', key: 's', width: 16 },
+  const wsB = sheet(wb, tr("Benchmark"), [
+    { header: tr("Entity"), key: 'e', width: 20 },
+    { header: tr("Keyword"), key: 'k', width: 35 },
+    { header: tr("Mentions (14 days)"), key: 'n', width: 18 },
+    { header: tr("Share of voice %"), key: 'sov', width: 16 },
+    { header: tr("Avg sentiment"), key: 's', width: 16 },
   ]);
   for (const r of data.benchmark) {
     wsB.addRow({
@@ -394,11 +407,11 @@ export async function GET(req: Request) {
 
   // 6. Audience
   if (has('audience')) {
-  const wsC = sheet(wb, 'Community', [
-    { header: 'Community', key: 'c', width: 28 },
-    { header: 'Source', key: 'f', width: 15 },
-    { header: 'Mentions', key: 'n', width: 10 },
-    { header: 'Avg sentiment', key: 's', width: 16 },
+  const wsC = sheet(wb, tr("Community"), [
+    { header: tr("Community"), key: 'c', width: 28 },
+    { header: tr("Source"), key: 'f', width: 15 },
+    { header: tr("Mentions"), key: 'n', width: 10 },
+    { header: tr("Avg sentiment"), key: 's', width: 16 },
   ]);
   for (const r of data.audience.communities) {
     wsC.addRow({
@@ -406,12 +419,12 @@ export async function GET(req: Request) {
       s: r.avgSentiment === null ? null : Number(r.avgSentiment.toFixed(2)),
     });
   }
-  const wsA = sheet(wb, 'Authors', [
-    { header: 'Author', key: 'a', width: 25 },
-    { header: 'Handle', key: 'h', width: 22 },
-    { header: 'Source', key: 'f', width: 15 },
-    { header: 'Post', key: 'n', width: 8 },
-    { header: 'Total engagement', key: 'e', width: 18 },
+  const wsA = sheet(wb, tr("Authors"), [
+    { header: tr("Author"), key: 'a', width: 25 },
+    { header: tr("Handle"), key: 'h', width: 22 },
+    { header: tr("Source"), key: 'f', width: 15 },
+    { header: tr("Post"), key: 'n', width: 8 },
+    { header: tr("Total engagement"), key: 'e', width: 18 },
   ]);
   for (const r of data.audience.authors) {
     wsA.addRow({ a: r.author, h: r.authorHandle ?? '', f: sourceLabel(r.source), n: r.n, e: Math.round(r.engagement) });
@@ -420,60 +433,60 @@ export async function GET(req: Request) {
 
   // 6b. Trend / Narrazioni / Timeline
   if (has('trends') && data.trends.length) {
-    const ws = sheet(wb, 'Trend', [
-      { header: 'Topic', key: 't', width: 26 }, { header: 'Score (×norm)', key: 's', width: 14 },
-      { header: 'Mentions 24h', key: 'n', width: 12 }, { header: 'Explanation', key: 'e', width: 70 },
+    const ws = sheet(wb, tr("Trend"), [
+      { header: tr("Topic"), key: 't', width: 26 }, { header: tr("Score (×norm)"), key: 's', width: 14 },
+      { header: tr("Mentions 24h"), key: 'n', width: 12 }, { header: tr("Explanation"), key: 'e', width: 70 },
     ]);
     for (const t of data.trends) ws.addRow({ t: t.topic, s: Number(t.score.toFixed(1)), n: t.n24, e: t.explanation ?? '' });
   }
   if (has('pov') && data.pov.pov) {
     const pv = data.pov.pov;
-    const ws = sheet(wb, 'Point of View', [
-      { header: 'Block', key: 'i', width: 7 }, { header: 'Kind', key: 'k', width: 13 },
-      { header: 'Title', key: 't', width: 45 }, { header: 'Confidence', key: 'c', width: 12 },
-      { header: 'Figures', key: 'f', width: 45 }, { header: 'Narrative', key: 'b', width: 90 },
+    const ws = sheet(wb, tr("Point of View"), [
+      { header: tr("Block"), key: 'i', width: 7 }, { header: tr("Kind"), key: 'k', width: 13 },
+      { header: tr("Title"), key: 't', width: 45 }, { header: tr("Confidence"), key: 'c', width: 12 },
+      { header: tr("Figures"), key: 'f', width: 45 }, { header: tr("Narrative"), key: 'b', width: 90 },
     ]);
-    ws.addRow({ i: '', k: 'THESIS', t: pv.headline, c: '', f: '', b: '' });
-    for (const par of pv.intro ?? []) ws.addRow({ k: 'intro', b: par.text });
+    ws.addRow({ i: '', k: tr("THESIS"), t: pv.headline, c: '', f: '', b: '' });
+    for (const par of pv.intro ?? []) ws.addRow({ k: tr('intro'), b: par.text });
     for (const [i, b] of pv.blocks.entries()) {
       ws.addRow({
         i: i + 1, k: b.kind, t: b.title, c: b.confidence,
         f: b.stats.map((s) => `${s.value} — ${s.label}`).join(' · '), b: b.body,
       });
     }
-    for (const c of pv.counterSignals) ws.addRow({ k: 'counter-signal', b: c.point });
-    for (const t of pv.implications) ws.addRow({ k: 'implication', b: t });
-    for (const t of pv.watch) ws.addRow({ k: 'watch', b: t });
+    for (const c of pv.counterSignals) ws.addRow({ k: tr('counter-signal'), b: c.point });
+    for (const t of pv.implications) ws.addRow({ k: tr('implication'), b: t });
+    for (const t of pv.watch) ws.addRow({ k: tr('watch'), b: t });
   }
 
   if (has('narratives') && data.narratives.length) {
-    const ws = sheet(wb, 'Narratives', [
-      { header: 'Title', key: 't', width: 40 }, { header: 'Stance', key: 's', width: 14 },
-      { header: 'Coordinated', key: 'c', width: 12 }, { header: 'Post', key: 'n', width: 8 },
-      { header: 'Description', key: 'd', width: 70 },
+    const ws = sheet(wb, tr("Narratives"), [
+      { header: tr("Title"), key: 't', width: 40 }, { header: tr("Stance"), key: 's', width: 14 },
+      { header: tr("Coordinated"), key: 'c', width: 12 }, { header: tr("Post"), key: 'n', width: 8 },
+      { header: tr("Description"), key: 'd', width: 70 },
     ]);
-    for (const n of data.narratives) ws.addRow({ t: n.title, s: n.stance ?? '', c: n.coordinated ? 'yes' : 'no', n: n.mentionCount, d: n.description ?? '' });
+    for (const n of data.narratives) ws.addRow({ t: n.title, s: sentimentWord(n.stance), c: n.coordinated ? tr('yes') : tr('no'), n: n.mentionCount, d: n.description ?? '' });
   }
   if (has('timeline') && data.timeline.length) {
-    const ws = sheet(wb, 'Timeline', [
-      { header: 'Date', key: 'd', width: 12 }, { header: 'Event', key: 't', width: 45 },
-      { header: 'Importance', key: 'i', width: 12 }, { header: 'Description', key: 'de', width: 70 },
+    const ws = sheet(wb, tr("Timeline"), [
+      { header: tr("Date"), key: 'd', width: 12 }, { header: tr("Event"), key: 't', width: 45 },
+      { header: tr("Importance"), key: 'i', width: 12 }, { header: tr("Description"), key: 'de', width: 70 },
     ]);
     for (const e of data.timeline) ws.addRow({ d: e.eventDate, t: e.title, i: e.importance, de: e.description ?? '' });
   }
 
   // 7. Content ratings
   if (has('content')) {
-  const wsR = sheet(wb, 'Content ratings', [
-    { header: 'Title/Text', key: 't', width: 55 },
-    { header: 'Source', key: 'f', width: 13 },
-    { header: 'Engagement', key: 'e', width: 12 },
-    { header: 'Percentile', key: 'p', width: 11 },
-    { header: 'AI score', key: 'q', width: 9 },
-    { header: 'Relevance', key: 'rel', width: 10 },
-    { header: 'Virality', key: 'vir', width: 9 },
-    { header: 'Risk', key: 'risk', width: 9 },
-    { header: 'AI note', key: 'nota', width: 45 },
+  const wsR = sheet(wb, tr("Content ratings"), [
+    { header: tr("Title/Text"), key: 't', width: 55 },
+    { header: tr("Source"), key: 'f', width: 13 },
+    { header: tr("Engagement"), key: 'e', width: 12 },
+    { header: tr("Percentile"), key: 'p', width: 11 },
+    { header: tr("AI score"), key: 'q', width: 9 },
+    { header: tr("Relevance"), key: 'rel', width: 10 },
+    { header: tr("Virality"), key: 'vir', width: 9 },
+    { header: tr("Risk"), key: 'risk', width: 9 },
+    { header: tr("AI note"), key: 'nota', width: 45 },
     { header: 'URL', key: 'u', width: 45 },
   ]);
   for (const r of data.ratings) {
@@ -488,27 +501,27 @@ export async function GET(req: Request) {
 
   // 7b. Crisis radar & peak
   if (has('crisis') && data.crisis.peak) {
-  const wsCr = sheet(wb, 'Crisis radar', [
-    { header: 'Metric', key: 'm', width: 26 },
-    { header: 'Value', key: 'v', width: 40 },
+  const wsCr = sheet(wb, tr("Crisis radar"), [
+    { header: tr("Metric"), key: 'm', width: 26 },
+    { header: tr("Value"), key: 'v', width: 40 },
   ]);
-  wsCr.addRow({ m: 'Risk index (0-100)', v: `${data.crisis.risk} — ${data.crisis.level}` });
+  wsCr.addRow({ m: tr("Risk index (0-100)"), v: `${data.crisis.risk} — ${sentimentWord(data.crisis.level)}` });
   for (const d of data.crisis.drivers) wsCr.addRow({ m: d.label, v: `+${d.value}` });
-  wsCr.addRow({ m: 'Peak day', v: data.crisis.peak.day });
-  wsCr.addRow({ m: 'Peak volume', v: data.crisis.peak.volume });
-  wsCr.addRow({ m: 'Peak negative %', v: `${data.crisis.peak.negShare}%` });
-  wsCr.addRow({ m: 'Peak topics', v: data.crisis.peak.topics.map((t) => `${t.topic} (${t.n})`).join(', ') });
-  for (const c of data.crisis.peak.content) wsCr.addRow({ m: `Content [${sourceLabel(c.source)}]`, v: c.title });
+  wsCr.addRow({ m: tr("Peak day"), v: data.crisis.peak.day });
+  wsCr.addRow({ m: tr("Peak volume"), v: data.crisis.peak.volume });
+  wsCr.addRow({ m: tr("Peak negative %"), v: `${data.crisis.peak.negShare}%` });
+  wsCr.addRow({ m: tr("Peak topics"), v: data.crisis.peak.topics.map((t) => `${t.topic} (${t.n})`).join(', ') });
+  for (const c of data.crisis.peak.content) wsCr.addRow({ m: trf("Content [{0}]", sourceLabel(c.source)), v: c.title });
   }
 
   // 8. Alert e Brief
   if (has('alerts')) {
-  const wsAl = sheet(wb, 'Alert', [
-    { header: 'Date', key: 'd', width: 17 },
-    { header: 'Type', key: 't', width: 18 },
-    { header: 'Severity', key: 's', width: 10 },
-    { header: 'Message', key: 'm', width: 70 },
-    { header: 'Explanation', key: 'e', width: 70 },
+  const wsAl = sheet(wb, tr("Alert"), [
+    { header: tr("Date"), key: 'd', width: 17 },
+    { header: tr("Type"), key: 't', width: 18 },
+    { header: tr("Severity"), key: 's', width: 10 },
+    { header: tr("Message"), key: 'm', width: 70 },
+    { header: tr("Explanation"), key: 'e', width: 70 },
   ]);
   for (const a of data.alerts) wsAl.addRow({
     d: a.createdAt, t: a.type, s: a.severity, m: a.message,
@@ -517,9 +530,9 @@ export async function GET(req: Request) {
   }
 
   if (has('brief')) {
-  const wsBr = sheet(wb, 'Brief', [
-    { header: 'Date', key: 'd', width: 12 },
-    { header: 'Brief', key: 'b', width: 120 },
+  const wsBr = sheet(wb, tr("Brief"), [
+    { header: tr("Date"), key: 'd', width: 12 },
+    { header: tr("Brief"), key: 'b', width: 120 },
   ]);
   for (const b of data.briefs) {
     const row = wsBr.addRow({ d: b.briefDate, b: b.content });
@@ -532,11 +545,11 @@ export async function GET(req: Request) {
   // poterle scegliere.
   const ppl = data.people;
   if (has('people') && ppl.ranking.length > 1) {
-    const ws = sheet(wb, 'People', [
-      { header: 'Person', key: 'name', width: 30 },
-      { header: 'Audience', key: 'followers', width: 14 },
-      { header: 'Posts / month', key: 'perMonth', width: 14 },
-      { header: 'Avg engagement', key: 'engagement', width: 16 },
+    const ws = sheet(wb, tr("People"), [
+      { header: tr("Person"), key: 'name', width: 30 },
+      { header: tr("Audience"), key: 'followers', width: 14 },
+      { header: tr("Posts / month"), key: 'perMonth', width: 14 },
+      { header: tr("Avg engagement"), key: 'engagement', width: 16 },
     ]);
     for (const r of ppl.ranking) {
       ws.addRow({
@@ -548,16 +561,16 @@ export async function GET(req: Request) {
     }
   }
   if ((has('peopleGrowth') || has('peopleDetail')) && ppl.cards.length) {
-    const ws = sheet(wb, 'Person cards', [
-      { header: 'Person', key: 'name', width: 30 },
-      { header: 'Followers now', key: 'latest', width: 15 },
-      { header: 'Gained', key: 'gained', width: 12 },
-      { header: 'From', key: 'from', width: 12 },
-      { header: 'To', key: 'to', width: 12 },
-      { header: 'Posts / month', key: 'perMonth', width: 14 },
-      { header: 'Trend %', key: 'trend', width: 10 },
-      { header: 'Best format', key: 'format', width: 26 },
-      { header: 'Audience split', key: 'audience', width: 46 },
+    const ws = sheet(wb, tr("Person cards"), [
+      { header: tr("Person"), key: 'name', width: 30 },
+      { header: tr("Followers now"), key: 'latest', width: 15 },
+      { header: tr("Gained"), key: 'gained', width: 12 },
+      { header: tr("From"), key: 'from', width: 12 },
+      { header: tr("To"), key: 'to', width: 12 },
+      { header: tr("Posts / month"), key: 'perMonth', width: 14 },
+      { header: tr("Trend %"), key: 'trend', width: 10 },
+      { header: tr("Best format"), key: 'format', width: 26 },
+      { header: tr("Audience split"), key: 'audience', width: 46 },
     ]);
     for (const c of ppl.cards) {
       const a = c.audience[0];
@@ -580,7 +593,7 @@ export async function GET(req: Request) {
   const usedNames = new Set(wb.worksheets.map((w) => w.name.toLowerCase()));
   for (const [id, chart] of studio) {
     // I nomi dei fogli Excel non ammettono : \\ / ? * [ ] e si fermano a 31 caratteri.
-    const base = (chart.title.replace(/[:\\/?*[\]]/g, ' ').trim() || `Grafico ${id}`).slice(0, 28);
+    const base = (chart.title.replace(/[:\\/?*[\]]/g, ' ').trim() || trf("Grafico {0}", id)).slice(0, 28);
     let name = base;
     for (let i = 2; usedNames.has(name.toLowerCase()); i++) name = `${base.slice(0, 26)} ${i}`;
     usedNames.add(name.toLowerCase());
@@ -588,21 +601,21 @@ export async function GET(req: Request) {
     const ws = sheet(wb, name, [
       { header: chart.xLabel || 'X', key: 'x', width: 34 },
       ...(chart.zLabel ? [{ header: chart.zLabel, key: 'z', width: 24 }] : []),
-      { header: chart.yLabel || 'Valore', key: 'y', width: 18 },
+      { header: chart.yLabel || tr("Valore"), key: 'y', width: 18 },
     ]);
     for (const r of chart.rows) ws.addRow({ x: r.x, z: r.z ?? '', y: r.y });
     // Il periodo del grafico è suo, non del report: va scritto dove sta il dato.
-    const note = ws.addRow([`Periodo del grafico: ultimi ${chart.days} giorni · generato il ${new Date().toLocaleDateString('it-IT')}`]);
+    const note = ws.addRow([trf("Periodo del grafico: ultimi {0} giorni · generato il {1}", chart.days, new Date().toLocaleDateString('it-IT'))]);
     note.font = { color: { argb: 'FF64748B' }, size: 9 };
   }
 
   // Se nessun foglio è stato aggiunto, evita un file corrotto
-  if (wb.worksheets.length === 0) sheet(wb, 'Empty', [{ header: 'No section selected', key: 'x', width: 40 }]);
+  if (wb.worksheets.length === 0) sheet(wb, tr("Empty"), [{ header: tr("No section selected"), key: 'x', width: 40 }]);
 
   // Foglio "Note": l'informativa estesa, sempre presente e sempre l'ultima.
-  const wsNote = wb.addWorksheet('Note');
+  const wsNote = wb.addWorksheet(sheetName(wb, tr("Note")));
   wsNote.getColumn(1).width = 120;
-  const noteTitle = wsNote.addRow(['NOTE']);
+  const noteTitle = wsNote.addRow([tr("NOTE")]);
   noteTitle.font = { bold: true, color: { argb: 'FF64748B' } };
   const noteBody = wsNote.addRow([AI_DISCLOSURE_LONG]);
   noteBody.height = 72;
