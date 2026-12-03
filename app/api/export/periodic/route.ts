@@ -1,3 +1,4 @@
+import { trf } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { collectExportData, slugify } from '@/lib/export-data';
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
   const data = { ...fresh, pov: { facts: fresh.pov.facts, pov: edition.pov } };
   const buffer = await buildReportPdf({
     project, data, days, pages: edition.pages,
-    subtitle: `Report ${spec?.label.toLowerCase() ?? edition.cadence} — ${edition.periodStart} / ${edition.periodEnd}`,
+    subtitle: trf("Report {0} — {1} / {2}", spec?.label.toLowerCase() ?? edition.cadence, edition.periodStart, edition.periodEnd),
   });
 
   return new NextResponse(new Uint8Array(buffer), {

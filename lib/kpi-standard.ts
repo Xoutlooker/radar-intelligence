@@ -1,4 +1,4 @@
-import { pickf } from './tr';
+import { pickf, tr } from './tr';
 import { pick } from '@/lib/tr';
 import { and, eq, gte, ilike, lt, or, sql, type SQL } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -425,7 +425,7 @@ export async function standardKpis(
     }),
     kpi('nss', 'Net Sentiment Score (NSS)', nss(cur.positive, cur.negative), nss(prev.positive, prev.negative), {
       unit: 'points', base: cur.positive + cur.negative, pctAsPoints: true,
-      formula: '(Positive − Negative) / (Positive + Negative) × 100',
+      formula: tr('(Positive − Negative) / (Positive + Negative) × 100'),
       note: cur.positive + cur.negative ? undefined
         : nd(L(lang, 'nessuna menzione positiva o negativa nel periodo', 'no positive or negative mention in the period')),
     }),

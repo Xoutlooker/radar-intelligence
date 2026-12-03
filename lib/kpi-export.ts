@@ -68,7 +68,7 @@ export function channelGrid(k: StandardKpis): Grid {
   return {
     headers: [
       L(lang, 'Canale', 'Channel'), L(lang, 'Menzioni', 'Mentions'), L(lang, '% sul totale', '% of total'),
-      L(lang, 'Reach pot.', 'Pot. reach'), 'Engagement', L(lang, 'Eng. medio', 'Avg eng.'), 'ER reach', 'NSS',
+      L(lang, 'Reach pot.', 'Pot. reach'), L(lang, 'Engagement', 'Engagement'), L(lang, 'Eng. medio', 'Avg eng.'), L(lang, 'ER reach', 'ER reach'), 'NSS',
       L(lang, 'Δ% menzioni', 'Δ% mentions'),
     ],
     rows: k.channels.map((c) => [

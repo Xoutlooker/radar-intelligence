@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   // `pg` (Postgres standard, installazione su server proprio) usa moduli Node.
   // pdfjs-dist (lettura degli e-lap PDF) carica il proprio worker da file.
   serverExternalPackages: ["@electric-sql/pglite", "pdfkit", "@modelcontextprotocol/sdk", "pg", "pdfjs-dist"],
+  // A PDF-export a lib/fonts betűtípusait olvassa futás közben (ő, ű): a
+  // szervermentes telepítésnek (Vercel) ezeket is a függvény mellé kell tenni.
+  outputFileTracingIncludes: {
+    "/api/export/**": ["./lib/fonts/**"],
+  },
   experimental: {
     // Il proxy (proxy.ts) legge il corpo delle richieste: senza questo un e-lap
     // PDF oltre i 10 MB arriverebbe troncato. Allineato a PRINT_MAX_UPLOAD_MB.

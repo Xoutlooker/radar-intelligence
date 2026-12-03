@@ -445,7 +445,9 @@ export async function crisisAnatomy(projectId: number, days = 14): Promise<Crisi
     GROUP BY t ORDER BY n DESC LIMIT 5
   `)).rows as { topic: string; n: number }[];
   const peakContent = (await db.execute(sql`
-    SELECT title, url, source, sentiment
+    -- A közösségi bejegyzéseknek nincs címük: ilyenkor a szöveg eleje a cím
+    -- (különben a riportban „null” jelent meg).
+    SELECT coalesce(nullif(title, ''), left(content, 140)) AS title, url, source, sentiment
     FROM mentions
     WHERE project_id = ${projectId}
       AND to_char(published_at AT TIME ZONE ${TZ}, 'YYYY-MM-DD') = ${peakDay}

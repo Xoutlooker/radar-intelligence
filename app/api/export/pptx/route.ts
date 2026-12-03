@@ -1,7 +1,8 @@
+import { tr, trf, uiLocale } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import PptxGenJS from 'pptxgenjs';
 import { getCurrentProject } from '@/lib/data';
-import { briefToBlocks, collectExportData, parseExportOptions, parseStudioIds, slugify, sourceLabel, todayStamp } from '@/lib/export-data';
+import { briefToBlocks, collectExportData, parseExportOptions, parseStudioIds, slugify, sourceLabel, todayStamp, sentimentWord } from '@/lib/export-data';
 import { resolveStudioBlocks } from '@/lib/studio';
 import { SOURCE_META } from '@/lib/connectors';
 import { AI_DISCLOSURE_LONG, AI_DISCLOSURE_META, AI_DISCLOSURE_SHORT } from '@/lib/ai-disclosure';
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
   pptx.author = 'Radar By Scognamiglio 2026';
   // Marcatura leggibile da una macchina (AI Act art. 50, par. 2).
   pptx.subject = AI_DISCLOSURE_META.subject;
-  pptx.title = `Radar — ${project.name}`;
+  pptx.title = trf("Radar — {0}", project.name);
   pptx.defineSlideMaster({
     title: 'DARK',
     background: { color: BG },
@@ -54,7 +55,7 @@ export async function GET(req: Request) {
       },
       {
         text: {
-          text: new Date().toLocaleDateString('en-US'),
+          text: new Date().toLocaleDateString(uiLocale()),
           options: { x: 11.9, y: 7.05, fontSize: 10, color: MUTED, align: 'right', w: 1.1 },
         },
       },
@@ -76,24 +77,24 @@ export async function GET(req: Request) {
   s1.addText('RADAR', { x: 0.5, y: 2.1, w: 12.3, h: 0.5, fontSize: 20, color: ACCENT, align: 'center', charSpacing: 8 });
   s1.addText('BY SCOGNAMIGLIO 2026', { x: 0.5, y: 2.55, w: 12.3, h: 0.3, fontSize: 10, color: MUTED, align: 'center', charSpacing: 4 });
   s1.addText(project.name, { x: 0.5, y: 2.8, w: 12.3, h: 1.1, fontSize: 48, bold: true, color: TEXT, align: 'center' });
-  s1.addText('Media intelligence report', { x: 0.5, y: 4.0, w: 12.3, h: 0.5, fontSize: 20, color: MUTED, align: 'center' });
+  s1.addText(tr("Media intelligence report"), { x: 0.5, y: 4.0, w: 12.3, h: 0.5, fontSize: 20, color: MUTED, align: 'center' });
   s1.addText(
-    `${new Date().toLocaleDateString('en-US', { dateStyle: 'full' })}  ·  Query: ${project.keywords.join(', ')}`,
+    trf("{0}  ·  Query: {1}", new Date().toLocaleDateString(uiLocale(), { dateStyle: 'full' }), project.keywords.join(', ')),
     { x: 0.5, y: 4.6, w: 12.3, h: 0.5, fontSize: 14, color: MUTED, align: 'center' },
   );
 
   // ── 2. KPI
   const kpi = data.dashboard.kpi;
-  const sentimentLabel = kpi.avgSentiment === null ? 'analyzing'
-    : kpi.avgSentiment > 0.15 ? 'positive' : kpi.avgSentiment < -0.15 ? 'negative' : 'neutral';
+  const sentimentLabel = kpi.avgSentiment === null ? tr('analyzing')
+    : kpi.avgSentiment > 0.15 ? tr('positive') : kpi.avgSentiment < -0.15 ? tr('negative') : tr('neutral');
   if (has('kpi')) {
   const s2 = newSlide();
-  s2.addText('At a glance', titleOpts);
+  s2.addText(tr("At a glance"), titleOpts);
   const kpis: [string, string][] = [
-    ['Mentions (7 days)', kpi.total7.toLocaleString('en-US')],
-    ['Avg sentiment', sentimentLabel],
-    ['Active sources', String(kpi.sources)],
-    ['Topics detected', String(data.dashboard.topTopics.length)],
+    [tr("Mentions (7 days)"), kpi.total7.toLocaleString(uiLocale())],
+    [tr("Avg sentiment"), sentimentLabel],
+    [tr("Active sources"), String(kpi.sources)],
+    [tr("Topics detected"), String(data.dashboard.topTopics.length)],
   ];
   kpis.forEach(([label, value], i) => {
     const x = 0.5 + i * 3.15;
@@ -102,7 +103,7 @@ export async function GET(req: Request) {
     s2.addText(value, { x: x + 0.2, y: 2.35, w: 2.5, h: 0.9, fontSize: 30, bold: true, color: TEXT });
   });
   if (data.dashboard.topTopics.length) {
-    s2.addText('Top topics', { x: 0.5, y: 4.1, w: 6, h: 0.4, fontSize: 14, bold: true, color: MUTED });
+    s2.addText(tr("Top topics"), { x: 0.5, y: 4.1, w: 6, h: 0.4, fontSize: 14, bold: true, color: MUTED });
     s2.addText(
       data.dashboard.topTopics.slice(0, 10).map((t) => `${t.topic} (${t.n})`).join('   ·   '),
       { x: 0.5, y: 4.55, w: 12.3, h: 1.4, fontSize: 15, color: ACCENT },
@@ -192,14 +193,14 @@ export async function GET(req: Request) {
     const h = data.health;
     const primary = h.brand ? h.brand.health : h.theme;
     const sh = newSlide();
-    sh.addText(h.brand ? `Brand Health Index — ${h.brand.name}` : 'Market Health Index', titleOpts);
+    sh.addText(h.brand ? trf("Brand Health Index — {0}", h.brand.name) : tr("Market Health Index"), titleOpts);
     sh.addShape('roundRect', { x: 0.5, y: 1.6, w: 4.2, h: 4.6, fill: { color: PANEL }, line: { color: '1E2A4A' }, rectRadius: 0.1 });
     sh.addText(String(primary.score), { x: 0.5, y: 2.3, w: 4.2, h: 1.6, fontSize: 92, bold: true, color: gcol(primary.score), align: 'center' });
-    sh.addText(primary.grade.toUpperCase(), { x: 0.5, y: 3.95, w: 4.2, h: 0.5, fontSize: 20, bold: true, color: gcol(primary.score), align: 'center', charSpacing: 2 });
-    sh.addText(h.brand ? `Market health: ${h.theme.score}  (${primary.score - h.theme.score >= 0 ? '+' : ''}${primary.score - h.theme.score} vs market)` : `${h.theme.total.toLocaleString('en-US')} mentions · 14 days`,
+    sh.addText(sentimentWord(primary.grade).toUpperCase(), { x: 0.5, y: 3.95, w: 4.2, h: 0.5, fontSize: 20, bold: true, color: gcol(primary.score), align: 'center', charSpacing: 2 });
+    sh.addText(h.brand ? trf("Market health: {0}  ({1}{2} vs market)", h.theme.score, primary.score - h.theme.score >= 0 ? '+' : '', primary.score - h.theme.score) : trf("{0} mentions · 14 days", h.theme.total.toLocaleString(uiLocale())),
       { x: 0.5, y: 4.6, w: 4.2, h: 0.5, fontSize: 12, color: MUTED, align: 'center' });
     sh.addChart('bar', [{
-      name: 'Score',
+      name: tr("Score"),
       labels: primary.components.map((c) => c.label),
       values: primary.components.map((c) => c.value),
     }], {
@@ -210,9 +211,9 @@ export async function GET(req: Request) {
     });
     if (h.compare.length > 1) {
       const sc = newSlide();
-      sc.addText('Health ranking — your brand vs competitors', titleOpts);
+      sc.addText(tr("Health ranking — your brand vs competitors"), titleOpts);
       sc.addChart('bar', [{
-        name: 'Health score',
+        name: tr("Health score"),
         labels: h.compare.map((c) => c.name),
         values: h.compare.map((c) => c.score),
       }], {
@@ -228,16 +229,16 @@ export async function GET(req: Request) {
   if (has('crisis') && data.crisis.peak) {
     const rc = data.crisis.risk >= 75 ? 'F87171' : data.crisis.risk >= 50 ? 'FB923C' : data.crisis.risk >= 25 ? 'FBBF24' : '34D399';
     const cr = newSlide();
-    cr.addText('Crisis radar & peak anatomy', titleOpts);
+    cr.addText(tr("Crisis radar & peak anatomy"), titleOpts);
     cr.addShape('roundRect', { x: 0.5, y: 1.6, w: 4.2, h: 4.6, fill: { color: PANEL }, line: { color: '1E2A4A' }, rectRadius: 0.1 });
     cr.addText(String(data.crisis.risk), { x: 0.5, y: 2.3, w: 4.2, h: 1.6, fontSize: 92, bold: true, color: rc, align: 'center' });
-    cr.addText(data.crisis.level.toUpperCase(), { x: 0.5, y: 3.95, w: 4.2, h: 0.5, fontSize: 20, bold: true, color: rc, align: 'center', charSpacing: 2 });
-    cr.addText('Risk index · 0–100', { x: 0.5, y: 4.6, w: 4.2, h: 0.4, fontSize: 12, color: MUTED, align: 'center' });
+    cr.addText(sentimentWord(data.crisis.level).toUpperCase(), { x: 0.5, y: 3.95, w: 4.2, h: 0.5, fontSize: 20, bold: true, color: rc, align: 'center', charSpacing: 2 });
+    cr.addText(tr("Risk index · 0–100"), { x: 0.5, y: 4.6, w: 4.2, h: 0.4, fontSize: 12, color: MUTED, align: 'center' });
     const p = data.crisis.peak;
     cr.addText([
-      { text: `Peak day: ${p.day}\n`, options: { fontSize: 15, bold: true, color: TEXT } },
-      { text: `${p.volume} mentions · ${p.negShare}% negative · avg sentiment ${p.sentiment}\n\n`, options: { fontSize: 13, color: MUTED } },
-      { text: `Topics: ${p.topics.map((t) => `${t.topic} (${t.n})`).join(', ')}\n\n`, options: { fontSize: 13, color: ACCENT } },
+      { text: trf("Peak day: {0}\n", p.day), options: { fontSize: 15, bold: true, color: TEXT } },
+      { text: trf("{0} mentions · {1}% negative · avg sentiment {2}\n\n", p.volume, p.negShare, p.sentiment), options: { fontSize: 13, color: MUTED } },
+      { text: trf("Topics: {0}\n\n", p.topics.map((t) => `${t.topic} (${t.n})`).join(', ')), options: { fontSize: 13, color: ACCENT } },
       ...p.content.map((c) => ({ text: `• ${c.title}\n`, options: { fontSize: 12, color: TEXT } })),
     ], { x: 5.1, y: 1.7, w: 7.7, h: 4.5, valign: 'top' });
   }
@@ -245,7 +246,7 @@ export async function GET(req: Request) {
   // ── Emerging trends
   if (has('trends') && data.trends.length) {
     const st = newSlide();
-    st.addText('Radar — emerging trends', titleOpts);
+    st.addText(tr("Radar — emerging trends"), titleOpts);
     st.addText(
       data.trends.slice(0, 6).map((t) => ({
         text: `×${t.score.toFixed(0)}  ${t.topic}${t.explanation ? ` — ${t.explanation}` : ''}`,
@@ -260,7 +261,7 @@ export async function GET(req: Request) {
   const sources = [...new Set(data.dashboard.volumeByDay.map((r) => r.source))];
   if (has('volume') && days.length) {
     const s3 = newSlide();
-    s3.addText('Volume by source (14 days)', titleOpts);
+    s3.addText(tr("Volume by source (14 days)"), titleOpts);
     s3.addChart('bar', sources.map((src) => ({
       name: sourceLabel(src),
       labels: days.map((d) => d.slice(5)),
@@ -276,10 +277,10 @@ export async function GET(req: Request) {
   // ── 4. Sentiment (torta nativa)
   if (has('sentiment') && data.dashboard.sentimentDist.length) {
     const s4 = newSlide();
-    s4.addText('Sentiment (7 days)', titleOpts);
+    s4.addText(tr("Sentiment (7 days)"), titleOpts);
     s4.addChart('doughnut', [{
-      name: 'Sentiment',
-      labels: data.dashboard.sentimentDist.map((r) => r.sentiment),
+      name: tr("Sentiment"),
+      labels: data.dashboard.sentimentDist.map((r) => sentimentWord(r.sentiment)),
       values: data.dashboard.sentimentDist.map((r) => r.n),
     }], {
       x: 3.2, y: 1.3, w: 7, h: 5.6, holeSize: 60,
@@ -291,10 +292,10 @@ export async function GET(req: Request) {
   // ── 4·constellation. Semantic constellation
   if (has('constellation') && data.constellation.nodes.length) {
     const sc = newSlide();
-    sc.addText('Semantic constellation — key terms & co-occurrence', titleOpts);
+    sc.addText(tr("Semantic constellation — key terms & co-occurrence"), titleOpts);
     const top = data.constellation.nodes.slice(0, 14);
     sc.addChart('bar', [{
-      name: 'Frequency',
+      name: tr("Frequency"),
       labels: top.map((n) => n.term),
       values: top.map((n) => n.freq),
     }], {
@@ -304,7 +305,7 @@ export async function GET(req: Request) {
       valGridLine: { color: '1E2A4A' }, catGridLine: { style: 'none' },
     });
     if (data.constellation.edges.length) {
-      sc.addText('Strongest links', { x: 8.1, y: 1.3, w: 4.7, h: 0.4, fontSize: 14, bold: true, color: MUTED });
+      sc.addText(tr("Strongest links"), { x: 8.1, y: 1.3, w: 4.7, h: 0.4, fontSize: 14, bold: true, color: MUTED });
       sc.addTable([
         ['A + B', 'n'].map((t) => ({ text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 12 } })),
         ...data.constellation.edges.slice(0, 12).map((e) => [
@@ -318,10 +319,10 @@ export async function GET(req: Request) {
   // ── 4·pyramid. Author influence pyramid
   if (has('pyramid') && data.pyramid.tiers.length) {
     const sp = newSlide();
-    sp.addText('Author influence pyramid — reach concentration', titleOpts);
+    sp.addText(tr("Author influence pyramid — reach concentration"), titleOpts);
     const tcol: Record<string, string> = { mega: 'FBBF24', macro: 'A78BFA', micro: '38BDF8', longtail: '64748B' };
     sp.addChart('bar', [{
-      name: 'Share of reach %',
+      name: tr("Share of reach %"),
       labels: data.pyramid.tiers.map((t) => `${t.label} (${t.authors})`),
       values: data.pyramid.tiers.map((t) => t.sharePct),
     }], {
@@ -335,15 +336,15 @@ export async function GET(req: Request) {
   // ── 4·network. Influencer network (top autori)
   if (has('network') && data.network.nodes.length) {
     const sn = newSlide();
-    sn.addText('Influencer network — top voices by community', titleOpts);
+    sn.addText(tr("Influencer network — top voices by community"), titleOpts);
     const top = [...data.network.nodes].sort((a, b) => b.engagement - a.engagement).slice(0, 16);
     sn.addTable([
-      ['Author', 'Focus topic', 'Posts', 'Engagement'].map((t) => ({ text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 13 } })),
+      [tr("Author"), tr("Focus topic"), tr("Posts"), tr("Engagement")].map((t) => ({ text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 13 } })),
       ...top.map((n) => [
         { text: n.label, options: { color: TEXT, fontSize: 12 } },
         { text: n.community, options: { color: MUTED, fontSize: 12 } },
         { text: String(n.posts), options: { color: TEXT, fontSize: 12, align: 'right' as const } },
-        { text: n.engagement.toLocaleString('en-US'), options: { color: TEXT, fontSize: 12, align: 'right' as const } },
+        { text: n.engagement.toLocaleString(uiLocale()), options: { color: TEXT, fontSize: 12, align: 'right' as const } },
       ]),
     ], { x: 0.5, y: 1.3, w: 12.3, colW: [4, 4.3, 2, 2], border: { type: 'solid', color: '1E2A4A', pt: 1 } });
   }
@@ -352,10 +353,10 @@ export async function GET(req: Request) {
   if (has('flow') && data.flow.links.length) {
     const lbl = new Map(data.flow.nodes.map((n) => [n.key, n.label]));
     const sf = newSlide();
-    sf.addText('Conversation flow — Source → Topic → Sentiment', titleOpts);
+    sf.addText(tr("Conversation flow — Source → Topic → Sentiment"), titleOpts);
     const top = [...data.flow.links].sort((a, b) => b.value - a.value).slice(0, 18);
     sf.addTable([
-      ['From', 'To', 'Mentions'].map((t) => ({ text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 13 } })),
+      [tr("From"), tr("To"), tr("Mentions")].map((t) => ({ text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 13 } })),
       ...top.map((l) => [
         { text: String(lbl.get(l.source) ?? l.source), options: { color: TEXT, fontSize: 12 } },
         { text: String(lbl.get(l.target) ?? l.target), options: { color: TEXT, fontSize: 12 } },
@@ -367,18 +368,18 @@ export async function GET(req: Request) {
   // ── 4·momentum. Momentum quadrant
   if (has('momentum') && data.momentum.length) {
     const sq = newSlide();
-    sq.addText('Momentum quadrant — topics by volume × acceleration', titleOpts);
+    sq.addText(tr("Momentum quadrant — topics by volume × acceleration"), titleOpts);
     const qcol: Record<string, string> = { 'Rising stars': '34D399', 'Emerging': '38BDF8', 'Steady': 'A78BFA', 'Declining': 'F87171' };
     const rows = [...data.momentum].sort((a, b) => b.volume - a.volume).slice(0, 20);
     sq.addTable([
-      ['Topic', 'Volume', 'Acceleration', 'Quadrant'].map((t) => ({
+      [tr("Topic"), tr("Volume"), tr("Acceleration"), tr("Quadrant")].map((t) => ({
         text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 13 },
       })),
       ...rows.map((p) => [
         { text: p.topic, options: { color: TEXT, fontSize: 12 } },
         { text: String(p.volume), options: { color: TEXT, fontSize: 12, align: 'right' as const } },
         { text: `${p.acceleration > 0 ? '+' : ''}${p.acceleration}%`, options: { color: TEXT, fontSize: 12, align: 'right' as const } },
-        { text: p.quadrant, options: { color: qcol[p.quadrant] ?? 'CBD5E1', bold: true, fontSize: 12 } },
+        { text: sentimentWord(p.quadrant), options: { color: qcol[p.quadrant] ?? 'CBD5E1', bold: true, fontSize: 12 } },
       ]),
     ], { x: 0.5, y: 1.3, w: 12.3, colW: [6.3, 2, 2, 2], border: { type: 'solid', color: '1E2A4A', pt: 1 } });
   }
@@ -386,10 +387,10 @@ export async function GET(req: Request) {
   // ── 4a. Emotion radar
   if (has('emotions') && data.emotions.length) {
     const se = newSlide();
-    se.addText('Emotion radar — emotional fingerprint (30 days)', titleOpts);
+    se.addText(tr("Emotion radar — emotional fingerprint (30 days)"), titleOpts);
     se.addChart('radar', [{
-      name: 'Share %',
-      labels: data.emotions.map((e) => e.emotion),
+      name: tr("Share %"),
+      labels: data.emotions.map((e) => sentimentWord(e.emotion)),
       values: data.emotions.map((e) => e.share),
     }], {
       x: 1.5, y: 1.3, w: 10.3, h: 5.4,
@@ -402,10 +403,10 @@ export async function GET(req: Request) {
   // ── 4b. Geographic map (per area/lingua)
   if (has('geo') && data.geo.length) {
     const s4b = newSlide();
-    s4b.addText('Geographic map — conversation by area (language-inferred)', titleOpts);
+    s4b.addText(tr("Geographic map — conversation by area (language-inferred)"), titleOpts);
     const geo = data.geo.slice(0, 12);
     s4b.addChart('bar', [{
-      name: 'Mentions',
+      name: tr("Mentions"),
       labels: geo.map((g) => g.country),
       values: geo.map((g) => g.volume),
     }], {
@@ -415,7 +416,7 @@ export async function GET(req: Request) {
       valGridLine: { color: '1E2A4A' }, catGridLine: { style: 'none' },
     });
     s4b.addTable([
-      ['Area', 'Mentions', 'Share', 'Sentiment'].map((t) => ({
+      [tr("Area"), tr("Mentions"), tr("Share"), tr("Sentiment")].map((t) => ({
         text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 12 },
       })),
       ...geo.map((g) => [g.country, String(g.volume), `${g.share}%`, g.sentiment === null ? 'n/a' : g.sentiment.toFixed(2)]
@@ -426,7 +427,7 @@ export async function GET(req: Request) {
   // ── 4·sov. Share of Voice over time (area impilata)
   if (has('sov') && data.sov.entities.length && data.sov.days.length) {
     const ss = newSlide();
-    ss.addText('Share of Voice over time (30 days)', titleOpts);
+    ss.addText(tr("Share of Voice over time (30 days)"), titleOpts);
     const labels = data.sov.days.map((d) => String(d.day).slice(5));
     ss.addChart('area', data.sov.entities.map((e) => ({
       name: e,
@@ -444,9 +445,9 @@ export async function GET(req: Request) {
   const totalBench = data.benchmark.reduce((s, r) => s + r.total, 0);
   if (has('benchmark') && totalBench > 0) {
     const s5 = newSlide();
-    s5.addText('Benchmark — share of voice (14 days)', titleOpts);
+    s5.addText(tr("Benchmark — share of voice (14 days)"), titleOpts);
     s5.addChart('pie', [{
-      name: 'Share of voice',
+      name: tr("Share of voice"),
       labels: data.benchmark.map((r) => r.entity.name),
       values: data.benchmark.map((r) => r.total),
     }], {
@@ -455,7 +456,7 @@ export async function GET(req: Request) {
       showLegend: true, legendPos: 'b', legendColor: MUTED, dataLabelColor: TEXT, showPercent: true,
     });
     s5.addTable([
-      ['Entity', 'Mentions', 'SOV', 'Sentiment'].map((t) => ({
+      [tr("Entity"), tr("Mentions"), 'SOV', tr("Sentiment")].map((t) => ({
         text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 13 },
       })),
       ...data.benchmark.map((r) => [
@@ -470,9 +471,9 @@ export async function GET(req: Request) {
   // ── 6. Audience
   if (has('audience') && data.audience.communities.length) {
     const s6 = newSlide();
-    s6.addText('Audience — where the conversation happens', titleOpts);
+    s6.addText(tr("Audience — where the conversation happens"), titleOpts);
     s6.addChart('bar', [{
-      name: 'Mentions',
+      name: tr("Mentions"),
       labels: data.audience.communities.slice(0, 8).map((c) => c.community ?? '—'),
       values: data.audience.communities.slice(0, 8).map((c) => c.n),
     }], {
@@ -480,12 +481,12 @@ export async function GET(req: Request) {
       chartColors: [ACCENT], catAxisLabelColor: MUTED, valAxisLabelColor: MUTED,
       showLegend: false, valGridLine: { color: '1E2A4A' }, catGridLine: { style: 'none' },
     });
-    s6.addText('Languages', { x: 7.3, y: 1.4, w: 5.5, h: 0.4, fontSize: 14, bold: true, color: MUTED });
+    s6.addText(tr("Languages"), { x: 7.3, y: 1.4, w: 5.5, h: 0.4, fontSize: 14, bold: true, color: MUTED });
     s6.addText(
       data.audience.languages.map((l) => `${l.language.toUpperCase()} (${l.n})`).join('  ·  ') || '—',
       { x: 7.3, y: 1.85, w: 5.5, h: 1.2, fontSize: 13, color: TEXT },
     );
-    s6.addText('Most influential authors', { x: 7.3, y: 3.2, w: 5.5, h: 0.4, fontSize: 14, bold: true, color: MUTED });
+    s6.addText(tr("Most influential authors"), { x: 7.3, y: 3.2, w: 5.5, h: 0.4, fontSize: 14, bold: true, color: MUTED });
     s6.addText(
       data.audience.authors.slice(0, 8).map((a) => `${a.author} — ${sourceLabel(a.source)}`).join('\n') || '—',
       { x: 7.3, y: 3.65, w: 5.5, h: 3, fontSize: 12, color: TEXT, lineSpacing: 18 },
@@ -495,9 +496,9 @@ export async function GET(req: Request) {
   // ── 7. Contenuti top
   if (has('content') && data.ratings.length) {
     const s7 = newSlide();
-    s7.addText('Top content by engagement', titleOpts);
+    s7.addText(tr("Top content by engagement"), titleOpts);
     s7.addTable([
-      ['Content', 'Source', 'Engagement', 'AI score', 'Risk'].map((t) => ({
+      [tr("Content"), tr("Source"), tr("Engagement"), tr("AI score"), tr("Risk")].map((t) => ({
         text: t, options: { bold: true, color: TEXT, fill: { color: PANEL }, fontSize: 12 },
       })),
       ...data.ratings.slice(0, 9).map((r) => [
@@ -518,7 +519,7 @@ export async function GET(req: Request) {
     };
     // Slide di apertura con la tesi
     const st0 = newSlide();
-    st0.addText('Point of View', { x: 0.5, y: 2.4, w: 12.3, h: 0.5, fontSize: 16, color: ACCENT, align: 'center', charSpacing: 4 });
+    st0.addText(tr("Point of View"), { x: 0.5, y: 2.4, w: 12.3, h: 0.5, fontSize: 16, color: ACCENT, align: 'center', charSpacing: 4 });
     st0.addText(pv.headline, { x: 1.2, y: 2.4, w: 10.9, h: 1.6, fontSize: 30, bold: true, color: TEXT, align: 'center' });
     if ((pv.intro ?? []).length) {
       st0.addText(pv.intro.map((par) => par.text).join('\n\n'),
@@ -546,15 +547,15 @@ export async function GET(req: Request) {
     // Contro-segnali + implicazioni
     if (pv.counterSignals.length || pv.implications.length) {
       const sc = newSlide();
-      sc.addText('Counter-signals & implications', titleOpts);
+      sc.addText(tr("Counter-signals & implications"), titleOpts);
       if (pv.counterSignals.length) {
-        sc.addText('What argues against', { x: 0.5, y: 1.3, w: 6, h: 0.35, fontSize: 14, bold: true, color: 'FBBF24' });
+        sc.addText(tr("What argues against"), { x: 0.5, y: 1.3, w: 6, h: 0.35, fontSize: 14, bold: true, color: 'FBBF24' });
         sc.addText(pv.counterSignals.map((c) => ({
           text: c.point, options: { fontSize: 13, color: TEXT, bullet: { code: '2022' }, breakLine: true },
         })), { x: 0.5, y: 1.75, w: 6, h: 4.6, lineSpacing: 20, valign: 'top' });
       }
       if (pv.implications.length) {
-        sc.addText('So what', { x: 6.9, y: 1.3, w: 6, h: 0.35, fontSize: 14, bold: true, color: ACCENT });
+        sc.addText(tr("So what"), { x: 6.9, y: 1.3, w: 6, h: 0.35, fontSize: 14, bold: true, color: ACCENT });
         sc.addText(pv.implications.map((t) => ({
           text: t, options: { fontSize: 13, color: TEXT, bullet: { code: '2022' }, breakLine: true },
         })), { x: 6.9, y: 1.75, w: 6, h: 4.6, lineSpacing: 20, valign: 'top' });
@@ -565,10 +566,10 @@ export async function GET(req: Request) {
   // ── Narrazioni
   if (has('narratives') && data.narratives.length) {
     const sn = newSlide();
-    sn.addText('Narratives', titleOpts);
+    sn.addText(tr("Narratives"), titleOpts);
     sn.addText(
       data.narratives.slice(0, 6).map((n) => ({
-        text: `${n.title}  [${n.stance ?? 'neutral'}${n.coordinated ? ', coordinated' : ''}] · ${n.mentionCount} posts`,
+        text: trf("{0}  [{1}{2}] · {3} posts", n.title, sentimentWord(n.stance ?? 'neutral'), n.coordinated ? tr(", coordinated") : '', n.mentionCount),
         options: { fontSize: 14, color: TEXT, bullet: { code: '2022' }, breakLine: true },
       })),
       { x: 0.5, y: 1.3, w: 12.3, h: 5.6, lineSpacing: 22, valign: 'top' },
@@ -578,10 +579,10 @@ export async function GET(req: Request) {
   // ── Timeline
   if (has('timeline') && data.timeline.length) {
     const stl = newSlide();
-    stl.addText('Sector timeline', titleOpts);
+    stl.addText(tr("Sector timeline"), titleOpts);
     stl.addText(
       data.timeline.slice(0, 12).map((e) => ({
-        text: `${new Date(e.eventDate).toLocaleDateString('en-US')} — ${e.title}`,
+        text: `${new Date(e.eventDate).toLocaleDateString(uiLocale())} — ${e.title}`,
         options: { fontSize: 13, color: TEXT, bullet: { code: '2022' }, breakLine: true },
       })),
       { x: 0.5, y: 1.3, w: 12.3, h: 5.6, lineSpacing: 20, valign: 'top' },
@@ -591,12 +592,12 @@ export async function GET(req: Request) {
   // ── Alerts
   if (has('alerts') && data.alerts.length) {
     const sa = newSlide();
-    sa.addText('Recent alerts', titleOpts);
+    sa.addText(tr("Recent alerts"), titleOpts);
     sa.addText(
       data.alerts.slice(0, 8).map((a) => {
         const ex = (a.data as { explanation?: string } | null)?.explanation;
         return {
-          text: `[${new Date(a.createdAt).toLocaleDateString('en-US')}] ${a.message}${ex ? ` — ${ex}` : ''}`,
+          text: `[${new Date(a.createdAt).toLocaleDateString(uiLocale())}] ${a.message}${ex ? ` — ${ex}` : ''}`,
           options: { fontSize: 13, color: TEXT, bullet: { code: '2022' }, breakLine: true },
         };
       }),
@@ -607,7 +608,7 @@ export async function GET(req: Request) {
   // ── 8. Brief
   if (has('brief') && data.briefs[0]) {
     const s8 = newSlide();
-    s8.addText(`Daily brief — ${new Date(data.briefs[0].briefDate).toLocaleDateString('en-US')}`, titleOpts);
+    s8.addText(trf("Daily brief — {0}", new Date(data.briefs[0].briefDate).toLocaleDateString(uiLocale())), titleOpts);
     const lines = briefToBlocks(data.briefs[0].content).slice(0, 18).map((b) => ({
       text: b.text,
       options: {
@@ -625,15 +626,15 @@ export async function GET(req: Request) {
   const ppl = data.people;
   if (has('people') && ppl.ranking.length > 1) {
     const sp = newSlide();
-    sp.addText('People — the team at a glance', titleOpts);
+    sp.addText(tr("People — the team at a glance"), titleOpts);
     sp.addTable(
       [
-        ['Person', 'Audience', 'Posts / month', 'Avg engagement'].map((t) => ({
+        [tr("Person"), tr("Audience"), tr("Posts / month"), tr("Avg engagement")].map((t) => ({
           text: t, options: { bold: true, color: TEXT, fill: { color: PANEL } },
         })),
         ...ppl.ranking.slice(0, 12).map((r) => [
           r.name,
-          r.followers === null ? '—' : r.followers.toLocaleString('en-US'),
+          r.followers === null ? '—' : r.followers.toLocaleString(uiLocale()),
           r.perMonth === null ? '—' : String(r.perMonth),
           r.engagement === null ? '—' : String(Math.round(r.engagement)),
         ].map((t) => ({ text: t, options: { color: TEXT } }))),
@@ -643,7 +644,7 @@ export async function GET(req: Request) {
   }
   if (has('peopleGrowth') && ppl.cards.some((x) => x.followers)) {
     const sg2 = newSlide();
-    sg2.addText('Audience growth per person', titleOpts);
+    sg2.addText(tr("Audience growth per person"), titleOpts);
     const rows = ppl.cards.filter((x) => x.followers)
       .sort((a, b) => b.followers!.gained - a.followers!.gained).slice(0, 12);
     const max = Math.max(1, ...rows.map((x) => Math.abs(x.followers!.gained)));
@@ -655,7 +656,7 @@ export async function GET(req: Request) {
         x: 4.5, y: y + rowH * 0.22, w: Math.max(0.08, (Math.abs(x.followers!.gained) / max) * 6.6), h: rowH * 0.56,
         fill: { color: x.followers!.gained >= 0 ? '34D399' : 'F87171' }, rectRadius: 0.03, line: { color: BG, width: 0 },
       });
-      sg2.addText(`${x.followers!.gained >= 0 ? '+' : ''}${x.followers!.gained.toLocaleString('en-US')}  ·  now ${x.followers!.latest.toLocaleString('en-US')}`,
+      sg2.addText(trf("{0}{1}  ·  now {2}", x.followers!.gained >= 0 ? '+' : '', x.followers!.gained.toLocaleString(uiLocale()), x.followers!.latest.toLocaleString(uiLocale())),
         { x: 11.1, y, w: 1.8, h: rowH, fontSize: 10, color: MUTED, align: 'right', valign: 'middle' });
     });
   }
@@ -666,11 +667,11 @@ export async function GET(req: Request) {
     const sg = newSlide();
     sg.addText(chart.title, titleOpts);
     sg.addText(
-      `${chart.yLabel} per ${chart.xLabel}${chart.zLabel ? `, diviso per ${chart.zLabel}` : ''}  ·  ultimi ${chart.days} giorni`,
+      trf("{0} per {1}{2}  ·  ultimi {3} giorni", chart.yLabel, chart.xLabel, chart.zLabel ? trf(", diviso per {0}", chart.zLabel) : '', chart.days),
       { x: 0.5, y: 1.05, w: 12.3, h: 0.35, fontSize: 12, color: MUTED },
     );
     if (!chart.rows.length) {
-      sg.addText('Nessun dato con questi campi nel periodo del grafico.',
+      sg.addText(tr("Nessun dato con questi campi nel periodo del grafico."),
         { x: 0.5, y: 2.5, w: 12.3, h: 0.5, fontSize: 16, color: MUTED });
       continue;
     }
@@ -688,11 +689,11 @@ export async function GET(req: Request) {
         x: 4.5, y: y + rowH * 0.22, w: Math.max(0.08, (value / max) * 6.6), h: rowH * 0.56,
         fill: { color: ENTITY_COLORS[i % ENTITY_COLORS.length] }, rectRadius: 0.03, line: { color: BG, width: 0 },
       });
-      sg.addText(Number.isInteger(value) ? value.toLocaleString('en-US') : value.toFixed(2),
+      sg.addText(Number.isInteger(value) ? value.toLocaleString(uiLocale()) : value.toFixed(2),
         { x: 11.3, y, w: 1.5, h: rowH, fontSize: 11, color: MUTED, align: 'right', valign: 'middle' });
     });
     if (byX.size > top.length) {
-      sg.addText(`Altre ${byX.size - top.length} voci non mostrate.`,
+      sg.addText(trf("Altre {0} voci non mostrate.", byX.size - top.length),
         { x: 0.5, y: 6.6, w: 12.3, h: 0.3, fontSize: 10, color: MUTED });
     }
   }
