@@ -122,6 +122,9 @@ export function TeamManager({ users }: { users: Row[] }) {
         <p className="mt-2 text-[11px] text-slate-600">
           {tr("Generates a temporary password to hand over manually. The system sends no email.")}
         </p>
+        <p className="mt-1 text-[11px] text-slate-600">
+          {tr("A new member sees only their own projects and those shared with the whole team. To give access to other projects, add them to a group below, or open the project in Settings → Projects → Access.")}
+        </p>
       </section>
     </div>
   );

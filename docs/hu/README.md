@@ -231,6 +231,23 @@ Változatlan maradt (szándékosan):
 - A demóadatok és a szövegfelismeréshez használt olasz kulcsszólisták.
 - A már elmentett tartalmak (riportkommentárok, lekérdezés-jegyzetek) azon a nyelven maradnak, amelyen készültek.
 
+## 7. fázis: csoportok és projekt-hozzáférés
+
+Eddig egy új felhasználó (tag) csak a saját projektjeit és az „egész csapattal megosztott” projekteket látta, ez utóbbiakat csak olvasásra. Most egy projekt kiosztható felhasználóknak és csoportoknak is.
+
+| Szerep | Mit lát, mit tehet |
+|---|---|
+| Adminisztrátor | Minden projektet lát és szerkeszt, csoportokat kezel. |
+| Tulajdonos (a projekt létrehozója) | Látja, szerkeszti, törli a projektet, és jogot oszt ki rá. |
+| Szerkesztő | Látja a projektet, és módosíthatja a beállításait, a lekérdezéseit és a forrásait. |
+| Olvasó | Látja az adatokat és a jelentéseket, de nem módosíthat. |
+
+- **Csoportok:** Beállítások → Csapat → Csoportok. Itt hozhatók létre, nevezhetők át és törölhetők a csoportok, és itt vehetők fel vagy vehetők ki a tagjaik.
+- **Hozzáférés kiosztása:** Projektek → a projekt kiválasztása → Hozzáférés. Felhasználónak vagy csoportnak, olvasó vagy szerkesztő szinttel. Ha valaki több úton is kap jogot (közvetlenül és csoporton át), a legerősebb érvényes.
+- Projektet törölni csak a tulajdonos vagy egy adminisztrátor tud (a szerkesztő nem).
+- Ha egy csoportot, felhasználót vagy projektet törölnek, a hozzá tartozó jogok is megszűnnek.
+- Új adatbázistáblák: `user_groups`, `user_group_members`, `project_access`. Indításkor automatikusan létrejönnek; a meglévő adatok nem változnak.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.

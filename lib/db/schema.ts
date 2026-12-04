@@ -24,6 +24,32 @@ export const users = pgTable('users', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Felhasználói csoportok és projekt-hozzáférés (7. fázis).
+// Egy projektet a tulajdonosa és az admin mindig lát; ezen felül egy
+// felhasználó vagy egy csoport kaphat hozzá olvasó ('viewer') vagy
+// szerkesztő ('editor') jogot. A „megosztás az egész csapattal” (visibility)
+// továbbra is mindenkinek olvasási jogot ad.
+export const userGroups = pgTable('user_groups', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull().unique(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const userGroupMembers = pgTable('user_group_members', {
+  id: serial('id').primaryKey(),
+  groupId: integer('group_id').notNull(),
+  userId: integer('user_id').notNull(),
+});
+
+export const projectAccess = pgTable('project_access', {
+  id: serial('id').primaryKey(),
+  projectId: integer('project_id').notNull(),
+  userId: integer('user_id'),
+  groupId: integer('group_id'),
+  role: text('role').notNull().default('viewer'), // 'viewer' | 'editor'
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type KeyMessage = { id: string; text: string; terms: string[] };
 
 export const projects = pgTable('projects', {

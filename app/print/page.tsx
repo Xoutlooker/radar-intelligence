@@ -1,6 +1,7 @@
+import { canEditProject } from '@/lib/project-access';
 import { tr } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
-import { getCurrentUser, isAdmin } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
 import { PageHeader, EmptyState } from '@/components/ui';
 import { PrintUpload } from '@/components/print-upload';
@@ -13,7 +14,7 @@ export default async function PrintPage() {
   const t = await getT();
   const [user, project] = await Promise.all([getCurrentUser(), getCurrentProject()]);
   if (!project) return <EmptyState message={t('ui.noProject', 'No project configured.')} />;
-  const canEdit = Boolean(user && (isAdmin(user) || project.ownerId === user.id));
+  const canEdit = await canEditProject(user, project.id);
 
   return (
     <>
