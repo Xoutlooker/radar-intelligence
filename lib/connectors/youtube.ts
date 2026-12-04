@@ -88,6 +88,19 @@ async function api<T>(path: string, params: Record<string, string>, key: string)
 // ---------------------------------------------------------------------------
 // Keresés
 
+/**
+ * A YouTube-keresésből kimaradnak a legfeljebb 3 betűs, szóköz nélküli
+ * kifejezések (pl. „NKE”): ezek más nyelveken közönséges szavak vagy tőzsdei
+ * jelek (igbo „nke”, Nike: $NKE), a keresés tele lett zajjal. A figyelt
+ * (magyar) csatornák videóinál továbbra is számítanak.
+ */
+export function youtubeSearchTerms(terms: string[]): string[] {
+  return terms.filter((t) => {
+    const s = t.replace(/["|]/g, ' ').trim();
+    return s.length > 3 || /\s/.test(s);
+  });
+}
+
 const quote = (t: string) => {
   const s = t.replace(/["|]/g, ' ').replace(/\s+/g, ' ').trim();
   return s.includes(' ') ? `"${s}"` : s;
@@ -98,7 +111,7 @@ const quote = (t: string) => {
  * kizárásként érti. Egy hívás így több kifejezést lefed, ugyanannyi keretért.
  */
 export function youtubeSearchQuery(q: Pick<ListeningQuery, 'anyTerms' | 'excludeTerms'>, max = TERMS_PER_SEARCH): string {
-  const any = q.anyTerms.map(quote).filter(Boolean).slice(0, max);
+  const any = youtubeSearchTerms(q.anyTerms).map(quote).filter(Boolean).slice(0, max);
   const not = (q.excludeTerms ?? []).map(quote).filter(Boolean).slice(0, 5).map((t) => `-${t}`);
   return [any.join('|'), ...not].filter(Boolean).join(' ');
 }
@@ -274,6 +287,44 @@ export function videoToMention(v: Video, terms: string[]): RawMention | null {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Nyelvi szűrés
+//
+// A regionCode/relevanceLanguage a YouTube-nál csak rangsorol, nem szűr: egy
+// magyar projekt keresése is hozott igbo, kinyarwanda, hindi videókat. A videó
+// akkor marad, ha a megadott nyelve a projekt nyelve, vagy – magyar projektnél –
+// a szövege magyarnak látszik.
+
+const HU_WORDS = new Set([
+  'az', 'és', 'hogy', 'nem', 'egy', 'is', 'van', 'volt', 'lesz', 'meg', 'már', 'csak', 'mint', 'ez', 'azt', 'ezt',
+  'kell', 'után', 'között', 'alatt', 'mert', 'vagy', 'pedig', 'még', 'szerint', 'című', 'részt', 'hírek', 'magyar',
+  'magyarország', 'budapest', 'egyetem', 'egyetemi', 'kormány', 'interjú', 'beszélgetés', 'adás', 'műsor', 'ma',
+  'mit', 'miért', 'hogyan', 'mikor', 'aki', 'ami', 'amely', 'nagyon', 'így', 'úgy', 'sem', 'ellen', 'számára',
+]);
+
+/** Magyarnak látszik-e a szöveg: jellegzetes szavak és ékezetek alapján. */
+export function looksHungarian(text: string): boolean {
+  const lower = text.toLowerCase();
+  const words = lower.match(/[\p{L}]+/gu) ?? [];
+  let score = 0;
+  for (const w of words) if (HU_WORDS.has(w)) score++;
+  if (/[őű]/.test(lower)) score += 2;
+  else if (/[áéíóöüú]/.test(lower)) score += 1;
+  return score >= 2;
+}
+
+/** Megtartható-e a videó a projekt nyelvei alapján. */
+export function languageAllowed(m: Pick<RawMention, 'title' | 'content' | 'language'>, languages: string[]): boolean {
+  const langs = languages.map((l) => l.slice(0, 2).toLowerCase()).filter(Boolean);
+  if (langs.length === 0) return true;
+  const declared = m.language?.slice(0, 2).toLowerCase();
+  if (declared && langs.includes(declared)) return true;
+  if (langs.includes('hu') && looksHungarian(`${m.title ?? ''} ${m.content}`)) return true;
+  // Nyelvfelismerés csak magyarra van: más nyelvű projektnél a nyelv nélküli videó marad.
+  if (!declared && langs.some((l) => l !== 'hu')) return true;
+  return false;
+}
+
 /** A csatornák videóit helyben szűrjük: kell legalább egy kifejezés (szó elején, ékezet nélkül). */
 export function matchesAny(m: Pick<RawMention, 'title' | 'content'>, terms: string[]): boolean {
   const list = terms.filter((t) => t.trim());
@@ -307,11 +358,15 @@ export const youtube: Connector = {
     ]);
     const out: RawMention[] = [];
     if (searched.status === 'fulfilled') {
-      for (const v of searched.value) { const m = videoToMention(v, terms); if (m) out.push(m); }
+      for (const v of searched.value) {
+        const m = videoToMention(v, terms);
+        if (m && languageAllowed(m, q.languages)) out.push(m);
+      }
     }
     if (watched.status === 'fulfilled') {
       for (const v of watched.value) {
         const m = videoToMention(v, terms);
+        // A figyelt csatornákat a felhasználó választotta: itt nincs nyelvi szűrés.
         if (m && matchesAny(m, terms)) out.push(m);
       }
     }

@@ -13,11 +13,11 @@ const q = (anyTerms: string[], extra: Record<string, unknown> = {}) => ({
 });
 
 test('egy keresés több kifejezést lefed a YouTube VAGY-operátorával', () => {
-  assert.equal(youtubeSearchQuery({ anyTerms: ['Nemzeti Közszolgálati Egyetem', 'NKE'], excludeTerms: ['foci'] }),
-    '"Nemzeti Közszolgálati Egyetem"|NKE -foci');
+  assert.equal(youtubeSearchQuery({ anyTerms: ['Nemzeti Közszolgálati Egyetem', 'Ludovika'], excludeTerms: ['foci'] }),
+    '"Nemzeti Közszolgálati Egyetem"|Ludovika -foci');
   // Legfeljebb öt kifejezés, a | és az idézőjel nem törheti el a kifejezést.
-  const many = youtubeSearchQuery({ anyTerms: ['a|b', 'c"d', 'e', 'f', 'g', 'h'], excludeTerms: [] });
-  assert.equal(many, '"a b"|"c d"|e|f|g');
+  const many = youtubeSearchQuery({ anyTerms: ['a|b', 'c"d', 'egyes', 'kettes', 'hármas', 'négyes'], excludeTerms: [] });
+  assert.equal(many, '"a b"|"c d"|egyes|kettes|hármas');
   assert.equal(youtubeSearchQuery({ anyTerms: [], excludeTerms: [] }), '');
 });
 
@@ -148,7 +148,7 @@ test('keresés nélkül, csatorna nélkül nincs hívás; kerethibánál a csato
     assert.equal(calls.length, 0);
 
     setConnectorConfig({ YOUTUBE_API_KEY: 'k', YOUTUBE_CHANNELS: '@telex' });
-    const out = await youtube.fetchMentions(q(['NKE'], { youtubeSearch: true }));
+    const out = await youtube.fetchMentions(q(['NKE', 'Ludovika'], { youtubeSearch: true }));
     assert.deepEqual(out.map((m) => m.externalId), ['v1']);
     assert.ok(calls.includes('search') && calls.includes('playlistItems'));
     const { takeYoutubeQuotaHit } = await import('../lib/connectors/youtube');
@@ -157,7 +157,63 @@ test('keresés nélkül, csatorna nélkül nincs hívás; kerethibánál a csato
 
     // Csak keresés, és az is kerethibát kap: ezt jelezni kell.
     setConnectorConfig({ YOUTUBE_API_KEY: 'k' });
-    await assert.rejects(youtube.fetchMentions(q(['NKE'], { youtubeSearch: true })), /keret|quota/i);
+    await assert.rejects(youtube.fetchMentions(q(['Ludovika'], { youtubeSearch: true })), /keret|quota/i);
+  } finally {
+    globalThis.fetch = realFetch;
+    setConnectorConfig({});
+  }
+});
+
+test('8b: a legfeljebb 3 betűs rövidítés kimarad a YouTube-keresésből', async () => {
+  const { youtubeSearchTerms } = await import('../lib/connectors/youtube');
+  assert.deepEqual(youtubeSearchTerms(['NKE', 'Ludovika', 'Nemzeti Közszolgálati Egyetem', 'MI', 'a b']),
+    ['Ludovika', 'Nemzeti Közszolgálati Egyetem', 'a b']);
+  assert.equal(youtubeSearchQuery({ anyTerms: ['NKE', 'Ludovika'], excludeTerms: [] }), 'Ludovika');
+  assert.equal(youtubeSearchQuery({ anyTerms: ['NKE'], excludeTerms: [] }), '');
+});
+
+test('8b: magyar projektben csak a magyar videók maradnak (valós zajos példák)', async () => {
+  const { languageAllowed, looksHungarian } = await import('../lib/connectors/youtube');
+  const hu = ['hu'];
+  const v = (title: string, content = '', language?: string) => ({ title, content, language });
+  // Zaj, amit a „NKE” keresés hozott:
+  assert.equal(languageAllowed(v('Ike bu nke anyi 👹💪🏾'), hu), false);
+  assert.equal(languageAllowed(v('CHINEKE NKE ELUIGWE 🙏 | Powerful Live Igbo Gospel Praise', 'Experience the power of praise'), hu), false);
+  assert.equal(languageAllowed(v('Guceceka Si Intege Nke;Ni imbaraga zo kwifata'), hu), false);
+  assert.equal(languageAllowed(v('$NKE long #shorts', 'NKE may look like it has found a bottom', 'en'), hu), false);
+  assert.equal(languageAllowed(v('Gaon....bihar #villagelife #viral #nke'), hu), false);
+  assert.equal(languageAllowed(v('Experiencia única en la ciudad', 'Más información aquí'), hu), false);
+  // Ami maradjon:
+  assert.equal(languageAllowed(v('NKE Hírek 2026.12.04.', 'Ünnepélyes keretek között került megrendezésre szerda délután az Egyetemi címek'), hu), true);
+  assert.equal(languageAllowed(v('Bármi', '', 'hu'), hu), true);
+  assert.equal(languageAllowed(v('Interjú a Ludovika kutatójával', 'Beszélgetés a biztonságpolitikáról'), hu), true);
+  // Ha a megadott nyelv rossz, de a szöveg egyértelműen magyar, marad.
+  assert.equal(languageAllowed(v('Mit jelent ez Magyarország számára?', 'A szakértő szerint nem lesz könnyű', 'en'), hu), true);
+  // Más nyelvű projektnél nyelv nélküli videó marad, más megadott nyelvű nem.
+  assert.equal(languageAllowed(v('Anything'), ['en']), true);
+  assert.equal(languageAllowed(v('Algo', '', 'es'), ['en']), false);
+  assert.equal(languageAllowed(v('Algo'), []), true);
+  assert.ok(looksHungarian('Ünnepélyes gála az egyetemen'));
+  assert.ok(!looksHungarian('Über die Brücke'));
+});
+
+test('8b: a nem magyar csatornavideó és keresési találat kimarad', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL) => {
+    const name = new URL(String(input)).pathname.split('/').pop();
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    const now = new Date().toISOString();
+    if (name === 'search') return json({ items: [{ id: { videoId: 's1' } }, { id: { videoId: 's2' } }] });
+    if (name === 'videos') return json({ items: [
+      { id: 's1', snippet: { title: 'Ike bu nke anyi', description: '', channelTitle: 'IKEM', publishedAt: now } },
+      { id: 's2', snippet: { title: 'Ludovika: interjú a rektorral', description: 'Beszélgetés az egyetem jövőjéről', channelTitle: 'Hír TV', publishedAt: now, defaultAudioLanguage: 'hu' } },
+    ] });
+    return json({});
+  }) as typeof fetch;
+  try {
+    setConnectorConfig({ YOUTUBE_API_KEY: 'k' });
+    const out = await youtube.fetchMentions(q(['NKE', 'Ludovika'], { youtubeSearch: true }));
+    assert.deepEqual(out.map((m) => m.externalId), ['s2']);
   } finally {
     globalThis.fetch = realFetch;
     setConnectorConfig({});

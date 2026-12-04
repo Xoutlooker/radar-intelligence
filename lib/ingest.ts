@@ -6,7 +6,7 @@ import { mentions, projects, benchmarkEntities } from '@/lib/db/schema';
 import { CONNECTORS, kindOf } from '@/lib/connectors';
 import { setTelegramChannels } from '@/lib/connectors/telegram';
 import { setRssFeeds } from '@/lib/connectors/rss';
-import { takeYoutubeQuotaHit, youtubeChannelsConfigured } from '@/lib/connectors/youtube';
+import { takeYoutubeQuotaHit, youtubeChannelsConfigured, youtubeSearchTerms } from '@/lib/connectors/youtube';
 import { markYoutubeQuotaExhausted, recordYoutubeSearches, youtubeAllowedFor, youtubeSearchAllowance } from '@/lib/youtube-quota';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
 import type { RawMention, ListeningQuery } from '@/lib/connectors/types';
@@ -300,7 +300,10 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   if (searchPlan) {
     for (const c of enabled) {
       if (c.id === 'youtube') {
-        const toSearch = new Set((await rotateQueries(searchPlan, `ingest_query_rotation_${project.id}_youtube`, youtubeAllowance)).map((x) => x.id));
+        // Csak az a lekérdezés kap keresést, amelynek van kereshető kifejezése
+        // (a 3 betűs rövidítések kimaradnak, lásd youtubeSearchTerms).
+        const searchable = searchPlan.filter((cq) => youtubeSearchTerms(cq.anchor).length > 0);
+        const toSearch = new Set((await rotateQueries(searchable, `ingest_query_rotation_${project.id}_youtube`, youtubeAllowance)).map((x) => x.id));
         for (const cq of searchPlan) {
           const search = toSearch.has(cq.id);
           if (!search && !youtubeChannels) continue;
@@ -333,7 +336,7 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   }
   for (const c of searchPlan ? [] : enabled) {
     if (c.id === 'youtube') {
-      const search = youtubeAllowance > 0;
+      const search = youtubeAllowance > 0 && youtubeSearchTerms(q.anyTerms).length > 0;
       if (!search && !youtubeChannels) continue;
       const anyTerms = search ? await rotateTerms(q.anyTerms, `ingest_rotation_project_${project.id}_${c.id}`) : q.anyTerms;
       if (search) youtubeSearches++;
