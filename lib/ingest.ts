@@ -6,6 +6,8 @@ import { mentions, projects, benchmarkEntities } from '@/lib/db/schema';
 import { CONNECTORS, kindOf } from '@/lib/connectors';
 import { setTelegramChannels } from '@/lib/connectors/telegram';
 import { setRssFeeds } from '@/lib/connectors/rss';
+import { takeYoutubeQuotaHit, youtubeChannelsConfigured } from '@/lib/connectors/youtube';
+import { markYoutubeQuotaExhausted, recordYoutubeSearches, youtubeAllowedFor, youtubeSearchAllowance } from '@/lib/youtube-quota';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
 import type { RawMention, ListeningQuery } from '@/lib/connectors/types';
 import { RETENTION_DAYS } from '@/lib/retention';
@@ -154,11 +156,12 @@ type Job = {
 // lì le query si alternano, poche per volta, e nell'arco di qualche giro
 // passano tutte. Le fonti generose le fanno tutte a ogni giro.
 const QUERIES_PER_RUN_ON_TIGHT = 2;
-async function rotateQueries(list: CompiledQuery[], key: string): Promise<CompiledQuery[]> {
-  if (list.length <= QUERIES_PER_RUN_ON_TIGHT) return list;
+async function rotateQueries(list: CompiledQuery[], key: string, count = QUERIES_PER_RUN_ON_TIGHT): Promise<CompiledQuery[]> {
+  if (count <= 0) return [];
+  if (list.length <= count) return list;
   const offset = (await getMeta<number>(key)) ?? 0;
-  await setMeta(key, offset + QUERIES_PER_RUN_ON_TIGHT);
-  return Array.from({ length: QUERIES_PER_RUN_ON_TIGHT }, (_, i) => list[(offset + i) % list.length]);
+  await setMeta(key, offset + count);
+  return Array.from({ length: count }, (_, i) => list[(offset + i) % list.length]);
 }
 
 // Con una ricerca per concorrente, un progetto con una dozzina di entità
@@ -265,6 +268,8 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   let enabled = CONNECTORS
     .filter((c) => c.enabled())
     .filter((c) => !DISABLED_SOURCES.has(c.id))
+    // YOUTUBE_PROJECTS: a szűk YouTube-keret csak a megadott projekteké.
+    .filter((c) => c.id !== 'youtube' || youtubeAllowedFor(project.id))
     .filter((c) => (project.mode === 'talkwalker' ? c.id === 'talkwalker' : c.id !== 'talkwalker'));
 
   if (project.mode === 'talkwalker') {
@@ -285,8 +290,27 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   const entities = await db.select().from(benchmarkEntities).where(eq(benchmarkEntities.projectId, project.id));
 
   const jobs: Job[] = [];
+  // YouTube: a kulcsszavas keresésre napi 100 hívás jut, ezt a nap folyamán
+  // elosztva kapják a projektek (lib/youtube-quota.ts). A figyelt csatornák új
+  // videói (külön, bőséges keret) minden körben jönnek, keresés nélkül is.
+  let youtubeSearches = 0;
+  const youtubeOn = enabled.some((c) => c.id === 'youtube');
+  const youtubeAllowance = youtubeOn ? await youtubeSearchAllowance(project.id) : 0;
+  const youtubeChannels = youtubeOn && youtubeChannelsConfigured();
   if (searchPlan) {
     for (const c of enabled) {
+      if (c.id === 'youtube') {
+        const toSearch = new Set((await rotateQueries(searchPlan, `ingest_query_rotation_${project.id}_youtube`, youtubeAllowance)).map((x) => x.id));
+        for (const cq of searchPlan) {
+          const search = toSearch.has(cq.id);
+          if (!search && !youtubeChannels) continue;
+          const anyTerms = search ? await rotateTerms(cq.anchor, `ingest_rotation_project_${project.id}_youtube_${cq.id}`) : cq.anchor;
+          const base: ListeningQuery = { ...q, anyTerms, allTerms: [], excludeTerms: cq.exclude, groups: cq.groups, youtubeSearch: search };
+          if (search) youtubeSearches++;
+          jobs.push({ connectorId: c.id, scope: 'query', label: cq.name, query: cq, fetch: () => c.fetchMentions(base) });
+        }
+        continue;
+      }
       // Tutte le query a ogni giro solo sulle fonti veloci e generose. GDELT
       // no, anche se regge una query unica per intero: risponde 429 a una
       // raffica e ogni tentativo aspetta fino a 45 secondi — con otto query
@@ -308,6 +332,14 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
     }
   }
   for (const c of searchPlan ? [] : enabled) {
+    if (c.id === 'youtube') {
+      const search = youtubeAllowance > 0;
+      if (!search && !youtubeChannels) continue;
+      const anyTerms = search ? await rotateTerms(q.anyTerms, `ingest_rotation_project_${project.id}_${c.id}`) : q.anyTerms;
+      if (search) youtubeSearches++;
+      jobs.push({ connectorId: c.id, scope: 'project', fetch: () => c.fetchMentions({ ...q, anyTerms, youtubeSearch: search }) });
+      continue;
+    }
     if (BATCH_FULLY.has(c.id)) {
       // Copertura piena nello stesso ciclo: un blocco di termini per chiamata.
       for (const batch of chunk(q.anyTerms, CONNECTOR_TERM_CAP[c.id] ?? Infinity)) {
@@ -331,7 +363,10 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
     }
   }
 
+  // A Google a hibás hívást is felszámolja: a kereséseket indításkor könyveljük.
+  if (youtubeSearches) await recordYoutubeSearches(project.id, youtubeSearches);
   const results = await runJobs(jobs);
+  if (takeYoutubeQuotaHit()) await markYoutubeQuotaExhausted();
 
   // Più job possono condividere lo stesso connectorId (una volta per il
   // progetto, una volta per ogni concorrente): si aggregano in un'unica riga

@@ -1,0 +1,47 @@
+# Magyar YouTube-csatornák a Radar csatornafigyeléséhez
+#
+# Hova kell beírni: Beállítások → Források → YouTube → „Figyelt csatornák”
+# (vagy a .env-ben: YOUTUBE_CHANNELS=…). Vesszővel elválasztva kell megadni. A lap
+# alján lévő sort egyben be lehet másolni.
+#
+# Mit csinál: minden körben (15 percenként) lekéri ezeknek a csatornáknak az
+# utolsó 10 feltöltését. A videót akkor tartja meg, ha a címében, a leírásában
+# vagy a címkéi között szerepel a projekt valamelyik kulcsszava. Csatornánként
+# 1 egység megy a napi 10 000-es keretből (20 csatornánál kb. napi 2 500), a napi
+# 100 keresésből nem fogy.
+#
+# Formátum: UC… azonosító (ezt nem kell feloldani) vagy @név (első használatkor
+# 1 egységért feloldja). A nem létező nevet a napló jelzi:
+# „[youtube] nincs ilyen csatorna: @…”.
+#
+# Forrás: a csatornák nevét és azonosítóját 2026-12-04-én a YouTube-oldal, illetve
+# a vidIQ és a Social Blade nyilvános adatai alapján ellenőriztük.
+
+# --- Független / ellenzéki online ---
+UCEFpEvuosfPGlV1VyUF6QOA   # Partizán (@PartizanMedia)
+UCM-1sd-cXSuCsfWp8QMY_OQ   # Telex (@telexponthu)
+UCGoLa-QhHmTxLEdjv_8dxrg   # 444 (@negynegynegy)
+UCw0oJgCjz3NvAICbqWImH-A   # 24.hu (@24ponthu)
+UCKY8HrMpm32WAMK0lauLAZA   # Index (@indexhu)
+@magyarhang                # Magyar Hang
+
+# --- Televíziók és közmédia ---
+@atvmagyarorszag           # ATV Magyarország
+UCAvx9uxtvhnxNpnjutUei5A   # Hír TV (@hirtvvideok)
+@tv2official               # TV2 Magyarország
+UCHJ8gW2vKH5R3VohymtBCrQ   # M1 Híradó (@m1-hirado)
+@hirado.hu-hirek           # hirado.hu
+@euronewshu                # euronews magyarul
+
+# --- Intézményi (az NKE-projekthez) ---
+UCLqjUazJElapOr6aQAPKWvw   # Nemzeti Közszolgálati Egyetem (@nkeuni)
+@amagyarhonvedseg          # Magyar Honvédség
+@orszaggyuleselo           # Országgyűlés ÉLŐ
+
+# Egy sorban, bemásoláshoz:
+# UCEFpEvuosfPGlV1VyUF6QOA, UCM-1sd-cXSuCsfWp8QMY_OQ, UCGoLa-QhHmTxLEdjv_8dxrg, UCw0oJgCjz3NvAICbqWImH-A, UCKY8HrMpm32WAMK0lauLAZA, @magyarhang, @atvmagyarorszag, UCAvx9uxtvhnxNpnjutUei5A, @tv2official, UCHJ8gW2vKH5R3VohymtBCrQ, @hirado.hu-hirek, @euronewshu, UCLqjUazJElapOr6aQAPKWvw, @amagyarhonvedseg, @orszaggyuleselo
+#
+# Még hiányzik (a csatornanevet nem tudtuk megbízhatóan ellenőrizni): HVG Videó,
+# RTL, Átlátszó, Klubrádió, Szabad Európa, Mandiner/Patrióta, Magyar Nemzet.
+# A csatorna oldalán a „Csatorna megosztása → Csatornaazonosító másolása” menüpont
+# adja meg az UC… azonosítót.

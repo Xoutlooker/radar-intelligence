@@ -21,7 +21,7 @@ const SOURCE_INFO: Record<string, string> = {
   bluesky: tr("Open social network (AT Protocol). Collects public posts by keyword, with author and interactions. Good for tech conversations and early adopters."),
   mastodon: tr("Federated social network. Collects public posts (toots) from instances that mention your terms, with author and engagement."),
   hackernews: tr("Y Combinator’s tech community. Collects stories and comments citing your terms, with score and discussion. Great for technology and startup topics."),
-  youtube: tr("Public YouTube videos. Collects videos by keyword with title, channel, date and views. Requires a free Google key."),
+  youtube: tr("Public YouTube videos: keyword search (100 searches a day, spread over the day) and the new videos of the watched channels, with title, description, channel and views. Requires a free Google key."),
   telegram: tr("Only the public channels you choose (set them in the project): Radar reads those channels’ messages. It does not search across all of Telegram."),
   rss: tr("Any site, blog or outlet offering an RSS/Atom feed. Add the URLs in the project and Radar collects their articles automatically. Unlimited feeds."),
   x: tr("Public X (Twitter) posts in real time by keyword, with author, hashtags and engagement (likes, reposts, replies). Requires a paid API (Basic plan)."),

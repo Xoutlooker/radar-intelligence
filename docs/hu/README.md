@@ -248,6 +248,41 @@ Eddig egy új felhasználó (tag) csak a saját projektjeit és az „egész csa
 - Ha egy csoportot, felhasználót vagy projektet törölnek, a hozzá tartozó jogok is megszűnnek.
 - Új adatbázistáblák: `user_groups`, `user_group_members`, `project_access`. Indításkor automatikusan létrejönnek; a meglévő adatok nem változnak.
 
+## 8. fázis: YouTube
+
+A YouTube-csatlakozó eddig is benne volt a Radarban, de 2026 végén a Google megváltoztatta a keretet: a keresésre (search.list) projektenként külön napi **100 hívás** jut, minden más (videó-adatok, csatornák feltöltései) a napi 10 000 egységes keretből megy. A keretek csendes-óceáni idő szerint éjfélkor, magyar idő szerint reggel 9 körül nullázódnak. A régi csatlakozó egy körben 2 keresést indított, ezért 15 perces gyűjtés mellett 1–2 óra alatt elfogyott a keret, utána egész nap HTTP 403 jött. Ezért a YouTube-ot két útra bontottuk.
+
+**1. Kulcsszavas keresés, napi kerettel.**
+- Egy keresés egy hívás: a lekérdezés kifejezéseit (legfeljebb 5-öt) a YouTube saját VAGY-operátorával (`|`) fűzi össze, a kizárt szavakat `-` előtaggal.
+- A projekt országára és nyelvére szűr (`regionCode=HU`, `relevanceLanguage=hu`), és csak az utolsó 72 óra videóit kéri.
+- A napi keret (`YOUTUBE_DAILY_SEARCHES`, alapból 90, így marad tartalék kézi próbára) egyenlően oszlik el a YouTube-ot használó projektek között. A keresések egyenletesen oszlanak el a nap folyamán: két projektnél projektenként kb. félóránként jut egy. Ha a Google mégis kerethibát ad, aznapra nincs több keresés. A napló mutatja: „[youtube] mai keresések: 12/90”.
+- A keresési találatoknál a Radar lekéri a teljes leírást és a címkéket is (a keresés csak kb. 160 karaktert ad). Így a kulcsszószűrő a leírás végén vagy a címkék között szereplő nevet is megtalálja.
+- `YOUTUBE_PROJECTS=3` → csak a megadott projektek használják a YouTube-ot. Így például a minta „Artificial Intelligence” projekt nem viszi el a keret felét.
+
+**2. Csatornafigyelés, a keresési keret nélkül.**
+- A megadott csatornák utolsó 10 feltöltését minden körben megnézi. A videót akkor tartja meg, ha a címében, a leírásában vagy a címkéi között szerepel a projekt valamelyik kulcsszava (szó elején, ékezettől függetlenül, ugyanúgy, mint az RSS-nél).
+- Csatornánként 1 egység megy a nagy keretből (20 csatornánál kb. napi 2 500 a 10 000-ből), a 100 keresésből nem fogy. Egy körben minden projekt ugyanazt a lekérést használja.
+- Beállítás: Beállítások → Források → YouTube → „Figyelt csatornák” (vagy `YOUTUBE_CHANNELS`). Megadható @név, csatornalink vagy UC… azonosító, vesszővel elválasztva. A javasolt, ellenőrzött magyar lista: `docs/hu/youtube-csatornak.txt` (15 csatorna: Partizán, Telex, 444, 24.hu, Index, ATV, Hír TV, TV2, M1, NKE, Magyar Honvédség stb.). A lista alján egy bemásolható sor is van.
+
+**Bekötés lépései**
+1. https://console.cloud.google.com → új projekt (pl. „Radar”).
+2. APIs & Services → Library → **YouTube Data API v3** → Enable.
+3. APIs & Services → Credentials → Create credentials → **API key**. A kulcsot érdemes korlátozni: API restrictions → csak a YouTube Data API v3.
+4. A Radarban: Beállítások → Források → YouTube → API-kulcs, valamint a figyelt csatornák. A forrás azonnal bekapcsol, a következő körben már gyűjt.
+5. Ellenőrzés: `docker compose logs --since 30m app | Select-String "youtube"` – keresés után `[ingest] youtube/query "…": N grezze`, illetve `[youtube] mai keresések: …`.
+
+A kulcs ingyenes, bankkártya nem kell hozzá. Számlázást csak akkor kér a Google, ha valaki keretbővítést igényel; ahhoz előbb megfelelőségi ellenőrzésen kell átmenni.
+
+**Hibaüzenetek** (Beállítások → Források, a YouTube sorában):
+- „elfogyott a napi keret” – reggel 9 körül újraindul, a csatornafigyelés közben is megy;
+- „nincs engedélyezve a YouTube Data API v3” – a 2. lépés maradt ki;
+- „az API-kulcs érvénytelen” – elírt vagy törölt kulcs.
+
+**Korlátok**
+- A videóban elhangzó szöveget nem látjuk. Más csatornák feliratait az API csak a tulajdonos engedélyével adja ki, a hang letöltése pedig a YouTube felhasználási feltételeibe ütközik. A Radar csak a címet, a leírást és a címkéket olvassa.
+- A YouTube API szabályzata szerint az API-ból kapott adatot (cím, csatornanév, leírás, nézettség) legfeljebb 30 napig szabad tárolni frissítés nélkül. Ezért a YouTube-említések alapból 30 nap után törlődnek (`YOUTUBE_RETENTION_DAYS`, a többi forrás megőrzési idejét nem érinti).
+- A Google a keresést a saját belátása szerint rangsorolja, ezért a napi 100 keresés nem teljes körű figyelés. A fontos csatornákat érdemes a csatornafigyelésbe felvenni.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.

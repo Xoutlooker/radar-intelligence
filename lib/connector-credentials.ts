@@ -38,6 +38,7 @@ export const CREDENTIAL_FIELDS: Record<string, CredField[]> = {
   ],
   youtube: [
     { env: 'YOUTUBE_API_KEY', label: tr("API Key"), hint: tr("free key from Google Cloud Console (YouTube Data API v3)"), secret: true },
+    { env: 'YOUTUBE_CHANNELS', label: tr("Channels to watch"), hint: tr("optional: their new videos are checked in every cycle and kept if they match the project keywords; does not use the 100 daily searches — @name, channel link or UC… id, comma-separated"), secret: false },
   ],
   x: [
     { env: 'X_BEARER_TOKEN', label: tr("Bearer Token"), hint: tr("X API v2, Basic plan"), secret: true },

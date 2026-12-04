@@ -22,7 +22,7 @@ import { extractTimelineEvents } from '@/lib/timeline';
 import { refreshPointOfViewIfStale } from '@/lib/pov';
 import { alerts as alertsTable, users as usersTable } from '@/lib/db/schema';
 import { getTrends } from '@/lib/trends';
-import { RETENTION_DAYS } from '@/lib/retention';
+import { RETENTION_DAYS, YOUTUBE_RETENTION_DAYS } from '@/lib/retention';
 
 /** L'AI è attiva per il proprietario del progetto? (admin/legacy sempre sì; membri solo se abilitati) */
 async function ownerAiEnabled(db: Awaited<ReturnType<typeof getDb>>, ownerId: number | null): Promise<boolean> {
@@ -225,6 +225,14 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
       DELETE FROM mentions
       WHERE published_at < now() - make_interval(days => ${RETENTION_DAYS})
         AND import_file_id IS NULL`);
+    // YouTube: rövidebb megőrzés az API szabályzata miatt (lib/retention.ts).
+    if (YOUTUBE_RETENTION_DAYS < RETENTION_DAYS) {
+      await db.execute(sql`
+        DELETE FROM mentions
+        WHERE source = 'youtube'
+          AND published_at < now() - make_interval(days => ${YOUTUBE_RETENTION_DAYS})
+          AND import_file_id IS NULL`);
+    }
 
     return { skipped: false, summary };
   } finally {
