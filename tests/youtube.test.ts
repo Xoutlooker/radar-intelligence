@@ -62,6 +62,8 @@ test('a videóból említés lesz nézettséggel és nyelvvel', () => {
   assert.equal(m.url, 'https://www.youtube.com/watch?v=abc123');
   assert.equal(m.language, 'hu');
   assert.equal(m.reach, 1500);
+  assert.equal(m.author, 'Telex');
+  assert.equal(m.authorHandle, undefined);
   assert.deepEqual(m.engagement, { likes: 20, comments: 3, views: 1500 });
   assert.equal(videoToMention({ id: 'x' }, []), null);
 });
