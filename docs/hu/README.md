@@ -283,6 +283,12 @@ A kulcs ingyenes, bankkártya nem kell hozzá. Számlázást csak akkor kér a G
 - A YouTube API szabályzata szerint az API-ból kapott adatot (cím, csatornanév, leírás, nézettség) legfeljebb 30 napig szabad tárolni frissítés nélkül. Ezért a YouTube-említések alapból 30 nap után törlődnek (`YOUTUBE_RETENTION_DAYS`, a többi forrás megőrzési idejét nem érinti).
 - A Google a keresést a saját belátása szerint rangsorolja, ezért a napi 100 keresés nem teljes körű figyelés. A fontos csatornákat érdemes a csatornafigyelésbe felvenni.
 
+**8b javítás (2026-12-04): zajszűrés**
+- Az első éles futás után az NKE-projekt YouTube-találatainak nagy része zaj volt. Az „nke” gyakori igbo és kinyarwanda szó, a „$NKE” pedig a Nike tőzsdei jele; a YouTube a `regionCode`/`relevanceLanguage` beállítást csak rangsorolásra használja.
+- A legfeljebb 3 betűs, szóköz nélküli kifejezések (pl. „NKE”) kimaradnak a YouTube-keresésből. A figyelt csatornák videóinál továbbra is számítanak. Ha egy lekérdezésnek nincs kereshető kifejezése, keresést sem kap.
+- Nyelvi szűrés a keresési találatokra: a videó akkor marad, ha a megadott nyelve a projekt nyelve, vagy magyar projektnél a szövege magyarnak látszik (jellegzetes szavak és ékezetek alapján). A figyelt csatornákra nincs nyelvi szűrés, mert azokat a felhasználó választotta.
+- Egyszeri takarítás: indulás után az első gyűjtési körben törlődnek a magyar nyelvű projektek azon YouTube-említései, amelyeknek az AI-elemzés szerinti nyelve nem magyar. A napló kiírja a számukat és a címüket („[youtube] egyszeri takarítás: …”). Az `youtube_lang_cleanup_v1` jelző miatt ez csak egyszer fut le.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.

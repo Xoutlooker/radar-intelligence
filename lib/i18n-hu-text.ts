@@ -3207,4 +3207,5 @@ export const HU_TEXT: Record<string, string> = {
   "[youtube] channels: {0}": "[youtube] csatornák: {0}",
   "[youtube] searches today: {0}/{1}": "[youtube] mai keresések: {0}/{1}",
   "[youtube] the search quota of the day is used up ({0} searches counted)": "[youtube] elfogyott a napi keresési keret ({0} keresés könyvelve)",
+  "[youtube] one-time cleanup: {0} non-Hungarian YouTube mentions deleted from Hungarian projects": "[youtube] egyszeri takarítás: {0} nem magyar YouTube-említés törölve a magyar projektekből",
 };
