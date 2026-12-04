@@ -28,6 +28,12 @@ export interface ListeningQuery {
    * sono, la query booleana di Radar non viene inviata: comanda il topic.
    */
   talkwalkerTopics?: string[];
+  /**
+   * Csak a YouTube olvassa: indíthat-e kulcsszavas keresést ebben a hívásban.
+   * A keresésre napi 100 hívás jut; az ingest osztja el a nap folyamán
+   * (lib/youtube-quota.ts). Nélküle csak a figyelt csatornák új videói jönnek.
+   */
+  youtubeSearch?: boolean;
 }
 
 export interface RawMention {
