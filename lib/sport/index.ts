@@ -1,3 +1,4 @@
+import { trf } from '@/lib/tr';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { sportSources, sportMatches, stockPrices, mentions } from '@/lib/db/schema';
@@ -37,7 +38,7 @@ export async function ingestSport(projectId: number): Promise<{ tried: number; m
         matchCount += rows.length;
       }
     } catch (e) {
-      console.error(`[sport] partite fallite per la fonte #${src.id} (team ${src.teamId}):`, e);
+      console.error(trf("[sport] partite fallite per la fonte #{0} (team {1}):", src.id, src.teamId), e);
     }
 
     if (src.ticker) {
@@ -54,7 +55,7 @@ export async function ingestSport(projectId: number): Promise<{ tried: number; m
             priceCount += rows.length;
           }
         } catch (e) {
-          console.error(`[sport] prezzo fallito per il ticker ${src.ticker}:`, e);
+          console.error(trf("[sport] prezzo fallito per il ticker {0}:", src.ticker), e);
         }
       }
     }

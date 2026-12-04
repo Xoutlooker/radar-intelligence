@@ -1,4 +1,5 @@
 'use server';
+import { tr } from '@/lib/tr';
 
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
@@ -13,7 +14,7 @@ import { saveConnectorCredentials } from '@/lib/connector-credentials';
  * smettono di funzionare, e la pagina lo dice prima del clic.
  */
 export async function generateMcpTokenAction(): Promise<{ token?: string; error?: string }> {
-  if (!isAdmin(await getCurrentUser())) return { error: 'Solo un amministratore può generare il token.' };
+  if (!isAdmin(await getCurrentUser())) return { error: tr("Solo un amministratore può generare il token.") };
   const token = `rdr_${randomBytes(32).toString('base64url')}`;
   await saveConnectorCredentials('mcp', { RADAR_MCP_TOKEN: token });
   revalidatePath('/mcp');

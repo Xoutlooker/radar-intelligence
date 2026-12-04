@@ -49,6 +49,7 @@ services:
     env_file: .env
     environment:
       RADAR_URL: http://app:3000
+      RADAR_UI_LANG: ${RADAR_UI_LANG:-hu}
     depends_on:
       - app
 

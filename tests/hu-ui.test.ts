@@ -132,3 +132,32 @@ test('exportok: a tárolt szavak (hangnem, szint, kvadráns) és az országnevek
     if (prev === undefined) delete process.env.RADAR_UI_LANG; else process.env.RADAR_UI_LANG = prev;
   }
 });
+
+test('nincs rögzített olasz dátum- és számformátum: magyar telepítésen hu-HU', () => {
+  // toLocaleString('it-IT') magyar felületen olasz hónapneveket írna ki („gen”, „feb”).
+  const bad: string[] = [];
+  for (const file of ['app', 'components', 'lib'].flatMap((d) => walk(join(ROOT, d)))) {
+    const rel = relative(ROOT, file);
+    readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+      if (/toLocale\w*\(\s*'it-IT'/.test(line)) bad.push(`${rel}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('a háttérfolyamat naplója és a hibaüzenetek magyarul', () => {
+  const prev = process.env.RADAR_UI_LANG;
+  try {
+    process.env.RADAR_UI_LANG = 'hu';
+    assert.equal(tr('Progetto non trovato'), 'A projekt nem található');
+    assert.equal(tr('not authorized'), 'nincs jogosultság');
+    assert.equal(trf('[pipeline] ingestion completata: {0} nuove mention', 12), '[pipeline] gyűjtés kész: 12 új említés');
+  } finally {
+    if (prev === undefined) delete process.env.RADAR_UI_LANG; else process.env.RADAR_UI_LANG = prev;
+  }
+  const sched = readFileSync(join(ROOT, 'scripts/scheduler.mjs'), 'utf8');
+  assert.match(sched, /RADAR_UI_LANG === 'hu'/);
+  const compose = readFileSync(join(ROOT, 'docker-compose.yml'), 'utf8');
+  const schedulerBlock = compose.slice(compose.indexOf('  scheduler:'));
+  assert.match(schedulerBlock, /RADAR_UI_LANG: \$\{RADAR_UI_LANG:-hu\}/);
+});

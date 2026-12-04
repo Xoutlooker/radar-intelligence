@@ -33,7 +33,7 @@ export function SpotCheck({ fileId, projectId }: { fileId: number; projectId: nu
     try {
       const res = await fetch(`/api/import/spotcheck?file=${fileId}&project=${projectId}&n=3`);
       const d = await res.json();
-      if (!res.ok) { setError(d.error ?? 'Controllo non riuscito'); return; }
+      if (!res.ok) { setError(d.error ?? tr("Controllo non riuscito")); return; }
       setData(d);
     } catch (e) {
       setError((e as Error).message);

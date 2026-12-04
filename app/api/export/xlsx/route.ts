@@ -1,4 +1,4 @@
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import ExcelJS from 'exceljs';
 import { getCurrentProject } from '@/lib/data';
@@ -46,7 +46,7 @@ const NUM_FMT: Record<KpiUnit, string> = {
 
 export async function GET(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
   const url = new URL(req.url);
   const { sections, days } = parseExportOptions(url);
   const has = (s: string) => sections.has(s as never);
@@ -169,7 +169,7 @@ export async function GET(req: Request) {
       ]);
       for (const c of k.channels) {
         const row = wsCh.addRow({
-          c: sourceLabel(c.source) + (c.previousMentions === 0 && !k.previousIncomplete ? (it ? ' (nuova)' : ' (new)') : ''),
+          c: sourceLabel(c.source) + (c.previousMentions === 0 && !k.previousIncomplete ? (it ? ' (nuova)' : tr(' (new)')) : ''),
           m: c.mentions, pm: c.previousMentions,
           s: c.share === null ? '' : c.share / 100,
           r: c.reach ?? 'n.d.', e: c.engagement ?? 'n.d.', em: c.engPerMention ?? 'n.d.',
@@ -605,7 +605,7 @@ export async function GET(req: Request) {
     ]);
     for (const r of chart.rows) ws.addRow({ x: r.x, z: r.z ?? '', y: r.y });
     // Il periodo del grafico è suo, non del report: va scritto dove sta il dato.
-    const note = ws.addRow([trf("Periodo del grafico: ultimi {0} giorni · generato il {1}", chart.days, new Date().toLocaleDateString('it-IT'))]);
+    const note = ws.addRow([trf("Periodo del grafico: ultimi {0} giorni · generato il {1}", chart.days, new Date().toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'))]);
     note.font = { color: { argb: 'FF64748B' }, size: 9 };
   }
 

@@ -21,7 +21,7 @@ const RESULT_STYLE: Record<'W' | 'D' | 'L', string> = {
   D: 'bg-slate-500/20 text-slate-300',
   L: 'bg-red-500/20 text-red-300',
 };
-const RESULT_LABEL: Record<'W' | 'D' | 'L', string> = { W: 'Win', D: 'Draw', L: 'Loss' };
+const RESULT_LABEL: Record<'W' | 'D' | 'L', string> = { W: tr("Win"), D: tr("Draw"), L: tr("Loss") };
 
 export function ResultBadge({ result }: { result: 'W' | 'D' | 'L' }) {
   return (
@@ -208,7 +208,7 @@ export function MarginScatter({ data }: { data: ScatterPoint[] }) {
         <XAxis type="number" dataKey="goalDiff" domain={[-maxAbs - 0.5, maxAbs + 0.5]}
           tick={{ fill: C.axis, fontSize: 11 }} tickLine={false} allowDecimals={false}
           tickFormatter={(v: number) => (v > 0 ? `+${v}` : String(v))}
-          label={{ value: 'goal difference', position: 'insideBottom', offset: -12, fill: C.axis, fontSize: 11 }} />
+          label={{ value: tr("goal difference"), position: 'insideBottom', offset: -12, fill: C.axis, fontSize: 11 }} />
         <YAxis type="number" dataKey="sentimentShift" tick={{ fill: C.axis, fontSize: 11 }} tickLine={false} width={46}
           tickFormatter={(v: number) => (v > 0 ? `+${v}` : String(v))} />
         <ZAxis range={[70, 70]} />

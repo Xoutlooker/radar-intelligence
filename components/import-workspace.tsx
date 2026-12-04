@@ -1,5 +1,5 @@
 'use client';
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -115,7 +115,7 @@ const STATUS: Record<ImportFile['status'], { label: string; cls: string; step: n
   imported: { label: 'importato', cls: 'bg-emerald-500/15 text-emerald-300', step: 3 },
 };
 
-const num = (n: number) => n.toLocaleString('it-IT');
+const num = (n: number) => n.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT');
 
 /** Un foglio è pronto quando ha ciò che serve al SUO tipo di lettura. */
 const isReady = (f: ImportFile) => (f.kind === 'metrics'
@@ -149,7 +149,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     const res = await fetch(`/api/import/files?project=${project.id}`);
     const d = await res.json();
     if (res.ok) setFiles(d.files ?? []);
-    else setError(d.error ?? 'Errore di caricamento');
+    else setError(d.error ?? tr("Errore di caricamento"));
   }, [project.id]);
 
   useEffect(() => { load(); }, [load]);
@@ -168,7 +168,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     const timer = sheets?.length ? null : creepingProgress(setProgress);
     try {
       if (!sheets?.length) {
-        setPhase('Apertura del file e inventario dei fogli…');
+        setPhase(tr("Apertura del file e inventario dei fogli…"));
         const d = await post(f, []);
         if (!d) return;
         if (d.needsChoice && d.sheets) { setPending({ file: f, sheets: d.sheets }); return; }
@@ -228,11 +228,11 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
 
     if (!d) {
       setError(res.status === 413
-        ? 'Il file è troppo grande per essere caricato in una volta.'
+        ? tr("Il file è troppo grande per essere caricato in una volta.")
         : trf("Il server non ha risposto ({0}). Se il file ha molti fogli, importane qualcuno per volta.", res.status));
       return null;
     }
-    if (!res.ok) { setError(d.error ?? "Errore nell'upload"); return null; }
+    if (!res.ok) { setError(d.error ?? tr("Errore nell'upload")); return null; }
     return d;
   };
 
@@ -260,14 +260,14 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     setBusy(`${action}-${fileId}`); setError('');
     const heavy = action === 'derive';
     let timer: ReturnType<typeof setInterval> | null = null;
-    if (heavy) { setProgress(2); setPhase('Lettura delle righe e scrittura in archivio…'); timer = creepingProgress(setProgress); }
+    if (heavy) { setProgress(2); setPhase(tr("Lettura delle righe e scrittura in archivio…")); timer = creepingProgress(setProgress); }
     try {
       const res = await fetch('/api/import/files', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectId: project.id, fileId, action, ...payload }),
       });
       const d = await res.json();
-      if (!res.ok) { setError(d.error ?? 'Operazione fallita'); return; }
+      if (!res.ok) { setError(d.error ?? tr("Operazione fallita")); return; }
       await load();
       if (heavy) setShowLog(true);
     } catch (e) { setError((e as Error).message); }
@@ -289,7 +289,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: project.id, fileId: f.id, action: 'derive', kind: f.kind }),
         });
-        if (!res.ok) { setError(`${f.filename}: ${(await res.json()).error ?? 'import fallito'}`); break; }
+        if (!res.ok) { setError(`${f.filename}: ${(await res.json()).error ?? tr("import fallito")}`); break; }
         done++;
         setProgress(Math.round((done / todo.length) * 100));
       }
@@ -308,7 +308,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
       const d = await res.json();
       setAnalyzeMsg(res.ok
         ? trf("Analizzate {0} righe{1}.", d.analyzed, d.pending ? trf(" · {0} ancora in coda", d.pending) : '')
-        : (d.error ?? 'Analisi fallita'));
+        : (d.error ?? tr("Analisi fallita")));
     } catch (e) { setAnalyzeMsg((e as Error).message); }
     finally { setBusy(''); }
   };
@@ -348,7 +348,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
           method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId: project.id, fileId: f.id, action: 'delete' }),
         });
-        if (!res.ok) { setError((await res.json()).error ?? 'Eliminazione fallita'); break; }
+        if (!res.ok) { setError((await res.json()).error ?? tr("Eliminazione fallita")); break; }
       }
       await load();
     } catch (e) { setError((e as Error).message); }
@@ -400,8 +400,8 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
     if (busy) {
       return {
         mood: 'me',
-        title: busy === 'upload' ? 'Sto leggendo il file' : 'Sto lavorando',
-        text: phase || 'Non serve che tu faccia niente: quando ho finito te lo dico qui. Puoi lasciare la pagina aperta.',
+        title: busy === 'upload' ? tr("Sto leggendo il file") : tr("Sto lavorando"),
+        text: phase || tr("Non serve che tu faccia niente: quando ho finito te lo dico qui. Puoi lasciare la pagina aperta."),
       };
     }
     if (pending) {
@@ -430,8 +430,8 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
           ? trf("Manca una cosa su “{0}”", one.sheetName ?? one.filename)
           : trf("{0} fogli aspettano una tua scelta", notReady.length),
         text: one.kind === 'metrics'
-          ? 'Su un foglio di misure servono la colonna della data e almeno una colonna di valori: te le ho già proposte, devi solo confermare. Premi un nome qui sotto e ti ci porto.'
-          : 'Mi serve sapere qual è la colonna del testo. Premi un nome qui sotto e ti ci porto: se il foglio è fatto di numeri e non di contenuti, puoi anche dirmi che è di misure.',
+          ? tr('Su un foglio di misure servono la colonna della data e almeno una colonna di valori: te le ho già proposte, devi solo confermare. Premi un nome qui sotto e ti ci porto.')
+          : tr('Mi serve sapere qual è la colonna del testo. Premi un nome qui sotto e ti ci porto: se il foglio è fatto di numeri e non di contenuti, puoi anche dirmi che è di misure.'),
         // Qui si risolve, non si viene indirizzati altrove: per ogni foglio
         // che aspetta ci sono le due sole uscite possibili — sistemarlo o
         // toglierlo. Con quaranta fogli, mandare a cercare la scheda giusta
@@ -440,8 +440,8 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
           id: f.id,
           label: f.sheetName ?? f.filename,
           why: f.kind === 'metrics'
-            ? 'manca la data o le colonne di valore'
-            : 'manca la colonna del testo',
+            ? tr("manca la data o le colonne di valore")
+            : tr("manca la colonna del testo"),
           onFix: () => openSheet(f.id),
           onDrop: () => act(f.id, 'delete'),
         })),
@@ -571,7 +571,7 @@ export function ImportWorkspace({ project }: { project: { id: number; name: stri
           {sources.map((s2, i) => (
             <span key={s2.name} className="text-slate-400">
               <span className="text-slate-300">{s2.name}</span>
-              <span className="text-slate-600"> ({s2.files.length === 1 ? tr("1 foglio") : `${s2.files.length} fogli`})</span>
+              <span className="text-slate-600"> ({s2.files.length === 1 ? tr("1 foglio") : trf("{0} fogli", s2.files.length)})</span>
               {i < sources.length - 1 && <span className="text-slate-700"> ·</span>}
             </span>
           ))}
@@ -1143,7 +1143,7 @@ function Stat({ icon: Icon, label, value, hint, tone }: {
 
 /** I quattro passi, sempre visibili: si sa dove si è e cosa manca. */
 function Steps({ step, hasContent }: { step: number; hasContent: boolean }) {
-  const items = ['Caricato', hasContent ? 'Assegnato' : 'Da assegnare', 'Verificato', 'Importato'];
+  const items = [tr("Caricato"), hasContent ? tr("Assegnato") : tr("Da assegnare"), tr("Verificato"), tr("Importato")];
   const done = step >= 3 ? 4 : hasContent ? 2 : 1;
   return (
     <div className="flex items-center gap-1.5 text-[10px]">
@@ -1181,7 +1181,7 @@ function SourceHeader({ src, busy, onRemove, multi }: {
   const kb = src.sizeBytes >= 1_048_576
     ? `${(src.sizeBytes / 1_048_576).toFixed(1)} MB`
     : `${Math.max(1, Math.round(src.sizeBytes / 1024))} KB`;
-  const quando = new Date(src.uploadedAt).toLocaleDateString('it-IT', {
+  const quando = new Date(src.uploadedAt).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', {
     day: 'numeric', month: 'long', year: 'numeric',
   });
   const busyHere = busy === `source-${src.name}`;
@@ -1199,7 +1199,7 @@ function SourceHeader({ src, busy, onRemove, multi }: {
           {src.name}
         </span>
         <span className="shrink-0 text-[11px] text-slate-500">
-          {src.files.length === 1 ? tr("1 foglio") : `${src.files.length} fogli`} · {num(src.rawRows)} {tr("righe ·")} {kb}
+          {src.files.length === 1 ? tr("1 foglio") : trf("{0} fogli", src.files.length)} · {num(src.rawRows)} {tr("righe ·")} {kb}
         </span>
         <button onClick={() => setAsking(true)} disabled={!!busy}
           title={tr("Togli questo file dal progetto, insieme ai dati che ne derivano")}
@@ -1266,7 +1266,7 @@ function FileCard({ file, busy, projectId, expanded, onToggle, onAct }: {
         body: JSON.stringify({ projectId, fileId: file.id, mapping: map }),
       });
       const d = await res.json();
-      if (!res.ok) { setPreviewErr(d.error ?? 'Anteprima non riuscita'); setPreview(null); return; }
+      if (!res.ok) { setPreviewErr(d.error ?? tr("Anteprima non riuscita")); setPreview(null); return; }
       setPreview({ rows: d.rows, report: d.report });
     } catch (e) { setPreviewErr((e as Error).message); }
     finally { setPreviewing(false); }
@@ -1664,7 +1664,7 @@ function PreviewTable({ preview }: { preview: { rows: PreviewRow[]; report: Repo
             {rows.map((r, i) => (
               <tr key={i} className="border-t border-[var(--border)]/40 align-top">
                 <td className={`py-1 pr-3 whitespace-nowrap tabular-nums ${r.dateFellBack ? 'text-amber-400' : 'text-slate-400'}`}>
-                  {new Date(r.publishedAt).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}
+                  {new Date(r.publishedAt).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { dateStyle: 'short', timeStyle: 'short' })}
                   {r.dateFellBack && <AlertTriangle className="ml-1 inline size-3" />}
                 </td>
                 <td className="py-1 pr-3 text-slate-400">{r.source}</td>

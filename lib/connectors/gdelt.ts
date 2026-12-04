@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { booleanQuery, type Connector, type RawMention } from './types';
 import { fetchJson, truncate } from './util';
 
@@ -32,7 +33,7 @@ function parseSeenDate(s: string): Date {
 
 export const gdelt: Connector = {
   id: 'gdelt',
-  label: 'GDELT (worldwide news)',
+  label: tr("GDELT (worldwide news)"),
   tier: 'free',
   enabled: () => true,
   async fetchMentions(q) {

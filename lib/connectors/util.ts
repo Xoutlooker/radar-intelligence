@@ -1,3 +1,4 @@
+import { trf } from '@/lib/tr';
 const UA = 'SocialRadar/1.0 (monitoraggio media; contatto: admin@example.com)';
 
 export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -12,7 +13,7 @@ export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> 
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new Error(`Risposta non JSON da ${new URL(url).host}`);
+    throw new Error(trf("Risposta non JSON da {0}", new URL(url).host));
   }
 }
 

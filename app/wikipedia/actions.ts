@@ -1,4 +1,5 @@
 'use server';
+import { tr } from '@/lib/tr';
 
 import { and, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
@@ -18,7 +19,7 @@ export async function addWikiPageAction(formData: FormData) {
   const db = await getDb();
   const [src] = await db.insert(wikiPages).values({ projectId: project.id, title }).returning({ id: wikiPages.id });
 
-  if (src) await ingestWikiEdits(project.id).catch((e) => console.error('[wikipedia] primo fetch fallito:', e));
+  if (src) await ingestWikiEdits(project.id).catch((e) => console.error(tr("[wikipedia] primo fetch fallito:"), e));
   revalidatePath('/wikipedia');
 }
 

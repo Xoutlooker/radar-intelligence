@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { collectExportData, parseExportOptions, parseStudioIds, slugify, todayStamp } from '@/lib/export-data';
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
   const url = new URL(req.url);
   const { sections, days } = parseExportOptions(url);
   const [data, studio] = await Promise.all([

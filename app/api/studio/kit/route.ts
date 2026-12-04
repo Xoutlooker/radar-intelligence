@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { getTrends } from '@/lib/trends';
@@ -19,11 +20,11 @@ Respond ONLY with a JSON object with EXACTLY these keys:
 
 export async function POST(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
-  if (!await claudeAvailable()) return NextResponse.json({ error: 'Claude API key not configured' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
+  if (!await claudeAvailable()) return NextResponse.json({ error: tr("Claude API key not configured") }, { status: 400 });
 
   const { concept } = await req.json() as { concept: string };
-  if (!concept?.trim()) return NextResponse.json({ error: 'empty concept' }, { status: 400 });
+  if (!concept?.trim()) return NextResponse.json({ error: tr("empty concept") }, { status: 400 });
 
   const trends = (await getTrends(project.id)).slice(0, 4).map((t) => t.topic);
   const text = await callClaude(
@@ -33,13 +34,13 @@ ${project.brandVoice ? `Brand tone of voice: ${project.brandVoice}\n` : ''}${tre
 Concept to develop: ${concept}`,
     1800, true,
   );
-  if (!text) return NextResponse.json({ error: 'spend cap reached or API error' }, { status: 429 });
+  if (!text) return NextResponse.json({ error: tr("spend cap reached or API error") }, { status: 429 });
 
   try {
     const start = text.indexOf('{');
     const kit = JSON.parse(text.slice(start, text.lastIndexOf('}') + 1));
     return NextResponse.json({ kit });
   } catch {
-    return NextResponse.json({ error: 'unparseable response, please retry' }, { status: 502 });
+    return NextResponse.json({ error: tr("unparseable response, please retry") }, { status: 502 });
   }
 }

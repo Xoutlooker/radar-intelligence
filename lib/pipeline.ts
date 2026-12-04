@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { getDb, getMeta, setMeta } from '@/lib/db';
 import { mentions, projects } from '@/lib/db/schema';
@@ -58,7 +59,7 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
   const key = lockKey(opts.projectId);
   const lock = await getMeta<string>(key);
   if (lock && Date.now() - new Date(lock).getTime() < LOCK_TTL_MS) {
-    return { skipped: true, reason: 'pipeline already running' };
+    return { skipped: true, reason: tr("pipeline already running") };
   }
   await setMeta(key, new Date().toISOString());
 
@@ -79,9 +80,9 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
       const ingest = project.mode === 'upload'
         ? { inserted: 0 }
         : await (async () => {
-            console.log(`[pipeline] ingestion per "${project.name}"…`);
+            console.log(trf("[pipeline] ingestion per \"{0}\"…", project.name));
             const r = await ingestProject(project);
-            console.log(`[pipeline] ingestion completata: ${r.inserted} nuove mention`);
+            console.log(trf("[pipeline] ingestion completata: {0} nuove mention", r.inserted));
             return r;
           })();
       // Testo degli articoli PRIMA dell'analisi: se il pezzo è disponibile,
@@ -91,54 +92,54 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
         ? { tried: 0, extracted: 0 }
         : await enrichArticles(project.id);
       if (articles.tried) {
-        console.log(`[pipeline] articoli: ${articles.extracted}/${articles.tried} testi estratti`);
+        console.log(trf("[pipeline] articoli: {0}/{1} testi estratti", articles.extracted, articles.tried));
       }
 
       // Recensioni: sezione autonoma, indipendente dalla modalità del progetto
       // (anche un progetto "upload" può seguire un'app o un locale) e senza
       // costo AI — il voto è già il sentimento.
       const revs = await ingestReviews(project.id).catch((e) => {
-        console.error(`[pipeline] recensioni fallite per "${project.name}":`, e);
+        console.error(trf("[pipeline] recensioni fallite per \"{0}\":", project.name), e);
         return { tried: 0, fetched: 0 };
       });
-      if (revs.tried) console.log(`[pipeline] recensioni: ${revs.fetched} lette da ${revs.tried} fonti`);
+      if (revs.tried) console.log(trf("[pipeline] recensioni: {0} lette da {1} fonti", revs.fetched, revs.tried));
 
       // Sport: altra sezione autonoma, stesso principio — risultati e prezzo
       // di borsa sono fatti con una data fissa, non menzioni da interpretare.
       const sport = await ingestSport(project.id).catch((e) => {
-        console.error(`[pipeline] sport fallito per "${project.name}":`, e);
+        console.error(trf("[pipeline] sport fallito per \"{0}\":", project.name), e);
         return { tried: 0, matches: 0, prices: 0 };
       });
-      if (sport.tried) console.log(`[pipeline] sport: ${sport.matches} partite, ${sport.prices} quotazioni`);
+      if (sport.tried) console.log(trf("[pipeline] sport: {0} partite, {1} quotazioni", sport.matches, sport.prices));
 
       // Interesse di ricerca: arricchisce il Benchmark, non è mai critico —
       // un endpoint non documentato che fallisce non deve fermare il resto.
       const interest = await ingestSearchInterest(project.id).catch((e) => {
-        console.error(`[pipeline] interesse di ricerca fallito per "${project.name}":`, e);
+        console.error(trf("[pipeline] interesse di ricerca fallito per \"{0}\":", project.name), e);
         return { tried: 0, points: 0 };
       });
-      if (interest.tried) console.log(`[pipeline] interesse di ricerca: ${interest.points} punti`);
+      if (interest.tried) console.log(trf("[pipeline] interesse di ricerca: {0} punti", interest.points));
 
       // Wikipedia: nessuna chiave, nessun costo — controllato ad ogni ciclo.
       const wiki = await ingestWikiEdits(project.id).catch((e) => {
-        console.error(`[pipeline] wikipedia fallito per "${project.name}":`, e);
+        console.error(trf("[pipeline] wikipedia fallito per \"{0}\":", project.name), e);
         return { tried: 0, edits: 0 };
       });
-      if (wiki.tried) console.log(`[pipeline] wikipedia: ${wiki.edits} revisioni`);
+      if (wiki.tried) console.log(trf("[pipeline] wikipedia: {0} revisioni", wiki.edits));
 
       // Verifiche e studi clinici: fatti con una data e una fonte, senza costo
       // AI. Vanno DOPO l'ingestion, perché misurano quanto le affermazioni e
       // i trattamenti circolano nelle menzioni appena raccolte.
       const facts = await ingestFactChecks(project.id).catch((e) => {
-        console.error(`[pipeline] verifiche fallite per "${project.name}":`, e);
+        console.error(trf("[pipeline] verifiche fallite per \"{0}\":", project.name), e);
         return { tried: 0, claims: 0 };
       });
-      if (facts.tried) console.log(`[pipeline] verifiche: ${facts.claims} affermazioni`);
+      if (facts.tried) console.log(trf("[pipeline] verifiche: {0} affermazioni", facts.claims));
       const trials = await ingestTrials(project.id).catch((e) => {
-        console.error(`[pipeline] studi clinici falliti per "${project.name}":`, e);
+        console.error(trf("[pipeline] studi clinici falliti per \"{0}\":", project.name), e);
         return { tried: 0, trials: 0 };
       });
-      if (trials.tried) console.log(`[pipeline] studi clinici: ${trials.trials}`);
+      if (trials.tried) console.log(trf("[pipeline] studi clinici: {0}", trials.trials));
 
       // Se il proprietario è "dormiente" (membro senza AI), si raccolgono i dati
       // ma si saltano tutte le analisi Claude (nessun costo API).
@@ -148,7 +149,7 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
       const analysis = aiOn
         ? await analyzePendingMentions(project.id, theme)
         : { analyzed: 0, pending: 0 };
-      console.log(`[pipeline] analisi: ${analysis.analyzed} analizzate, ${analysis.pending} in attesa${aiOn ? '' : ' (AI dormiente)'}`);
+      console.log(trf("[pipeline] analisi: {0} analizzate, {1} in attesa{2}", analysis.analyzed, analysis.pending, aiOn ? '' : tr(' (AI dormiente)')));
       const newAlerts = await detectAlerts(project.id, { aiContext: aiOn });
       const trendCount = await computeTrends(project.id);
       const row: Record<string, unknown> = {

@@ -28,7 +28,7 @@ export function InsightStudioCards({ charts }: { charts: Chart[] }) {
     try {
       const res = await fetch(`/api/studio?id=${id}`, { method: 'DELETE' });
       if (!res.ok) {
-        setError((await res.json().catch(() => ({}))).error ?? 'Non è stato possibile cancellarlo');
+        setError((await res.json().catch(() => ({}))).error ?? tr("Non è stato possibile cancellarlo"));
         return;
       }
       router.refresh();
@@ -58,7 +58,7 @@ export function InsightStudioCards({ charts }: { charts: Chart[] }) {
                 <span className="text-slate-400">{tr("Tolgo?")}</span>
                 <button onClick={() => remove(c.id)} disabled={busy === c.id}
                   className="rounded px-1 font-semibold text-red-300 hover:bg-red-500/15">
-                  {busy === c.id ? <Loader2 className="size-3 animate-spin" /> : 'sì'}
+                  {busy === c.id ? <Loader2 className="size-3 animate-spin" /> : tr("sì")}
                 </button>
                 <button onClick={() => setConfirm(null)} className="rounded px-1 text-slate-500 hover:text-slate-300">{tr("no")}</button>
               </span>

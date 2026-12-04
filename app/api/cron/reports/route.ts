@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { runDueEditions } from '@/lib/periodic-report';
 
@@ -11,12 +12,12 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: 'non autorizzato' }, { status: 401 });
+    return NextResponse.json({ error: tr("non autorizzato") }, { status: 401 });
   }
   try {
     return NextResponse.json(await runDueEditions());
   } catch (e) {
-    console.error('Cron report periodici fallito:', e);
+    console.error(tr("Cron report periodici fallito:"), e);
     return NextResponse.json({ error: String((e as Error).message) }, { status: 500 });
   }
 }

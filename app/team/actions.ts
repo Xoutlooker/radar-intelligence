@@ -29,10 +29,10 @@ function tempPassword(): string {
 export type TeamActionState = { ok?: boolean; error?: string; tempPassword?: string; email?: string };
 
 export async function addUser(_prev: TeamActionState, formData: FormData): Promise<TeamActionState> {
-  if (!(await requireAdmin())) return { error: 'not authorized' };
+  if (!(await requireAdmin())) return { error: tr("not authorized") };
   const name = String(formData.get('name') ?? '').trim();
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
-  if (!name || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) return { error: 'Invalid name or email.' };
+  if (!name || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) return { error: tr("Invalid name or email.") };
 
   const db = await getDb();
   const [exists] = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
@@ -48,12 +48,12 @@ export async function addUser(_prev: TeamActionState, formData: FormData): Promi
 }
 
 export async function resetPassword(_prev: TeamActionState, formData: FormData): Promise<TeamActionState> {
-  if (!(await requireAdmin())) return { error: 'not authorized' };
+  if (!(await requireAdmin())) return { error: tr("not authorized") };
   const id = Number(formData.get('id'));
-  if (!id) return { error: 'invalid user' };
+  if (!id) return { error: tr("invalid user") };
   const db = await getDb();
   const [u] = await db.select().from(users).where(eq(users.id, id));
-  if (!u) return { error: 'user not found' };
+  if (!u) return { error: tr("user not found") };
   const pw = tempPassword();
   await db.update(users).set({ passwordHash: hashPassword(pw), mustChangePassword: 1 }).where(eq(users.id, id));
   revalidatePath('/team');

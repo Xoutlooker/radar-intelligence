@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { generateDailyBrief, aiStatus } from '@/lib/claude';
@@ -13,15 +14,15 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST() {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
 
   const status = await aiStatus();
   if (!status.hasKey) {
-    return NextResponse.json({ error: 'no AI key configured — add one in Settings → Budget' }, { status: 400 });
+    return NextResponse.json({ error: tr("no AI key configured — add one in Settings → Budget") }, { status: 400 });
   }
   if (status.capReached) {
     return NextResponse.json({
-      error: `spend cap reached ($${status.spend.toFixed(2)} of $${status.budget}) — raise it in Settings → Budget`,
+      error: trf("spend cap reached (${0} of ${1}) — raise it in Settings → Budget", status.spend.toFixed(2), status.budget),
     }, { status: 400 });
   }
 
@@ -31,10 +32,10 @@ export async function POST() {
   // sapere quale dei due ha davanti.
   if (!data.total) {
     return NextResponse.json({
-      error: 'nothing has been collected for this project in the last 30 days — check the keywords and sources in Settings, then use “Refresh now”',
+      error: tr('nothing has been collected for this project in the last 30 days — check the keywords and sources in Settings, then use “Refresh now”'),
     }, { status: 400 });
   }
   const ok = await generateDailyBrief(project.id, project.name, data);
-  if (!ok) return NextResponse.json({ error: 'the model did not return a brief — try again' }, { status: 400 });
+  if (!ok) return NextResponse.json({ error: tr("the model did not return a brief — try again") }, { status: 400 });
   return NextResponse.json({ generated: true, window: data.window, mentions: data.total });
 }

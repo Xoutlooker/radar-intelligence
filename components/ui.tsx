@@ -170,7 +170,7 @@ export function MentionCard({ m, translated, highlight, keywords }: {
         {translated ? (
           <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-medium text-violet-300"
             title={tr("Translated by AI — the link opens the original")}>
-            {tr("🌐 translated")}{m.language ? ` · orig. ${m.language.toUpperCase()}` : ''}
+            {tr("🌐 translated")}{m.language ? trf(" · orig. {0}", m.language.toUpperCase()) : ''}
           </span>
         ) : m.language && <span className="uppercase">{m.language}</span>}
         <span>{fmtDate(m.publishedAt)}</span>

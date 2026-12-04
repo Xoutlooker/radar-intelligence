@@ -1,4 +1,4 @@
-import { tr } from '@/lib/tr';
+import { tr, trf } from '@/lib/tr';
 // ---------------------------------------------------------------------------
 // Provider-agnostic AI engine. Radar can run on Anthropic (Claude), OpenAI,
 // xAI (Grok) or Azure OpenAI (Microsoft Foundry) — the last one for companies
@@ -176,7 +176,7 @@ export async function callOpenAICompat(
     throw new Error(
       def.endpointEnv
         ? `${def.label}: missing ${def.endpointEnv} (the resource URL, e.g. https://my-resource.openai.azure.com)`
-        : `${provider} has no HTTP endpoint`,
+        : trf("{0} has no HTTP endpoint", provider),
     );
   }
   const body: Record<string, unknown> = {

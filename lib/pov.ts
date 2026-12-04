@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { sql } from 'drizzle-orm';
 import { getDb, getMeta, setMeta } from '@/lib/db';
 import { callClaude, claudeAvailable, MODELS } from '@/lib/claude';
@@ -517,7 +518,7 @@ export async function buildPointOfView(projectId: number, days = 90): Promise<Po
       out = JSON.stringify(p);
     }
     if (out.length > MAX_CHARS) {
-      console.warn(`[pov] payload ancora ${out.length} caratteri dopo la riduzione: il modello riceverà meno contesto del previsto`);
+      console.warn(trf("[pov] payload ancora {0} caratteri dopo la riduzione: il modello riceverà meno contesto del previsto", out.length));
     }
     return out;
   };
@@ -539,7 +540,7 @@ export async function buildPointOfView(projectId: number, days = 90): Promise<Po
   // nessuna risposta, risposta non parsabile, risposta scartata dalla
   // validazione. Nei log vanno distinti, o non si sa cosa correggere.
   if (!text) {
-    console.error('[pov] nessuna risposta dal modello (timeout, tetto di spesa o errore API)');
+    console.error(tr("[pov] nessuna risposta dal modello (timeout, tetto di spesa o errore API)"));
     return { facts, research, cross, pov: null, reason: 'failed' };
   }
 
@@ -548,7 +549,7 @@ export async function buildPointOfView(projectId: number, days = 90): Promise<Po
     const parsed = JSON.parse(text.slice(start, text.lastIndexOf('}') + 1));
     const pov = validate(parsed, new Set(facts.citations.map((c) => c.id)), research?.recentWorks.length ?? 0);
     if (!pov) {
-      console.error(`[pov] risposta ricevuta (${text.length} caratteri) ma scartata dalla validazione`);
+      console.error(trf("[pov] risposta ricevuta ({0} caratteri) ma scartata dalla validazione", text.length));
       return { facts, research, cross, pov: null, reason: 'failed' };
     }
     pov.locale = await getContentLocale();
@@ -561,8 +562,8 @@ export async function buildPointOfView(projectId: number, days = 90): Promise<Po
     // dal tetto di token in uscita: il JSON si interrompe a metà e non è più
     // interpretabile. Si registrano la lunghezza e la coda del testo, che
     // insieme dicono subito se è un troncamento o un formato inatteso.
-    console.error(`[pov] risposta non interpretabile (${text.length} caratteri): ${(e as Error).message}`);
-    console.error(`[pov] coda della risposta: …${text.slice(-160)}`);
+    console.error(trf("[pov] risposta non interpretabile ({0} caratteri): {1}", text.length, (e as Error).message));
+    console.error(trf("[pov] coda della risposta: …{0}", text.slice(-160)));
     return { facts, research, cross, pov: null, reason: 'failed' };
   }
 }

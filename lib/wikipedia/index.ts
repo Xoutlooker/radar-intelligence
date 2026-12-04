@@ -1,3 +1,4 @@
+import { trf } from '@/lib/tr';
 import { desc, eq, gte, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { wikiPages, wikiEdits } from '@/lib/db/schema';
@@ -25,7 +26,7 @@ export async function ingestWikiEdits(projectId: number): Promise<{ tried: numbe
         count += rows.length;
       }
     } catch (e) {
-      console.error(`[wikipedia] revisioni fallite per "${page.title}":`, e);
+      console.error(trf("[wikipedia] revisioni fallite per \"{0}\":", page.title), e);
     }
     await db.update(wikiPages).set({ lastFetchedAt: new Date() }).where(eq(wikiPages.id, page.id));
   }

@@ -40,7 +40,7 @@ export default async function KpiPage({ searchParams }: {
   const r = await assessReliability(project.id, k);
   const verdictOf = new Map(r.verdicts.map((v) => [v.id, v]));
 
-  const date = (d: Date) => d.toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', {
+  const date = (d: Date) => d.toLocaleDateString(lang === 'it' ? 'it-IT' : lang === 'hu' ? 'hu-HU' : 'en-GB', {
     day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Rome',
   });
 

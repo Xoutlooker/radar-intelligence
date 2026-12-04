@@ -16,7 +16,7 @@ export const metadata = { title: tr("Source deep-dive") };
 const sentLabel = (v: number | null) =>
   v === null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}`;
 
-const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DOW = [tr("Sunday"), tr("Monday"), tr("Tuesday"), tr("Wednesday"), tr("Thursday"), tr("Friday"), tr("Saturday")];
 
 const sentDot = (v: number) => (v > 0.15 ? 'text-emerald-400' : v < -0.15 ? 'text-red-400' : 'text-slate-400');
 
@@ -212,7 +212,7 @@ export default async function SourceDeepDivePage({ params }: {
                   <p className="text-slate-500">{tr("Voice concentration")}</p>
                   <p className="font-semibold text-slate-200">
                     {d.character.top3Share !== null
-                      ? `top 3 authors = ${Math.round(d.character.top3Share * 100)}% ${d.character.top3Share > 0.5 ? '· few voices dominate' : '· distributed'}`
+                      ? trf("top 3 authors = {0}% {1}", Math.round(d.character.top3Share * 100), d.character.top3Share > 0.5 ? tr("· few voices dominate") : tr("· distributed"))
                       : '—'}
                   </p>
                 </li>

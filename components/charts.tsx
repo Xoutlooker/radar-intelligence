@@ -1,5 +1,5 @@
 'use client';
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend,
@@ -21,7 +21,7 @@ export function VolumeChart({ data }: { data: { day: string; source: string; n: 
   const sources = [...new Set(data.map((d) => d.source))];
   const rows = days.map((day) => {
     const row: Record<string, string | number> = {
-      day: new Date(day).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }),
+      day: new Date(day).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { day: '2-digit', month: '2-digit' }),
     };
     for (const s of sources) {
       row[s] = data.find((d) => d.day === day && d.source === s)?.n ?? 0;
@@ -131,7 +131,7 @@ export function BenchmarkTrend({ series }: {
   const days = [...new Set(active.flatMap((s) => s.points.map((p) => p.day)))].sort();
   const rows = days.map((day) => {
     const row: Record<string, string | number> = {
-      day: new Date(day).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }),
+      day: new Date(day).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { day: '2-digit', month: '2-digit' }),
     };
     for (const s of active) row[s.name] = s.points.find((p) => p.day === day)?.n ?? 0;
     return row;
@@ -165,7 +165,7 @@ export function SearchInterestTrend({ series }: {
   const days = [...new Set(series.flatMap((s) => s.points.map((p) => p.date)))].sort();
   const rows = days.map((day) => {
     const row: Record<string, string | number> = {
-      day: new Date(day).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }),
+      day: new Date(day).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { day: '2-digit', month: '2-digit' }),
     };
     for (const s of series) {
       const v = s.points.find((p) => p.date === day)?.value;
@@ -201,7 +201,7 @@ export function HBars({ items, color = '#38bdf8' }: {
         <div key={it.label} className="text-xs">
           <div className="mb-0.5 flex justify-between text-slate-300">
             <span className="truncate pr-2">{it.label}</span>
-            <span className="shrink-0 text-slate-500">{it.value.toLocaleString('it-IT')}{it.extra ? ` · ${it.extra}` : ''}</span>
+            <span className="shrink-0 text-slate-500">{it.value.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}{it.extra ? ` · ${it.extra}` : ''}</span>
           </div>
           <div className="h-1.5 rounded bg-white/5">
             <div className="h-1.5 rounded" style={{ width: `${(it.value / max) * 100}%`, backgroundColor: color }} />

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
@@ -7,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
 
   const term = req.nextUrl.searchParams.get('term') ?? '';
   const location = req.nextUrl.searchParams.get('location') ?? '';

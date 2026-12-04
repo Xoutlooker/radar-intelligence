@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { MODELS, callClaude } from '@/lib/claude';
 
 /**
@@ -142,13 +143,13 @@ export async function proposeMapping(profiles: ColumnProfile[]): Promise<FieldPr
         column: m.column,
         field: dup ? null : field,
         confidence: dup || !field ? null : (m.confidence ?? 'media'),
-        reason: dup ? `Campo "${field}" già assegnato a un'altra colonna.` : String(m.reason ?? '').slice(0, 200),
+        reason: dup ? trf("Campo \"{0}\" già assegnato a un'altra colonna.", field) : String(m.reason ?? '').slice(0, 200),
       });
     }
     // Colonne che il modello non ha nominato: esplicitamente ignorate.
     for (const p of profiles) {
       if (!out.some((o) => o.column === p.name)) {
-        out.push({ column: p.name, field: null, confidence: null, reason: 'Nessuna corrispondenza proposta.' });
+        out.push({ column: p.name, field: null, confidence: null, reason: tr("Nessuna corrispondenza proposta.") });
       }
     }
     return out;
@@ -325,12 +326,12 @@ export function heuristicMapping(profiles: ColumnProfile[], rowCount: number): F
 
   return profiles.map((p) => {
     const hit = chosen.get(p.name);
-    if (!hit) return { column: p.name, field: null, confidence: null, reason: 'Nessuna corrispondenza riconosciuta.' };
+    if (!hit) return { column: p.name, field: null, confidence: null, reason: tr("Nessuna corrispondenza riconosciuta.") };
     return {
       column: p.name,
       field: hit.field,
       confidence: hit.score >= 80 ? 'alta' : hit.score >= 55 ? 'media' : 'bassa',
-      reason: `Riconosciuta dal nome e dai valori (tipo ${p.kind}, ${p.filled}% piena, ${p.distinct} valori distinti).`,
+      reason: trf("Riconosciuta dal nome e dai valori (tipo {0}, {1}% piena, {2} valori distinti).", p.kind, p.filled, p.distinct),
     };
   });
 }
@@ -359,7 +360,7 @@ export function validateAgainstProfiles(
     if (!incompatible) return a;
     return {
       column: a.column, field: null, confidence: null,
-      reason: `Proposta scartata: la colonna contiene valori di tipo ${kind}, incompatibili con "${a.field}".`,
+      reason: trf("Proposta scartata: la colonna contiene valori di tipo {0}, incompatibili con \"{1}\".", kind, a.field),
     };
   });
 }
@@ -399,24 +400,24 @@ export async function buildProposal(
 
 /** Etichette leggibili per le sigle che ricorrono nei database editoriali. */
 const EXTRA_LABELS: [RegExp, string][] = [
-  [/^pillar$/i, 'Pilastro editoriale'],
-  [/^rubrica$/i, 'Rubrica'],
-  [/^campagna$|^nome campagna$|^campaign$/i, 'Campagna'],
-  [/^tema$|^topic$|^argomento$/i, 'Tema'],
-  [/^cat\.?\s*trasversale$|^categoria trasversale$/i, 'Area semantica'],
-  [/^formato$|^format$|^tipo di post$|^media type$/i, 'Formato'],
-  [/^brand$/i, 'Brand'],
-  [/^lingua$|^language$/i, 'Lingua'],
-  [/^job title$|^ruolo$/i, 'Ruolo'],
-  [/^settore$|^sector$|^industry$/i, 'Settore'],
-  [/^azienda$|^company$|^companies$/i, 'Azienda'],
-  [/^location$|^luogo$/i, 'Luogo'],
-  [/^fonte$/i, 'Fonte originale'],
-  [/^stream$/i, 'Stream'],
-  [/^classificazione engagement$/i, 'Classe di engagement'],
-  [/^pubblicato da$|^published by$/i, 'Pubblicato da'],
-  [/^pubblico$|^audience$/i, 'Pubblico'],
-  [/^canale$|^channel$/i, 'Canale'],
+  [/^pillar$/i, tr('Pilastro editoriale')],
+  [/^rubrica$/i, tr('Rubrica')],
+  [/^campagna$|^nome campagna$|^campaign$/i, tr('Campagna')],
+  [/^tema$|^topic$|^argomento$/i, tr('Tema')],
+  [/^cat\.?\s*trasversale$|^categoria trasversale$/i, tr('Area semantica')],
+  [/^formato$|^format$|^tipo di post$|^media type$/i, tr('Formato')],
+  [/^brand$/i, tr('Brand')],
+  [/^lingua$|^language$/i, tr('Lingua')],
+  [/^job title$|^ruolo$/i, tr('Ruolo')],
+  [/^settore$|^sector$|^industry$/i, tr('Settore')],
+  [/^azienda$|^company$|^companies$/i, tr('Azienda')],
+  [/^location$|^luogo$/i, tr('Luogo')],
+  [/^fonte$/i, tr('Fonte originale')],
+  [/^stream$/i, tr('Stream')],
+  [/^classificazione engagement$/i, tr('Classe di engagement')],
+  [/^pubblicato da$|^published by$/i, tr('Pubblicato da')],
+  [/^pubblico$|^audience$/i, tr('Pubblico')],
+  [/^canale$|^channel$/i, tr('Canale')],
 ];
 
 /** Da nome di colonna a etichetta: sigla nota, altrimenti il nome ripulito. */

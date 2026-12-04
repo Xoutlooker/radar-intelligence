@@ -1,4 +1,4 @@
-import { tr, pickf } from '@/lib/tr';
+import { tr, pickf, trTo } from '@/lib/tr';
 import { ExternalLink } from 'lucide-react';
 import { getCurrentProject } from '@/lib/data';
 import { getLocale } from '@/lib/i18n';
@@ -26,7 +26,7 @@ const STATUS_EN: Record<string, string> = {
   ENROLLING_BY_INVITATION: 'by invitation', COMPLETED: 'completed', TERMINATED: 'terminated',
   SUSPENDED: 'suspended', WITHDRAWN: 'withdrawn', UNKNOWN: 'unknown status',
 };
-const statusLabel = (s: string, lang: Lang) => (lang === 'it' ? STATUS_LABEL[s] : STATUS_EN[s]) ?? s.toLowerCase().replace(/_/g, ' ');
+const statusLabel = (s: string, lang: Lang) => (lang === 'it' ? STATUS_LABEL[s] : STATUS_EN[s] ? trTo(lang, STATUS_EN[s]) : undefined) ?? s.toLowerCase().replace(/_/g, ' ');
 const phaseText = (n: number, lang: Lang) => (n === 0 ? L(lang, 'senza fase', 'no phase') : n === 0.5 ? L(lang, 'fase 1 precoce', 'early phase 1') : `${L(lang, 'fase', 'phase')} ${n}`);
 
 export default async function TrialsPage() {

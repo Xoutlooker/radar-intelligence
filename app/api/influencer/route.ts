@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { and, desc, eq, gte, or } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -20,11 +21,11 @@ Max 280 words total.`;
 
 export async function POST(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
-  if (!await claudeAvailable()) return NextResponse.json({ error: 'Claude API key not configured' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
+  if (!await claudeAvailable()) return NextResponse.json({ error: tr("Claude API key not configured") }, { status: 400 });
 
   const { author, source } = await req.json() as { author: string; source: string };
-  if (!author) return NextResponse.json({ error: 'missing author' }, { status: 400 });
+  if (!author) return NextResponse.json({ error: tr("missing author") }, { status: 400 });
   const db = await getDb();
 
   // Cache: un profilo per autore ogni 7 giorni
@@ -49,14 +50,14 @@ export async function POST(req: Request) {
       or(eq(mentions.author, author), eq(mentions.authorHandle, author)),
     ))
     .orderBy(desc(mentions.publishedAt)).limit(15);
-  if (posts.length === 0) return NextResponse.json({ error: 'no posts from this author' }, { status: 404 });
+  if (posts.length === 0) return NextResponse.json({ error: tr("no posts from this author") }, { status: 404 });
 
   const profile = await callClaude(
     MODELS.sonnet, 'influencer_profile', SYSTEM,
     `Monitored topic: ${project.name}\nAuthor: ${author} (platform: ${source})\n\nTheir recent posts:\n${posts.map((p) => `- [eng ${Math.round(p.engagement)}] ${(p.title ?? p.content).slice(0, 200)}`).join('\n').slice(0, 8000)}`,
     900, true,
   );
-  if (!profile) return NextResponse.json({ error: 'spend cap reached or API error' }, { status: 429 });
+  if (!profile) return NextResponse.json({ error: tr("spend cap reached or API error") }, { status: 429 });
 
   await db.insert(influencerProfiles).values({
     projectId: project.id, author, source, profileMd: profile,

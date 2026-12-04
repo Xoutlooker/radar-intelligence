@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import type { Connector, RawMention } from './types';
 import { collect, fetchText, stripHtml, truncate } from './util';
 
@@ -57,7 +58,7 @@ async function fetchChannel(channel: string): Promise<RawMention[]> {
 
 export const telegram: Connector = {
   id: 'telegram',
-  label: 'Telegram (channels)',
+  label: tr("Telegram (channels)"),
   tier: 'free',
   enabled: () => true,
   async fetchMentions() {

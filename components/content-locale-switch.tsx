@@ -40,11 +40,11 @@ export function ContentLocaleSwitch({ current, label, translateEndpoint }: {
           const res = await fetch(translateEndpoint, { method: 'POST', headers, body });
           if (!res.ok) {
             const d = await res.json().catch(() => null);
-            throw new Error(d?.error ?? `translation failed (${res.status})`);
+            throw new Error(d?.error ?? trf("translation failed ({0})", res.status));
           }
         } catch (e) {
           const m = (e as Error).message;
-          setError(/fetch|network/i.test(m) ? 'network error — retry' : m);
+          setError(/fetch|network/i.test(m) ? tr("network error — retry") : m);
           return;                       // niente refresh: l'errore resta visibile
         }
       }
@@ -68,7 +68,7 @@ export function ContentLocaleSwitch({ current, label, translateEndpoint }: {
           onClick={() => change(l.code)}
           disabled={pending}
           aria-label={trf("Generate content in {0}", l.label)}
-          title={l.code === current ? `${l.label} — active` : trf("Generate in {0}", l.label)}
+          title={l.code === current ? trf("{0} — active", l.label) : trf("Generate in {0}", l.label)}
           className={`rounded px-0.5 text-sm leading-none transition ${
             l.code === current ? 'opacity-100' : 'opacity-40 grayscale hover:opacity-80 hover:grayscale-0'
           }`}

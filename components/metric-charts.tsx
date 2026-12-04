@@ -1,5 +1,5 @@
 'use client';
-import { tr } from '@/lib/tr';
+import { tr, uiLang } from '@/lib/tr';
 
 import { useMemo, useState } from 'react';
 import {
@@ -40,7 +40,7 @@ const fmt = (n: number) => {
   if (a > 0 && a < 1) return n.toFixed(2);
   return String(Math.round(n));
 };
-const month = (d: string) => new Date(d).toLocaleDateString('it-IT', { month: 'short', year: '2-digit' });
+const month = (d: string) => new Date(d).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { month: 'short', year: '2-digit' });
 
 /** La data più recente fra tutte le serie: è ciò che rende "nuovo" un grafico. */
 const latestOf = (series: Series[]) => series
@@ -103,7 +103,7 @@ export function TrendChart({ series, title, hint }: {
         newId={`trend:${title}`} latest={latestOf(kept)}
         action={spread >= 8 ? (
           <button onClick={() => setIndexed((v) => !v)}
-            title="Confronta la crescita invece dei valori assoluti: tutte le serie partono da 100"
+            title={tr("Confronta la crescita invece dei valori assoluti: tutte le serie partono da 100")}
             className={`rounded-lg border px-2 py-1 text-[11px] ${indexed
               ? 'border-sky-500/50 bg-sky-500/10 text-sky-200'
               : 'border-[var(--border)] text-slate-400 hover:bg-white/5'}`}>
@@ -120,8 +120,8 @@ export function TrendChart({ series, title, hint }: {
           <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="date" tickFormatter={month} stroke={AXIS} fontSize={11} tickLine={false} />
           <YAxis tickFormatter={fmt} stroke={AXIS} fontSize={11} tickLine={false} axisLine={false} width={52} />
-          <Tooltip contentStyle={TOOLTIP} labelFormatter={(d) => new Date(String(d)).toLocaleDateString('it-IT')}
-            formatter={(v) => [indexed ? String(v) : Number(v).toLocaleString('it-IT'), '']} />
+          <Tooltip contentStyle={TOOLTIP} labelFormatter={(d) => new Date(String(d)).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}
+            formatter={(v) => [indexed ? String(v) : Number(v).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'), '']} />
           {kept.length > 1 && <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />}
           {kept.map((s, i) => (
             <Line key={s.name} type="monotone" dataKey={s.name} connectNulls
@@ -150,7 +150,7 @@ export function RankChart({ rows, title, hint, unit }: {
           <YAxis type="category" dataKey="name" width={150} stroke={AXIS} fontSize={11}
             tickLine={false} axisLine={false} interval={0} />
           <Tooltip contentStyle={TOOLTIP} cursor={{ fill: 'rgba(255,255,255,0.03)' }}
-            formatter={(v) => [`${Number(v).toLocaleString('it-IT')}${unit ? ` ${unit}` : ''}`, '']} />
+            formatter={(v) => [`${Number(v).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}${unit ? ` ${unit}` : ''}`, '']} />
           <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={14}>
             {data.map((r, i) => <Cell key={r.name} fill={entityColor(i)} />)}
           </Bar>

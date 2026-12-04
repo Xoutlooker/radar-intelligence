@@ -24,15 +24,15 @@ import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
 type Project = typeof projectsTable.$inferSelect;
 
 const LANGS = [
-  ['it', 'Italian'], ['en', 'English'], ['es', 'Spanish'],
-  ['fr', 'French'], ['de', 'German'], ['pt', 'Portuguese'], ['hu', 'Hungarian'],
+  ['it', tr("Italian")], ['en', tr("English")], ['es', tr("Spanish")],
+  ['fr', tr("French")], ['de', tr("German")], ['pt', tr("Portuguese")], ['hu', tr("Hungarian")],
 ] as const;
 
 const COUNTRIES = [
-  ['IT', 'Italy'], ['US', 'United States'], ['GB', 'United Kingdom'], ['FR', 'France'],
-  ['DE', 'Germany'], ['ES', 'Spain'], ['BR', 'Brazil'], ['MX', 'Mexico'],
-  ['CA', 'Canada'], ['AU', 'Australia'], ['IN', 'India'], ['NL', 'Netherlands'],
-  ['PL', 'Poland'], ['JP', 'Japan'], ['HU', 'Hungary'],
+  ['IT', tr("Italy")], ['US', tr("United States")], ['GB', tr("United Kingdom")], ['FR', tr("France")],
+  ['DE', tr("Germany")], ['ES', tr("Spain")], ['BR', tr("Brazil")], ['MX', tr("Mexico")],
+  ['CA', tr("Canada")], ['AU', tr("Australia")], ['IN', tr("India")], ['NL', tr("Netherlands")],
+  ['PL', tr("Poland")], ['JP', tr("Japan")], ['HU', tr("Hungary")],
 ] as const;
 
 const inputCls = 'w-full rounded-lg border border-[var(--border)] bg-[var(--panel-2)] px-3 py-2 text-sm outline-none placeholder:text-slate-600';
@@ -471,7 +471,7 @@ function ProjectFields({ project }: { project: Project | null }) {
         {tr("RSS/Atom feeds to follow (URLs comma- or newline-separated) — outlets, blogs, Google Alerts…")}
         <textarea name="rssFeeds" defaultValue={(project?.rssFeeds ?? []).join('\n')} rows={5}
           className={`${inputCls} mt-1 resize-y`}
-          placeholder={`e.g. https://example.com/feed.xml (optional, max ${RSS_MAX_FEEDS})`} />
+          placeholder={trf("e.g. https://example.com/feed.xml (optional, max {0})", RSS_MAX_FEEDS)} />
       </label>
       <label className="text-xs text-slate-400">
         {tr("Brand tone of voice — used by Content Studio to write drafts")}

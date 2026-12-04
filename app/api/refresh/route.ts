@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { runPipeline } from '@/lib/pipeline';
 import { getCurrentProject } from '@/lib/data';
@@ -18,7 +19,7 @@ export async function POST() {
     const result = await runPipeline({ full: true, projectId: project?.id });
     return NextResponse.json(result);
   } catch (e) {
-    console.error('Refresh fallito:', e);
+    console.error(tr("Refresh fallito:"), e);
     return NextResponse.json({ error: String((e as Error).message) }, { status: 500 });
   }
 }

@@ -588,7 +588,7 @@ export function formatDelta(k: Pick<Kpi, 'delta' | 'unit'>, lang: Lang): string 
   const sign = k.delta > 0 ? '+' : k.delta < 0 ? '−' : '±';
   const abs = Math.abs(k.delta);
   if (k.unit === 'pct' || k.unit === 'points') {
-    return `${sign}${formatKpi(abs, 'points', lang)} ${lang === 'it' ? 'pt' : 'pts'}`;
+    return `${sign}${formatKpi(abs, 'points', lang)} ${lang === 'it' ? 'pt' : lang === 'hu' ? 'pont' : 'pts'}`;
   }
   return `${sign}${formatKpi(abs, k.unit === 'index' ? 'points' : k.unit, lang)}`;
 }

@@ -150,7 +150,7 @@ export function StudioMap({ rows, yLabel, zLabel, palette, diverging, unplaced }
               >
                 <title>
                   {`${countryFlag(c.code)} ${c.name}\n${yLabel}: ${fmt(c.value)}`
-                    + (c.parts.length ? `\n\n${zLabel ?? 'Composizione'}:\n${top}` : '')}
+                    + (c.parts.length ? `\n\n${zLabel ?? tr("Composizione")}:\n${top}` : '')}
                 </title>
               </path>
             );
@@ -209,7 +209,7 @@ export function StudioMap({ rows, yLabel, zLabel, palette, diverging, unplaced }
             <span key={i} className="inline-block size-2.5 rounded-sm"
               style={{ backgroundColor: shade(min + ((max - min) * i) / 4, min, max, Boolean(diverging), palette) }} />
           ))}
-          {diverging ? 'positivo' : 'più'}
+          {diverging ? 'positivo' : tr("più")}
         </span>
         <span>{byCode.length} {tr("paesi con dati")}</span>
         {unplaced ? (

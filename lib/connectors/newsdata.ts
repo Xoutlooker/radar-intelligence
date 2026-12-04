@@ -151,7 +151,7 @@ export const newsdata: Connector = {
       const msg = data && !Array.isArray(data.results) ? data.results?.message : undefined;
       // 429 è la quota del giorno finita: lo si dice così, perché "HTTP 429"
       // non spiega che domani riparte da sola.
-      if (res.status === 429) throw new Error('NewsData.io: crediti del giorno esauriti (200 sul piano gratuito), riprende domani');
+      if (res.status === 429) throw new Error(tr("NewsData.io: crediti del giorno esauriti (200 sul piano gratuito), riprende domani"));
       throw new Error(`NewsData.io: ${msg ?? `HTTP ${res.status}`}`);
     }
     return data.results.map(toMention).filter((m): m is RawMention => m !== null);

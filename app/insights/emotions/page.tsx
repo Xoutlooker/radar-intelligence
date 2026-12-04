@@ -8,7 +8,7 @@ import { EmotionRadar } from '@/components/insight-charts';
 export const metadata = { title: tr("Emotion radar") };
 
 const LABEL: Record<string, string> = {
-  joy: 'Joy', trust: 'Trust', fear: 'Fear', anger: 'Anger', sadness: 'Sadness', surprise: 'Surprise',
+  joy: tr("Joy"), trust: tr("Trust"), fear: tr("Fear"), anger: tr("Anger"), sadness: tr("Sadness"), surprise: tr("Surprise"),
 };
 
 export default async function EmotionsInsightPage() {

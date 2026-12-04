@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { translatePointOfView } from '@/lib/pov';
@@ -15,16 +16,16 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
   const locale: ContentLocale = parseContentLocale(body?.locale);
 
   const { pov, reason } = await translatePointOfView(project.id, 90, locale);
   if (!pov) {
-    const msg = reason === 'not_built' ? 'no point of view to translate yet — build it first'
-      : reason === 'no_ai' ? 'AI key missing or spend cap reached'
-        : 'translation took too long or failed — try again';
+    const msg = reason === 'not_built' ? tr("no point of view to translate yet — build it first")
+      : reason === 'no_ai' ? tr("AI key missing or spend cap reached")
+        : tr("translation took too long or failed — try again");
     return NextResponse.json({ error: msg }, { status: 400 });
   }
   return NextResponse.json({ pov });

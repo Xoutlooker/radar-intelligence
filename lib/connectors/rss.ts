@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { XMLParser } from 'fast-xml-parser';
 import type { Connector, ListeningQuery, RawMention } from './types';
 import { fetchText, stripHtml, truncate } from './util';
@@ -181,7 +182,7 @@ export function fetchFeedCached(url: string): Promise<RawMention[]> {
 
 export const rss: Connector = {
   id: 'rss',
-  label: 'Custom RSS feeds',
+  label: tr("Custom RSS feeds"),
   tier: 'free',
   enabled: () => true,
   async fetchMentions(q) {

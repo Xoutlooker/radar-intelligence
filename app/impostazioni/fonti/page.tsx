@@ -166,7 +166,7 @@ function SourceRow({ c, st }: {
               ? trf("{0} new · {1}", st.count, fmtDate(st.at))
               : recentOk
                 ? trf("temporarily unavailable · last successful collection {0}", fmtDate(st.lastOkAt!))
-                : `error: ${st.error}`
+                : trf("error: {0}", st.error)
             : tr("awaiting first collection")}
       </span>
     </div>

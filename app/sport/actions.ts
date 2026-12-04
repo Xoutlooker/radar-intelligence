@@ -1,4 +1,5 @@
 'use server';
+import { tr } from '@/lib/tr';
 
 import { and, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
@@ -33,7 +34,7 @@ export async function addSportSourceAction(formData: FormData) {
     // football-data salvata dall'utente non è visibile a cfg() finché non
     // si idratano di nuovo le credenziali in questa invocazione.
     await hydrateConnectorCredentials();
-    await ingestSport(project.id).catch((e) => console.error('[sport] primo fetch fallito:', e));
+    await ingestSport(project.id).catch((e) => console.error(tr("[sport] primo fetch fallito:"), e));
   }
   revalidatePath('/sport');
 }

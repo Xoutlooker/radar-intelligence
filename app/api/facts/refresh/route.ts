@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
@@ -8,10 +9,10 @@ export const dynamic = 'force-dynamic';
 
 export async function POST() {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'nessun progetto' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("nessun progetto") }, { status: 404 });
   try {
     await hydrateConnectorCredentials();
-    if (!factCheckEnabled()) return NextResponse.json({ error: 'manca la chiave Google Fact Check — inseriscila qui sotto' }, { status: 400 });
+    if (!factCheckEnabled()) return NextResponse.json({ error: tr("manca la chiave Google Fact Check — inseriscila qui sotto") }, { status: 400 });
     const r = await ingestFactChecks(project.id);
     return NextResponse.json(r);
   } catch (e) {

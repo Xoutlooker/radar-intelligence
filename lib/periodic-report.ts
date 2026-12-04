@@ -345,7 +345,7 @@ export async function runDueEditions(): Promise<{ generated: number; failed: num
         await saveEdition(project.id, cadence, built);
         generated++;
       } catch (e) {
-        console.error(`[periodic] ${project.name} / ${cadence} fallito:`, e);
+        console.error(trf("[periodic] {0} / {1} fallito:", project.name, cadence), e);
         failed++;
       }
     }

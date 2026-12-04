@@ -1,5 +1,5 @@
 'use client';
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -35,7 +35,7 @@ const CADENCES: { key: string; label: string; note: string }[] = [
 ];
 const LABEL = new Map(CADENCES.map((c) => [c.key, c.label]));
 
-const day = (s: string) => new Date(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+const day = (s: string) => new Date(s).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function PeriodicReports() {
   const [editions, setEditions] = useState<Edition[]>([]);
@@ -49,7 +49,7 @@ export function PeriodicReports() {
     ]);
     const d = await r1.json();
     if (r1.ok) setEditions(d.editions ?? []);
-    else setMsg({ kind: 'warn', text: d.error ?? 'Errore di caricamento' });
+    else setMsg({ kind: 'warn', text: d.error ?? tr("Errore di caricamento") });
     if (r2.ok) setActive((await r2.json()).cadences ?? []);
   }, []);
 
@@ -73,7 +73,7 @@ export function PeriodicReports() {
         body: JSON.stringify({ cadence }),
       });
       const d = await res.json();
-      if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? 'Generazione fallita' }); return; }
+      if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? tr("Generazione fallita") }); return; }
       const p = d.provenance as Provenance;
       setMsg({
         kind: 'ok',
@@ -151,9 +151,9 @@ export function PeriodicReports() {
                   <Info className="mt-0.5 size-3 shrink-0" />
                   {e.provenance?.povGeneratedAt
                     ? trf("Tesi {0}, scritta il ", e.provenance.povReused ? 'riusata' : 'generata per questa edizione')
-                      + trf("{0} su {1} giorni ", new Date(e.provenance.povGeneratedAt).toLocaleDateString('it-IT'), e.provenance.povWindowDays)
-                      + `e ${(e.provenance.povMentions ?? 0).toLocaleString('it-IT')} menzioni · `
-                      + trf("{0} menzioni nel periodo", e.provenance.periodMentions.toLocaleString('it-IT'))
+                      + trf("{0} su {1} giorni ", new Date(e.provenance.povGeneratedAt).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'), e.provenance.povWindowDays)
+                      + trf("e {0} menzioni · ", (e.provenance.povMentions ?? 0).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'))
+                      + trf("{0} menzioni nel periodo", e.provenance.periodMentions.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'))
                     : tr("Nessuna tesi disponibile al momento della generazione")}
                 </p>
               </div>

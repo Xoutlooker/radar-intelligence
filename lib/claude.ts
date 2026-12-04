@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import Anthropic from '@anthropic-ai/sdk';
 import { sql, and, isNull, eq, desc, gte, inArray } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -135,12 +136,12 @@ export type AiResult = { text: string | null; failure?: AiFailure };
 export async function callClaudeDetailed(model: string, purpose: string, system: string, user: string, maxTokens: number, localize = false, timeoutMs = 50_000): Promise<AiResult> {
   // Public demo: never spend on the API, regardless of any configured key.
   if (process.env.DEMO_MODE === '1') {
-    return { text: null, failure: { why: 'demo', message: 'Questa è la demo pubblica: l’AI è spenta.' } };
+    return { text: null, failure: { why: 'demo', message: tr("Questa è la demo pubblica: l’AI è spenta.") } };
   }
   const provider = await aiProvider();
   const key = await providerKey(provider);
   if (!key) {
-    return { text: null, failure: { why: 'no-key', message: 'Nessuna chiave configurata (Impostazioni → Budget).' } };
+    return { text: null, failure: { why: 'no-key', message: tr("Nessuna chiave configurata (Impostazioni → Budget).") } };
   }
   // Contenuti rivolti all'utente: scrivi nella lingua scelta per i contenuti
   // (default inglese). Non si applica alle analisi dati (localize resta false).
@@ -158,7 +159,7 @@ export async function callClaudeDetailed(model: string, purpose: string, system:
       text: null,
       failure: {
         why: 'budget',
-        message: `Tetto di spesa raggiunto: $${spend.toFixed(2)} su $${budget}. Si riparte azzerando il contatore in Impostazioni → Budget.`,
+        message: trf("Tetto di spesa raggiunto: ${0} su ${1}. Si riparte azzerando il contatore in Impostazioni → Budget.", spend.toFixed(2), budget),
       },
     };
   }
@@ -200,14 +201,14 @@ export async function callClaudeDetailed(model: string, purpose: string, system:
           // Un 401 non è "un errore del fornitore": è la chiave. Dirlo con
           // queste parole risparmia mezz'ora di ricerche nel posto sbagliato.
           message: /\b401\b|authentication_error|invalid.*api.?key|unauthorized/i.test(msg)
-            ? 'La chiave AI è stata rifiutata dal fornitore: non è più valida. Sostituiscila in Impostazioni → Budget.'
+            ? tr("La chiave AI è stata rifiutata dal fornitore: non è più valida. Sostituiscila in Impostazioni → Budget.")
             : /\b429\b|rate.?limit/i.test(msg)
-              ? 'Il fornitore AI ha respinto la richiesta per troppo traffico: riprova fra qualche minuto.'
+              ? tr("Il fornitore AI ha respinto la richiesta per troppo traffico: riprova fra qualche minuto.")
               : /\b(400)\b|too many tokens|context.*length|too large/i.test(msg)
-                ? 'La richiesta era troppo grande per il modello: riprova con meno fogli per volta.'
+                ? tr("La richiesta era troppo grande per il modello: riprova con meno fogli per volta.")
                 : /timeout|timed out|aborted/i.test(msg)
-                  ? `La richiesta ha superato il tempo massimo (${Math.round(timeoutMs / 1000)}s). Di solito succede quando il materiale da leggere è troppo.`
-                  : `Il fornitore AI ha rifiutato la richiesta: ${msg.slice(0, 200)}`,
+                  ? trf("La richiesta ha superato il tempo massimo ({0}s). Di solito succede quando il materiale da leggere è troppo.", Math.round(timeoutMs / 1000))
+                  : trf("Il fornitore AI ha rifiutato la richiesta: {0}", msg.slice(0, 200)),
         },
       };
     }
@@ -219,7 +220,7 @@ export async function callClaudeDetailed(model: string, purpose: string, system:
   }
 
   if (!text) {
-    return { text: null, failure: { why: 'empty', message: 'Il modello ha risposto senza testo.' } };
+    return { text: null, failure: { why: 'empty', message: tr("Il modello ha risposto senza testo.") } };
   }
 
   const price = priceFor(provider, actualModel);
@@ -480,7 +481,7 @@ export async function generateDailyBrief(
   // è solo il racconto di una raccolta ferma. Meglio nessun brief e un avviso
   // che dice all'utente cosa è successo davvero.
   if (!briefData.total) {
-    console.warn(`[brief] "${projectName}": nessuna mention nella finestra — brief non generato`);
+    console.warn(trf("[brief] \"{0}\": nessuna mention nella finestra — brief non generato", projectName));
     return false;
   }
 

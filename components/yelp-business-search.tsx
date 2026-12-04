@@ -24,7 +24,7 @@ export function YelpBusinessSearch() {
     try {
       const res = await fetch(`/api/reviews/lookup-yelp?term=${encodeURIComponent(t)}&location=${encodeURIComponent(loc)}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'search failed');
+      if (!res.ok) throw new Error(data.error || tr("search failed"));
       setResults(data.businesses ?? []);
     } catch (e) {
       setError((e as Error).message);

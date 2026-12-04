@@ -64,7 +64,7 @@ export default async function NarrativesPage() {
                 <span className="ml-auto text-xs text-slate-500">
                   {coordHref(n) ? (
                     <Link href={coordHref(n)!} className="text-sky-400 hover:text-sky-300" title={tr("See this narrative's posts")}>{n.mentionCount} {tr("post")}</Link>
-                  ) : `${n.mentionCount} post`}
+                  ) : trf("{0} post", n.mentionCount)}
                   {' · '}{fmtDate(n.createdAt)}
                 </span>
               </div>

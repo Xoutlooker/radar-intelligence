@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE, verifySession } from '@/lib/session';
 
@@ -19,7 +20,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
   if (pathname.startsWith('/api/')) {
-    return NextResponse.json({ error: 'non autorizzato' }, { status: 401 });
+    return NextResponse.json({ error: tr("non autorizzato") }, { status: 401 });
   }
   const url = req.nextUrl.clone();
   // Home senza login → presentazione del prodotto; pagine interne → accesso.

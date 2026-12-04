@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { contentData } from '@/lib/data';
@@ -8,11 +9,11 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
-  if (!await claudeAvailable()) return NextResponse.json({ error: 'Claude API key not configured' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
+  if (!await claudeAvailable()) return NextResponse.json({ error: tr("Claude API key not configured") }, { status: 400 });
 
   const { concept } = await req.json() as { concept: string };
-  if (!concept?.trim()) return NextResponse.json({ error: 'empty concept' }, { status: 400 });
+  if (!concept?.trim()) return NextResponse.json({ error: tr("empty concept") }, { status: 400 });
 
   // Examples of what works in the sector: the highest-engagement headlines
   const top = (await contentData(project.id)).slice(0, 8)
@@ -25,7 +26,7 @@ Take inspiration from what performs in the sector but do NOT copy. Respond ONLY 
     `Concept: ${concept}${top.length ? `\n\nContent that performs in the sector:\n${top.map((t) => `- ${t}`).join('\n')}` : ''}`,
     700, true,
   );
-  if (!text) return NextResponse.json({ error: 'spend cap reached or API error' }, { status: 429 });
+  if (!text) return NextResponse.json({ error: tr("spend cap reached or API error") }, { status: 429 });
 
   try {
     const start = text.indexOf('[');
@@ -33,6 +34,6 @@ Take inspiration from what performs in the sector but do NOT copy. Respond ONLY 
       .map((h) => String(h).trim()).filter(Boolean).slice(0, 10);
     return NextResponse.json({ hooks });
   } catch {
-    return NextResponse.json({ error: 'unparseable response, please retry' }, { status: 502 });
+    return NextResponse.json({ error: tr("unparseable response, please retry") }, { status: 502 });
   }
 }

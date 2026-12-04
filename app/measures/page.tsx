@@ -1,4 +1,4 @@
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 import Link from 'next/link';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { ARCHETYPE_LABEL } from '@/lib/sheet-archetype';
@@ -120,7 +120,7 @@ export default async function MeasuresPage() {
           ciò che decide quali domande ha senso porgli, e vanno dichiarati. */}
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
         <span>
-          {catalog.length} {tr("misure ·")} {totalPoints.toLocaleString('it-IT')} {tr("punti ·")}
+          {catalog.length} {tr("misure ·")} {totalPoints.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')} {tr("punti ·")}
           {' '}{tr("dal ")}{catalog.reduce((m, c) => (c.from < m ? c.from : m), catalog[0].from)}
           {' '}{tr("al ")}{catalog.reduce((m, c) => (c.to > m ? c.to : m), catalog[0].to)}
         </span>

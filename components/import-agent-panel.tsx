@@ -60,7 +60,7 @@ export function ImportAgentPanel({ projectId, onApplied, onRead, highlight }: {
       const d = await res.json();
       // Le relazioni sono calcolate: arrivano anche quando il modello no.
       if (Array.isArray(d.relations)) setRelations(d.relations);
-      if (!res.ok) { setError(d.error ?? 'Lettura non riuscita'); return; }
+      if (!res.ok) { setError(d.error ?? tr("Lettura non riuscita")); return; }
       setReading(d.reading);
       onRead?.();
     } catch (e) { setError((e as Error).message); }
@@ -77,7 +77,7 @@ export function ImportAgentPanel({ projectId, onApplied, onRead, highlight }: {
         body: JSON.stringify({ projectId, action: opt.action }),
       });
       const d = await res.json();
-      if (!res.ok) { setError(d.error ?? 'Non riuscito'); return; }
+      if (!res.ok) { setError(d.error ?? tr("Non riuscito")); return; }
       setAnswered((a) => ({ ...a, [q.id]: optionId }));
       setNotes((n) => ({ ...n, [q.id]: d.note ?? '' }));
       onApplied();
@@ -212,7 +212,7 @@ function QuestionCard({ q, chosen, note, busy, onAnswer }: {
       {q.why && <p className="mb-1 pl-5 text-[11px] leading-relaxed text-slate-500">{q.why}</p>}
       {q.sheets.length > 0 && (
         <p className="mb-2.5 pl-5 text-[11px] text-slate-600">
-          {tr("Riguarda:")} {q.sheets.slice(0, 6).join(', ')}{q.sheets.length > 6 ? ` e altri ${q.sheets.length - 6}` : ''}
+          {tr("Riguarda:")} {q.sheets.slice(0, 6).join(', ')}{q.sheets.length > 6 ? trf(" e altri {0}", q.sheets.length - 6) : ''}
         </p>
       )}
       <div className="flex flex-col gap-1.5 pl-5">

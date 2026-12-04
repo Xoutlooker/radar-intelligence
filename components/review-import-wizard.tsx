@@ -54,7 +54,7 @@ export function ReviewImportWizard() {
       const fd = new FormData(); fd.append('file', f);
       const res = await fetch('/api/import/preview', { method: 'POST', body: fd });
       const data = await res.json();
-      if (!res.ok) { setError(data.error || 'Could not read the file'); return; }
+      if (!res.ok) { setError(data.error || tr("Could not read the file")); return; }
       setPreview(data);
       setMap(autoMap(data.columns));
     } catch (e) { setError((e as Error).message); }
@@ -71,7 +71,7 @@ export function ReviewImportWizard() {
       fd.append('map', JSON.stringify(map));
       const res = await fetch('/api/reviews/import', { method: 'POST', body: fd });
       const data = await res.json();
-      if (!res.ok) { setError(data.error || 'Import failed'); return; }
+      if (!res.ok) { setError(data.error || tr("Import failed")); return; }
       setResult(data);
       router.refresh();
     } catch (e) { setError((e as Error).message); }

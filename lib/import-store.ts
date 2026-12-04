@@ -1,3 +1,4 @@
+import { tr, trf, uiLang } from '@/lib/tr';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type ExcelJS from 'exceljs';
 import { getDb } from '@/lib/db';
@@ -70,7 +71,7 @@ export async function registerFile(
   archetype: string; people: boolean;
 }> {
   const { columns, rows, issues } = await parseSheet(buffer, filename, { sheet: sheetName, workbook });
-  if (columns.length === 0) throw new Error('Il foglio non ha colonne leggibili');
+  if (columns.length === 0) throw new Error(tr("Il foglio non ha colonne leggibili"));
 
   const profiles = profileColumns(columns, rows);
 
@@ -194,8 +195,8 @@ export async function deriveMentions(fileId: number, projectId: number): Promise
   const db = await getDb();
   const [file] = await db.select().from(importFiles)
     .where(and(eq(importFiles.id, fileId), eq(importFiles.projectId, projectId)));
-  if (!file) throw new Error('File non trovato');
-  if (file.rawPurged === 1) throw new Error('Le righe grezze di questo file sono state eliminate: non è più ri-derivabile');
+  if (!file) throw new Error(tr("File non trovato"));
+  if (file.rawPurged === 1) throw new Error(tr("Le righe grezze di questo file sono state eliminate: non è più ri-derivabile"));
 
   // La persona a cui il foglio è intestato vale come costante di ogni riga, e
   // si ricava qui e non solo al caricamento: i file registrati prima che Radar
@@ -217,7 +218,7 @@ export async function deriveMentions(fileId: number, projectId: number): Promise
     extras: file.extras ?? {},
     constants,
   } as unknown as ColumnMap;
-  if (!map.content) throw new Error('Manca la colonna del testo');
+  if (!map.content) throw new Error(tr("Manca la colonna del testo"));
 
   await db.delete(mentions).where(eq(mentions.importFileId, fileId));
 
@@ -279,7 +280,7 @@ export async function purgeRaw(fileId: number, projectId: number): Promise<void>
   const db = await getDb();
   const [file] = await db.select({ id: importFiles.id }).from(importFiles)
     .where(and(eq(importFiles.id, fileId), eq(importFiles.projectId, projectId)));
-  if (!file) throw new Error('File non trovato');
+  if (!file) throw new Error(tr("File non trovato"));
   await db.delete(importRows).where(eq(importRows.fileId, fileId));
   await db.update(importFiles).set({ rawPurged: 1 }).where(eq(importFiles.id, fileId));
 }
@@ -349,12 +350,12 @@ export async function deriveMetricPoints(fileId: number, projectId: number): Pro
   const db = await getDb();
   const [file] = await db.select().from(importFiles)
     .where(and(eq(importFiles.id, fileId), eq(importFiles.projectId, projectId)));
-  if (!file) throw new Error('File non trovato');
-  if (file.rawPurged === 1) throw new Error('Le righe grezze di questo file sono state eliminate: non è più ri-derivabile');
+  if (!file) throw new Error(tr("File non trovato"));
+  if (file.rawPurged === 1) throw new Error(tr("Le righe grezze di questo file sono state eliminate: non è più ri-derivabile"));
 
   const map = (file.metricMap ?? null) as MetricMap | null;
-  if (!map?.date) throw new Error('Manca la colonna della data');
-  if (!map.metrics?.length) throw new Error('Nessuna colonna di valori selezionata');
+  if (!map?.date) throw new Error(tr("Manca la colonna della data"));
+  if (!map.metrics?.length) throw new Error(tr("Nessuna colonna di valori selezionata"));
 
   await db.delete(metricPoints).where(eq(metricPoints.importFileId, fileId));
 
@@ -416,7 +417,7 @@ export async function updateKind(
   const db = await getDb();
   const [file] = await db.select().from(importFiles)
     .where(and(eq(importFiles.id, fileId), eq(importFiles.projectId, projectId)));
-  if (!file) throw new Error('File non trovato');
+  if (!file) throw new Error(tr("File non trovato"));
   if (file.kind === kind) return;
 
   await db.delete(mentions).where(eq(mentions.importFileId, fileId));
@@ -506,8 +507,8 @@ export async function auditProject(projectId: number): Promise<FileAudit[]> {
 
     const skipped: { reason: string; rows: number }[] = [];
     if (f.kind === 'mentions') {
-      if (report.skippedEmpty) skipped.push({ reason: 'senza testo né titolo', rows: report.skippedEmpty });
-      if (report.duplicates) skipped.push({ reason: 'righe identiche fra loro', rows: report.duplicates });
+      if (report.skippedEmpty) skipped.push({ reason: tr("senza testo né titolo"), rows: report.skippedEmpty });
+      if (report.duplicates) skipped.push({ reason: tr("righe identiche fra loro"), rows: report.duplicates });
     }
 
     const produced = Number(report.inserted ?? 0);
@@ -520,11 +521,11 @@ export async function auditProject(projectId: number): Promise<FileAudit[]> {
       : f.kind === 'metrics' ? true
         : accounted === f.rowCount;
     if (f.status === 'imported' && f.kind === 'mentions' && !balanced) {
-      notes.push(`${f.rowCount - accounted} righe non spiegate: segnalalo, è un difetto.`);
+      notes.push(trf("{0} righe non spiegate: segnalalo, è un difetto.", f.rowCount - accounted));
     }
-    if (f.status !== 'imported') notes.push('Foglio non ancora importato.');
-    if (report.datesFailed) notes.push(`${report.datesFailed} date illeggibili: quelle righe sono finite a oggi.`);
-    if (ignored.length) notes.push(`${ignored.length} colonne non usate: puoi conservarle come campi.`);
+    if (f.status !== 'imported') notes.push(tr("Foglio non ancora importato."));
+    if (report.datesFailed) notes.push(trf("{0} date illeggibili: quelle righe sono finite a oggi.", report.datesFailed));
+    if (ignored.length) notes.push(trf("{0} colonne non usate: puoi conservarle come campi.", ignored.length));
 
     out.push({
       fileId: f.id,
@@ -594,7 +595,7 @@ export type SpotCheck = {
 const showCell = (v: unknown): string => {
   if (v === null || v === undefined || v === '') return '(vuoto)';
   if (v instanceof Date) return v.toISOString().slice(0, 10);
-  if (typeof v === 'number') return v.toLocaleString('it-IT');
+  if (typeof v === 'number') return v.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT');
   return String(v).slice(0, 160);
 };
 
@@ -617,7 +618,7 @@ export async function spotCheck(fileId: number, projectId: number, n = 3): Promi
   const db = await getDb();
   const [file] = await db.select().from(importFiles)
     .where(and(eq(importFiles.id, fileId), eq(importFiles.projectId, projectId)));
-  if (!file) throw new Error('File non trovato');
+  if (!file) throw new Error(tr("File non trovato"));
 
   const base: SpotCheck = {
     fileId,
@@ -625,14 +626,14 @@ export async function spotCheck(fileId: number, projectId: number, n = 3): Promi
     kind: file.kind as 'mentions' | 'metrics',
     rows: [], checked: 0, matched: 0,
   };
-  if (file.status !== 'imported') return { ...base, note: 'Questo foglio non è ancora stato importato.' };
+  if (file.status !== 'imported') return { ...base, note: tr("Questo foglio non è ancora stato importato.") };
   if (file.rawPurged === 1) {
-    return { ...base, note: 'Le righe originali di questo file sono state eliminate: il confronto con il foglio non è più possibile.' };
+    return { ...base, note: tr("Le righe originali di questo file sono state eliminate: il confronto con il foglio non è più possibile.") };
   }
 
   const rawRows = await db.select({ data: importRows.data, rowIndex: importRows.rowIndex })
     .from(importRows).where(eq(importRows.fileId, fileId)).orderBy(asc(importRows.rowIndex));
-  if (!rawRows.length) return { ...base, note: 'Nessuna riga originale conservata per questo file.' };
+  if (!rawRows.length) return { ...base, note: tr("Nessuna riga originale conservata per questo file.") };
 
   // Prima, centrale e ultima riga: un disallineamento si vede agli estremi,
   // non nelle prime tre righe, che sono quelle che uno guarda comunque.
