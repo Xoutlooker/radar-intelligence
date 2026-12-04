@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Plus, Trash2, Link2, Star, Radar, UploadCloud, Antenna } from 'lucide-react';
 import { and, eq, gte } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
-import { shareLinks } from '@/lib/db/schema';
+import { projectAccess, shareLinks, userGroupMembers, userGroups, users } from '@/lib/db/schema';
 import { CopyButton } from '@/components/copy-button';
 import { DeleteProject } from '@/components/delete-project';
 import { SubmitButton } from '@/components/submit-button';
@@ -12,6 +12,9 @@ import { PageHeader, EmptyState } from '@/components/ui';
 import { getT } from '@/lib/i18n';
 import type { projects as projectsTable } from '@/lib/db/schema';
 import { EditableEntity } from '@/components/editable-entity';
+import { ProjectAccessPanel, type AccessGrant } from '@/components/project-access-panel';
+import { getCurrentUser } from '@/lib/auth';
+import { canManage, projectPermission } from '@/lib/project-access';
 import {
   addEntity, createProject, createImportProject, createTalkwalkerProject, createShareLink, deleteEntity,
   revokeShareLink, setOwnBrand, updateEntity, updateProject, updateImportProject,
@@ -54,6 +57,8 @@ export default async function SettingsPage({ searchParams }: {
     ? null
     : allProjects.find((p) => p.id === Number(sp.p)) ?? current ?? allProjects[0];
   const entities = selected ? await getBenchmarkEntities(selected.id) : [];
+  const perm = selected ? await projectPermission(await getCurrentUser(), selected.id) : null;
+  const access = selected && canManage(perm) ? await loadAccess(selected) : null;
 
   // I topic si leggono da Talkwalker solo quando servono davvero: chiamata
   // gratuita ma con rate limit stretto (20/min), e un errore qui non deve
@@ -183,6 +188,11 @@ export default async function SettingsPage({ searchParams }: {
               )
             ) : selected && (
               <>
+                {perm === 'viewer' && (
+                  <p className="mb-4 rounded-lg border border-sky-500/25 bg-sky-500/[0.05] px-4 py-3 text-xs text-sky-200">
+                    {tr("You can view this project, but you cannot change its settings. Ask the owner or an admin for editor access.")}
+                  </p>
+                )}
                 {selected.mode === 'talkwalker' ? (
                   <>
                     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-teal-500/25 bg-teal-500/[0.05] px-4 py-3">
@@ -260,6 +270,8 @@ export default async function SettingsPage({ searchParams }: {
                   </SubmitButton>
                 </form>
 
+                {access && <ProjectAccessPanel projectId={selected.id} {...access} />}
+
                 <hr className="my-5 border-[var(--border)]" />
 
                 <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold text-slate-300">
@@ -315,6 +327,37 @@ export default async function SettingsPage({ searchParams }: {
       </div>
     </>
   );
+}
+
+/**
+ * A Hozzáférés panel adatai. Csak a tulajdonos és az admin látja
+ * (ők oszthatnak ki jogot).
+ */
+async function loadAccess(project: Project) {
+  const db = await getDb();
+  const allUsers = await db.select({ id: users.id, name: users.name, email: users.email, role: users.role }).from(users).orderBy(users.name);
+  const groups = await db.select({ id: userGroups.id, name: userGroups.name }).from(userGroups).orderBy(userGroups.name);
+  const members = await db.select({ groupId: userGroupMembers.groupId }).from(userGroupMembers);
+  const rows = await db.select().from(projectAccess).where(eq(projectAccess.projectId, project.id)).orderBy(projectAccess.id);
+  const userById = new Map(allUsers.map((u) => [u.id, u]));
+  const groupById = new Map(groups.map((g) => [g.id, g]));
+  const memberCount = (gid: number) => members.filter((m) => m.groupId === gid).length;
+  const grants: AccessGrant[] = rows.flatMap((r): AccessGrant[] => {
+    if (r.userId != null) {
+      const u = userById.get(r.userId);
+      return u ? [{ id: r.id, kind: 'user', name: u.name, detail: u.email, role: r.role }] : [];
+    }
+    const g = r.groupId != null ? groupById.get(r.groupId) : undefined;
+    return g ? [{ id: r.id, kind: 'group', name: g.name, detail: trf("{0} members", memberCount(g.id)), role: r.role }] : [];
+  });
+  return {
+    grants,
+    // Az admin és a tulajdonos amúgy is mindent lát: őket nem kínáljuk fel.
+    users: allUsers.filter((u) => u.role !== 'admin' && u.id !== project.ownerId).map((u) => ({ id: u.id, name: u.name, detail: u.email })),
+    groups: groups.map((g) => ({ id: g.id, name: g.name, detail: trf("{0} members", memberCount(g.id)) })),
+    ownerName: project.ownerId != null ? userById.get(project.ownerId)?.name ?? null : null,
+    shared: project.visibility === 'shared',
+  };
 }
 
 /** Project fields, shared between create and edit. */

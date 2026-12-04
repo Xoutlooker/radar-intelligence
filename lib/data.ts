@@ -1,3 +1,4 @@
+import { grantsByProject } from '@/lib/project-access';
 import { and, desc, eq, gte, ilike, inArray, isNotNull, or, sql, type SQL } from 'drizzle-orm';
 import { cookies } from 'next/headers';
 import { getDb, getMeta } from '@/lib/db';
@@ -22,7 +23,11 @@ export async function getProjects() {
   const user = await getCurrentUser();
   if (!user) return [];
   if (isAdmin(user)) return db.select().from(projects).orderBy(projects.id);
-  const cond = or(eq(projects.ownerId, user.id), eq(projects.visibility, 'shared'));
+  // A saját, a csapattal megosztott, és a közvetlenül vagy csoporton át kiosztott projektek.
+  const granted = [...(await grantsByProject(user.id)).keys()];
+  const cond = granted.length
+    ? or(eq(projects.ownerId, user.id), eq(projects.visibility, 'shared'), inArray(projects.id, granted))
+    : or(eq(projects.ownerId, user.id), eq(projects.visibility, 'shared'));
   return db.select().from(projects).where(cond).orderBy(projects.id);
 }
 

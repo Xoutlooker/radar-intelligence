@@ -481,6 +481,30 @@ const DDL = [
   `ALTER TABLE projects ADD COLUMN IF NOT EXISTS query_plan JSONB`,
   `ALTER TABLE mentions ADD COLUMN IF NOT EXISTS query_ids JSONB NOT NULL DEFAULT '[]'`,
   `CREATE INDEX IF NOT EXISTS mentions_query_ids ON mentions USING gin (query_ids)`,
+  // Csoportok és projekt-hozzáférés (7. fázis).
+  `CREATE TABLE IF NOT EXISTS user_groups (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_group_members (
+    id SERIAL PRIMARY KEY,
+    group_id INTEGER NOT NULL REFERENCES user_groups(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE (group_id, user_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS project_access (
+    id SERIAL PRIMARY KEY,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    group_id INTEGER REFERENCES user_groups(id) ON DELETE CASCADE,
+    role TEXT NOT NULL DEFAULT 'viewer',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK ((user_id IS NULL) <> (group_id IS NULL))
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS project_access_user ON project_access (project_id, user_id) WHERE user_id IS NOT NULL`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS project_access_group ON project_access (project_id, group_id) WHERE group_id IS NOT NULL`,
+  `CREATE INDEX IF NOT EXISTS user_group_members_user ON user_group_members (user_id)`,
 ];
 
 async function ensureSchema(db: DB) {

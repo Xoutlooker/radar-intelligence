@@ -1,13 +1,14 @@
 'use server';
+import { canEditProject, canManageProject, isAccessRole } from '@/lib/project-access';
 
 import { tr, trf } from '@/lib/tr';
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { getDb, setMeta } from '@/lib/db';
-import { benchmarkEntities, projects, shareLinks } from '@/lib/db/schema';
+import { benchmarkEntities, projectAccess, projects, shareLinks } from '@/lib/db/schema';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { verifyPasswordHash } from '@/lib/password';
 import { RSS_MAX_FEEDS } from '@/lib/connectors/rss';
@@ -83,15 +84,10 @@ function parseProjectForm(formData: FormData) {
   };
 }
 
-/** Verifica che l'utente possa modificare il progetto (proprietario o admin). */
+/** Verifica che l'utente possa modificare il progetto (admin, proprietario o szerkesztő). */
 async function assertCanEdit(projectId: number): Promise<boolean> {
-  const { getCurrentUser, isAdmin } = await import('@/lib/auth');
-  const db = await getDb();
-  const user = await getCurrentUser();
-  if (!user) return false;
-  if (isAdmin(user)) return true;
-  const [p] = await db.select({ ownerId: projects.ownerId }).from(projects).where(eq(projects.id, projectId));
-  return p?.ownerId === user.id;
+  const { getCurrentUser } = await import('@/lib/auth');
+  return canEditProject(await getCurrentUser(), projectId);
 }
 
 export async function updateProject(formData: FormData) {
@@ -224,7 +220,7 @@ export async function deleteProject(_prev: ActionResult, formData: FormData): Pr
   const db = await getDb();
   const id = Number(formData.get('id'));
   if (!id) return { ok: false, msg: 'No project selected.' };
-  if (!(await assertCanEdit(id))) return { ok: false, msg: tr("You cannot edit this project.") };
+  if (!(await canManageProject(user, id))) return { ok: false, msg: tr("Only the owner or an admin can delete this project.") };
 
   const password = String(formData.get('password') ?? '');
   if (!password) return { ok: false, msg: tr("Enter your account password to confirm.") };
@@ -327,4 +323,39 @@ export async function saveConnectorKeysAction(connectorId: string, formData: For
   for (const f of fields) values[f.env] = String(formData.get(f.env) ?? '');
   await saveConnectorCredentials(connectorId, values);
   revalidatePath('/settings');
+}
+
+// ---------------------------------------------------------------------------
+// Projekt-hozzáférés (7. fázis): felhasználónak vagy csoportnak, olvasó vagy
+// szerkesztő joggal. Kiosztani a tulajdonos és az admin tud.
+// ---------------------------------------------------------------------------
+
+export async function grantProjectAccess(formData: FormData) {
+  const user = await getCurrentUser();
+  const projectId = Number(formData.get('projectId'));
+  if (!projectId || !(await canManageProject(user, projectId))) return;
+  const target = String(formData.get('target') ?? '');
+  const role = String(formData.get('role') ?? 'viewer');
+  if (!isAccessRole(role)) return;
+  const m = target.match(/^([ug]):(\d+)$/);
+  if (!m) return;
+  const id = Number(m[2]);
+  const db = await getDb();
+  const who = m[1] === 'u' ? eq(projectAccess.userId, id) : eq(projectAccess.groupId, id);
+  const [existing] = await db.select({ id: projectAccess.id }).from(projectAccess)
+    .where(and(eq(projectAccess.projectId, projectId), who));
+  if (existing) await db.update(projectAccess).set({ role }).where(eq(projectAccess.id, existing.id));
+  else await db.insert(projectAccess).values(m[1] === 'u' ? { projectId, userId: id, role } : { projectId, groupId: id, role });
+  revalidatePath('/', 'layout');
+}
+
+export async function revokeProjectAccess(formData: FormData) {
+  const user = await getCurrentUser();
+  const id = Number(formData.get('id'));
+  if (!id) return;
+  const db = await getDb();
+  const [row] = await db.select({ projectId: projectAccess.projectId }).from(projectAccess).where(eq(projectAccess.id, id));
+  if (!row || !(await canManageProject(user, row.projectId))) return;
+  await db.delete(projectAccess).where(eq(projectAccess.id, id));
+  revalidatePath('/', 'layout');
 }

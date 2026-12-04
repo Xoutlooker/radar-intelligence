@@ -1,8 +1,9 @@
+import { canEditProject } from '@/lib/project-access';
 import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { projects } from '@/lib/db/schema';
-import { getCurrentUser, isAdmin } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 import { ingestPrintPdf, listPrintUploads } from '@/lib/print-upload';
 
 export const runtime = 'nodejs';
@@ -11,14 +12,14 @@ export const maxDuration = 300;
 
 const MAX_MB = Math.max(1, Number(process.env.PRINT_MAX_UPLOAD_MB) || 150);
 
-/** Feltölthet-e a felhasználó ebbe a projektbe: admin vagy a projekt tulajdonosa. */
+/** Feltölthet-e a felhasználó ebbe a projektbe: admin, tulajdonos vagy szerkesztő. */
 async function loadEditable(projectId: number) {
   const user = await getCurrentUser();
   if (!user) return { error: 'Be kell jelentkezni', status: 401 } as const;
   const db = await getDb();
   const [p] = await db.select().from(projects).where(eq(projects.id, projectId));
   if (!p) return { error: 'Nincs ilyen projekt', status: 404 } as const;
-  if (!isAdmin(user) && p.ownerId !== user.id) return { error: 'Ehhez a projekthez nincs jogosultságod', status: 403 } as const;
+  if (!(await canEditProject(user, p.id))) return { error: 'Ehhez a projekthez nincs jogosultságod', status: 403 } as const;
   return { project: p } as const;
 }
 

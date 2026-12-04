@@ -1,4 +1,5 @@
 'use server';
+import { canEditProject } from '@/lib/project-access';
 
 import { tr, trf } from '@/lib/tr';
 import { eq } from 'drizzle-orm';
@@ -6,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
 import { getDb } from '@/lib/db';
 import { projects } from '@/lib/db/schema';
-import { getCurrentUser, isAdmin } from '@/lib/auth';
+import { getCurrentUser } from '@/lib/auth';
 import { buildPlan, probePlan, retagMentions, savePlan, type BuildResult, type PlanProbe } from '@/lib/query-builder';
 import { planFromRules, validatePlan, type QueryPlan } from '@/lib/query-plan';
 
@@ -19,7 +20,7 @@ async function editable(projectId: number) {
   const db = await getDb();
   const [p] = await db.select().from(projects).where(eq(projects.id, projectId));
   if (!p) return null;
-  if (!isAdmin(user) && p.ownerId !== user.id) return null;
+  if (!(await canEditProject(user, p.id))) return null;
   return p;
 }
 
