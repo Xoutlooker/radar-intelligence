@@ -274,7 +274,8 @@ export function videoToMention(v: Video, terms: string[]): RawMention | null {
     title: s.title,
     content: videoContent(s, terms),
     author: s.channelTitle,
-    authorHandle: s.channelId,
+    // A felület a „handle”-t a név elé teszi: a csatornaazonosító (UC…) ott
+    // olvashatatlan lenne, ezért nem adjuk át.
     community: s.channelTitle,
     publishedAt: new Date(s.publishedAt),
     language: (s.defaultAudioLanguage || s.defaultLanguage)?.slice(0, 2).toLowerCase(),

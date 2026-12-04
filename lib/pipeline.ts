@@ -73,6 +73,36 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
       : await db.select().from(projects);
     const summary: Record<string, unknown>[] = [];
 
+    // Egyszeri takarítás (8b, a 8c óta a kör elején, hogy egy későbbi
+    // AI-hiba ne akadályozza): a magyar nyelvű projektek nem magyar
+    // YouTube-említései. A YouTube a magyar ország- és nyelvbeállítást csak
+    // rangsorolásra használja, ezért az „NKE” keresés igbo, kinyarwanda és Nike
+    // ($NKE) videókat is hozott. Az új szűrő ezeket már nem engedi be; ez a
+    // régieket törli egyszer (a nyelvet az AI-elemzés állapította meg).
+    if (!(await getMeta('youtube_lang_cleanup_v1'))) {
+      const res = await db.execute(sql`
+        DELETE FROM mentions m USING projects p
+        WHERE m.project_id = p.id
+          AND m.source = 'youtube'
+          AND m.import_file_id IS NULL
+          AND p.languages @> '["hu"]'::jsonb
+          AND m.language IS NOT NULL
+          AND lower(left(m.language, 2)) <> 'hu'
+        RETURNING m.project_id, m.language, m.title`);
+      const gone = (Array.isArray(res) ? res : (res as { rows?: unknown[] }).rows ?? []) as { project_id: number; language: string; title: string | null }[];
+      console.log(trf("[youtube] one-time cleanup: {0} non-Hungarian YouTube mentions deleted from Hungarian projects", gone.length));
+      for (const g of gone.slice(0, 50)) console.log(`[youtube]   #${g.project_id} ${g.language} ${String(g.title ?? '').slice(0, 90)}`);
+      await setMeta('youtube_lang_cleanup_v1', { at: new Date().toISOString(), deleted: gone.length });
+    }
+    // 8c: a 8. fázis a csatornaazonosítót (UC…) „handle”-ként mentette, a
+    // felület pedig a név helyett azt mutatta. Egyszer kiürítjük.
+    if (!(await getMeta('youtube_handle_cleanup_v1'))) {
+      await db.execute(sql`
+        UPDATE mentions SET author_handle = NULL
+        WHERE source = 'youtube' AND author_handle ~ '^UC[A-Za-z0-9_-]{22}$'`);
+      await setMeta('youtube_handle_cleanup_v1', { at: new Date().toISOString() });
+    }
+
     for (const project of allProjects) {
       // I progetti "upload" non fanno scraping: le mention arrivano dai file
       // caricati dall'utente. La pipeline salta l'ingestion ma esegue comunque
@@ -225,26 +255,6 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
       DELETE FROM mentions
       WHERE published_at < now() - make_interval(days => ${RETENTION_DAYS})
         AND import_file_id IS NULL`);
-    // Egyszeri takarítás (8b): a magyar nyelvű projektek nem magyar
-    // YouTube-említései. A YouTube a magyar ország- és nyelvbeállítást csak
-    // rangsorolásra használja, ezért az „NKE” keresés igbo, kinyarwanda és Nike
-    // ($NKE) videókat is hozott. Az új szűrő ezeket már nem engedi be; ez a
-    // régieket törli egyszer (a nyelvet az AI-elemzés állapította meg).
-    if (!(await getMeta('youtube_lang_cleanup_v1'))) {
-      const res = await db.execute(sql`
-        DELETE FROM mentions m USING projects p
-        WHERE m.project_id = p.id
-          AND m.source = 'youtube'
-          AND m.import_file_id IS NULL
-          AND p.languages @> '["hu"]'::jsonb
-          AND m.language IS NOT NULL
-          AND lower(left(m.language, 2)) <> 'hu'
-        RETURNING m.project_id, m.language, m.title`);
-      const gone = (Array.isArray(res) ? res : (res as { rows?: unknown[] }).rows ?? []) as { project_id: number; language: string; title: string | null }[];
-      console.log(trf("[youtube] one-time cleanup: {0} non-Hungarian YouTube mentions deleted from Hungarian projects", gone.length));
-      for (const g of gone.slice(0, 50)) console.log(`[youtube]   #${g.project_id} ${g.language} ${String(g.title ?? '').slice(0, 90)}`);
-      await setMeta('youtube_lang_cleanup_v1', { at: new Date().toISOString(), deleted: gone.length });
-    }
     // YouTube: rövidebb megőrzés az API szabályzata miatt (lib/retention.ts).
     if (YOUTUBE_RETENTION_DAYS < RETENTION_DAYS) {
       await db.execute(sql`
