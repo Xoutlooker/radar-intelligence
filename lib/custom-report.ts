@@ -1,4 +1,4 @@
-import { tr } from '@/lib/tr';
+import { tr, uiLang } from '@/lib/tr';
 import { and, desc, eq } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { customReports } from '@/lib/db/schema';
@@ -256,18 +256,18 @@ export function sectionFacts(d: ExportData, id: SectionId): string {
     case 'narratives':
       return d.narratives.slice(0, 8).map((n) => `narrazione "${n.title}" (${n.stance ?? 'neutral'}${n.coordinated ? ', coordinata' : ''}): ${n.mentionCount} post`).join('\n');
     case 'timeline':
-      return d.timeline.slice(0, 12).map((e) => `${new Date(e.eventDate).toLocaleDateString('it-IT')}: ${e.title}`).join('\n');
+      return d.timeline.slice(0, 12).map((e) => `${new Date(e.eventDate).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}: ${e.title}`).join('\n');
     case 'alerts':
       return d.alerts.slice(0, 10).map((a) => `[${a.severity}] ${a.message}`).join('\n');
     case 'brief':
       return d.briefs[0] ? d.briefs[0].content.slice(0, 2500) : '';
     case 'mentions':
-      return `${d.allMentions.length} mention nel periodo, dalla più recente del ${d.allMentions[0] ? new Date(d.allMentions[0].publishedAt).toLocaleDateString('it-IT') : 'n/d'}`;
+      return `${d.allMentions.length} mention nel periodo, dalla più recente del ${d.allMentions[0] ? new Date(d.allMentions[0].publishedAt).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT') : 'n/d'}`;
 
     case 'people':
       return d.people.ranking.map((r) => [
         `${r.name}:`,
-        r.followers === null ? null : `${r.followers.toLocaleString('it-IT')} follower`,
+        r.followers === null ? null : `${r.followers.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')} follower`,
         r.perMonth === null ? null : `${r.perMonth} contenuti al mese`,
         r.engagement === null ? null : `engagement medio ${Math.round(r.engagement)}`,
       ].filter(Boolean).join(' ')).join('\n');
@@ -277,8 +277,8 @@ export function sectionFacts(d: ExportData, id: SectionId): string {
         const f = p.followers!;
         const start = f.latest - f.gained;
         const pct = start > 0 ? Math.round((f.gained / start) * 100) : null;
-        return `${p.name}: da ${start.toLocaleString('it-IT')} a ${f.latest.toLocaleString('it-IT')} follower `
-          + `(${f.gained >= 0 ? '+' : ''}${f.gained.toLocaleString('it-IT')}${pct === null ? '' : `, ${pct >= 0 ? '+' : ''}${pct}%`}) `
+        return `${p.name}: da ${start.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')} a ${f.latest.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')} follower `
+          + `(${f.gained >= 0 ? '+' : ''}${f.gained.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}${pct === null ? '' : `, ${pct >= 0 ? '+' : ''}${pct}%`}) `
           + `fra il ${f.from} e il ${f.to}`;
       }).join('\n');
 
@@ -361,7 +361,7 @@ function parseObject(text: string | null): Parsed | null {
   try {
     return JSON.parse(cleaned.slice(start, end + 1)) as Parsed;
   } catch (e) {
-    console.warn('[report] commento AI non interpretabile:', (e as Error).message, cleaned.slice(-160));
+    console.warn(tr("[report] commento AI non interpretabile:"), (e as Error).message, cleaned.slice(-160));
     return null;
   }
 }

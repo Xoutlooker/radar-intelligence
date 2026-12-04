@@ -90,7 +90,7 @@ async function search(term: string, key: string, secret: string): Promise<RawMen
     signal: AbortSignal.timeout(20000),
     cache: 'no-store',
   });
-  if (res.status === 401) throw new Error('Podcast Index: chiave o segreto non validi');
+  if (res.status === 401) throw new Error(tr("Podcast Index: chiave o segreto non validi"));
   if (!res.ok) throw new Error(`Podcast Index: HTTP ${res.status}`);
   const data = await res.json() as { items?: Episode[] };
   return (data.items ?? [])

@@ -80,7 +80,7 @@ export function QueryStudio({ projectId, initialPlan, saved, stats, aiAvailable,
     setDirty(true);
     setWarnings([
       ...(r.aiFailure ? [L(`AI non disponibile (${r.aiFailure.message}): questa è una lettura a regole, controllala.`, trf("AI not available ({0}): this is a rule-based reading, check it.", r.aiFailure.message))] : []),
-      ...r.warnings.filter((w) => !r.aiFailure || !w.startsWith('L’AI non ha risposto')),
+      ...r.warnings.filter((w) => !r.aiFailure || w !== tr('L’AI non ha risposto: questa è una prima lettura a regole, da rifinire a mano.')),
     ]);
   };
 

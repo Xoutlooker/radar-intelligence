@@ -1,6 +1,6 @@
 'use server';
 
-import { tr } from '@/lib/tr';
+import { tr, trf } from '@/lib/tr';
 import { randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -17,50 +17,50 @@ export type ActionResult = { ok: boolean; msg: string };
 /** Admin: set the API spend budget (USD). */
 export async function updateApiBudget(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!isAdmin(user)) return { ok: false, msg: 'Admins only.' };
+  if (!isAdmin(user)) return { ok: false, msg: tr("Admins only.") };
   const amount = Number(formData.get('budget'));
-  if (!Number.isFinite(amount) || amount <= 0) return { ok: false, msg: 'Enter a positive amount.' };
+  if (!Number.isFinite(amount) || amount <= 0) return { ok: false, msg: tr("Enter a positive amount.") };
   await setMeta('api_budget_usd', Math.round(amount * 100) / 100);
   revalidatePath('/impostazioni/fonti');
-  return { ok: true, msg: `Budget set to $${amount.toFixed(2)}.` };
+  return { ok: true, msg: trf("Budget set to ${0}.", amount.toFixed(2)) };
 }
 
 /** Admin: choose the AI engine (Anthropic / OpenAI / Grok) that powers every AI feature. */
 export async function updateAiProvider(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!isAdmin(user)) return { ok: false, msg: 'Admins only.' };
+  if (!isAdmin(user)) return { ok: false, msg: tr("Admins only.") };
   const provider = String(formData.get('provider') ?? '').trim();
   const { AI_PROVIDERS } = await import('@/lib/ai-provider');
-  if (!(provider in AI_PROVIDERS)) return { ok: false, msg: 'Unknown provider.' };
+  if (!(provider in AI_PROVIDERS)) return { ok: false, msg: tr("Unknown provider.") };
   await setMeta('ai_provider', provider);
   revalidatePath('/impostazioni/budget');
-  return { ok: true, msg: `AI engine set to ${AI_PROVIDERS[provider as keyof typeof AI_PROVIDERS].label}.` };
+  return { ok: true, msg: trf("AI engine set to {0}.", AI_PROVIDERS[provider as keyof typeof AI_PROVIDERS].label) };
 }
 
 /** Admin: override the fast/smart model ids for one provider (blank = default). */
 export async function updateAiModels(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!isAdmin(user)) return { ok: false, msg: 'Admins only.' };
+  if (!isAdmin(user)) return { ok: false, msg: tr("Admins only.") };
   const provider = String(formData.get('provider') ?? '').trim();
   const { AI_PROVIDERS } = await import('@/lib/ai-provider');
-  if (!(provider in AI_PROVIDERS)) return { ok: false, msg: 'Unknown provider.' };
+  if (!(provider in AI_PROVIDERS)) return { ok: false, msg: tr("Unknown provider.") };
   const fast = String(formData.get('fast') ?? '').trim();
   const smart = String(formData.get('smart') ?? '').trim();
   await setMeta(`ai_models_${provider}`, { fast, smart });
   revalidatePath('/impostazioni/budget');
-  return { ok: true, msg: 'Models saved.' };
+  return { ok: true, msg: tr("Models saved.") };
 }
 
 /** Admin: reset the spend counter (starts a new window). Requires the admin's own password. */
 export async function resetApiSpend(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!isAdmin(user) || !user) return { ok: false, msg: 'Admins only.' };
+  if (!isAdmin(user) || !user) return { ok: false, msg: tr("Admins only.") };
   const password = String(formData.get('password') ?? '');
-  if (!password) return { ok: false, msg: 'Enter your account password.' };
-  if (!verifyPasswordHash(password, user.passwordHash)) return { ok: false, msg: 'Incorrect password.' };
+  if (!password) return { ok: false, msg: tr("Enter your account password.") };
+  if (!verifyPasswordHash(password, user.passwordHash)) return { ok: false, msg: tr("Incorrect password.") };
   await setMeta('spend_reset_at', new Date().toISOString());
   revalidatePath('/impostazioni/fonti');
-  return { ok: true, msg: 'Spend counter reset. The all-time total is unchanged.' };
+  return { ok: true, msg: tr("Spend counter reset. The all-time total is unchanged.") };
 }
 
 function parseKeywords(raw: string): string[] {
@@ -220,15 +220,15 @@ export async function updateImportProject(formData: FormData) {
  */
 export async function deleteProject(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const user = await getCurrentUser();
-  if (!user) return { ok: false, msg: 'Not signed in.' };
+  if (!user) return { ok: false, msg: tr("Not signed in.") };
   const db = await getDb();
   const id = Number(formData.get('id'));
   if (!id) return { ok: false, msg: 'No project selected.' };
-  if (!(await assertCanEdit(id))) return { ok: false, msg: 'You cannot edit this project.' };
+  if (!(await assertCanEdit(id))) return { ok: false, msg: tr("You cannot edit this project.") };
 
   const password = String(formData.get('password') ?? '');
   if (!password) return { ok: false, msg: tr("Enter your account password to confirm.") };
-  if (!verifyPasswordHash(password, user.passwordHash)) return { ok: false, msg: 'Incorrect password. Nothing was deleted.' };
+  if (!verifyPasswordHash(password, user.passwordHash)) return { ok: false, msg: tr("Incorrect password. Nothing was deleted.") };
 
   const all = await db.select({ id: projects.id }).from(projects);
   if (all.length <= 1) return { ok: false, msg: tr("This is the only project: Radar needs at least one.") };

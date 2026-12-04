@@ -59,7 +59,7 @@ function table(headers: string[], rows: string[][]) {
 
 export async function GET(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
   const url = new URL(req.url);
   const { sections, days } = parseExportOptions(url);
   const has = (s: string) => sections.has(s as never);

@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { and, eq } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
@@ -26,32 +27,32 @@ export const maxDuration = 120;
 
 /** L'ordine delle colonne del normalizzato. È il contratto del file esportato. */
 const COLUMNS: { key: keyof NormalizedRow | 'file'; header: string; width: number }[] = [
-  { key: 'publishedAt', header: 'Data e ora', width: 19 },
-  { key: 'source', header: 'Fonte', width: 14 },
-  { key: 'author', header: 'Autore', width: 20 },
-  { key: 'authorHandle', header: 'Handle', width: 18 },
-  { key: 'community', header: 'Community', width: 18 },
-  { key: 'title', header: 'Titolo', width: 40 },
-  { key: 'content', header: 'Testo', width: 70 },
-  { key: 'language', header: 'Lingua', width: 8 },
-  { key: 'sentiment', header: 'Sentiment', width: 11 },
-  { key: 'sentimentScore', header: 'Punteggio sentiment', width: 12 },
-  { key: 'reach', header: 'Reach', width: 12 },
-  { key: 'likes', header: 'Like', width: 10 },
-  { key: 'comments', header: 'Commenti', width: 10 },
-  { key: 'shares', header: 'Condivisioni', width: 12 },
-  { key: 'views', header: 'Visualizzazioni', width: 14 },
-  { key: 'engagementScore', header: 'Engagement', width: 12 },
-  { key: 'url', header: 'Link', width: 45 },
-  { key: 'file', header: 'File di origine', width: 26 },
+  { key: 'publishedAt', header: tr('Data e ora'), width: 19 },
+  { key: 'source', header: tr('Fonte'), width: 14 },
+  { key: 'author', header: tr('Autore'), width: 20 },
+  { key: 'authorHandle', header: tr('Handle'), width: 18 },
+  { key: 'community', header: tr('Community'), width: 18 },
+  { key: 'title', header: tr('Titolo'), width: 40 },
+  { key: 'content', header: tr('Testo'), width: 70 },
+  { key: 'language', header: tr('Lingua'), width: 8 },
+  { key: 'sentiment', header: tr('Sentiment'), width: 11 },
+  { key: 'sentimentScore', header: tr('Punteggio sentiment'), width: 12 },
+  { key: 'reach', header: tr('Reach'), width: 12 },
+  { key: 'likes', header: tr('Like'), width: 10 },
+  { key: 'comments', header: tr('Commenti'), width: 10 },
+  { key: 'shares', header: tr('Condivisioni'), width: 12 },
+  { key: 'views', header: tr('Visualizzazioni'), width: 14 },
+  { key: 'engagementScore', header: tr('Engagement'), width: 12 },
+  { key: 'url', header: tr('Link'), width: 45 },
+  { key: 'file', header: tr('File di origine'), width: 26 },
 ];
 
 async function guard(projectId: number) {
-  if (!isAdmin(await getCurrentUser())) return 'Solo gli amministratori possono importare';
-  if (!projectId) return 'Progetto mancante';
+  if (!isAdmin(await getCurrentUser())) return tr("Solo gli amministratori possono importare");
+  if (!projectId) return tr("Progetto mancante");
   const db = await getDb();
   const [p] = await db.select({ id: projects.id }).from(projects).where(eq(projects.id, projectId));
-  if (!p) return 'Progetto non trovato';
+  if (!p) return tr("Progetto non trovato");
   return null;
 }
 
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
   const fileId = Number(body.fileId);
   const err = await guard(projectId);
   if (err) return NextResponse.json({ error: err }, { status: 400 });
-  if (!fileId) return NextResponse.json({ error: 'File mancante' }, { status: 400 });
+  if (!fileId) return NextResponse.json({ error: tr("File mancante") }, { status: 400 });
 
   // La mappatura può arrivare dal client: è la bozza in corso di modifica, non
   // ancora salvata — ed è proprio quella che l'utente vuole provare.
@@ -97,7 +98,7 @@ export async function GET(req: Request) {
       ? and(eq(importFiles.projectId, projectId), eq(importFiles.id, only))
       : eq(importFiles.projectId, projectId),
   );
-  if (!files.length) return NextResponse.json({ error: 'Nessun file da esportare' }, { status: 404 });
+  if (!files.length) return NextResponse.json({ error: tr("Nessun file da esportare") }, { status: 404 });
 
   const all: (NormalizedRow & { file: string })[] = [];
   const skipped: string[] = [];
@@ -113,8 +114,10 @@ export async function GET(req: Request) {
   if (!all.length) {
     return NextResponse.json({
       error: skipped.length
-        ? `Nessuna riga esportabile: ${skipped.join(', ')} ${skipped.length > 1 ? 'non sono mappati' : 'non è mappato'} o ${skipped.length > 1 ? 'hanno' : 'ha'} le righe grezze eliminate.`
-        : 'Nessuna riga esportabile.',
+        ? (skipped.length > 1
+          ? trf("Nessuna riga esportabile: {0} non sono mappati o hanno le righe grezze eliminate.", skipped.join(', '))
+          : trf("Nessuna riga esportabile: {0} non è mappato o ha le righe grezze eliminate.", skipped.join(', ')))
+        : tr("Nessuna riga esportabile."),
     }, { status: 400 });
   }
 
@@ -143,7 +146,7 @@ export async function GET(req: Request) {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Radar By Scognamiglio 2026';
   wb.created = new Date();
-  const ws = wb.addWorksheet('Normalizzato');
+  const ws = wb.addWorksheet(tr('Normalizzato'));
   ws.columns = COLUMNS.map((c) => ({ header: c.header, key: String(c.key), width: c.width }));
   ws.getRow(1).eachCell((c) => {
     c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -157,18 +160,18 @@ export async function GET(req: Request) {
 
   // Un foglio con la provenienza: quante righe ha messo ciascun file, e quali
   // sono stati saltati. Senza, un export incompleto sarebbe indistinguibile.
-  const info = wb.addWorksheet('Provenienza');
+  const info = wb.addWorksheet(tr('Provenienza'));
   info.columns = [
-    { header: 'File', key: 'f', width: 34 },
-    { header: 'Righe normalizzate', key: 'n', width: 20 },
+    { header: tr('File'), key: 'f', width: 34 },
+    { header: tr("Righe normalizzate"), key: 'n', width: 20 },
   ];
   info.getRow(1).font = { bold: true };
   const perFile = new Map<string, number>();
   for (const r of all) perFile.set(r.file, (perFile.get(r.file) ?? 0) + 1);
   for (const [f, n] of perFile) info.addRow({ f, n });
   info.addRow({});
-  info.addRow({ f: 'TOTALE', n: all.length });
-  for (const s of skipped) info.addRow({ f: `${s} — saltato (non mappato o righe grezze eliminate)`, n: 0 });
+  info.addRow({ f: tr('TOTALE'), n: all.length });
+  for (const s of skipped) info.addRow({ f: trf("{0} — saltato (non mappato o righe grezze eliminate)", s), n: 0 });
 
   const buffer = await wb.xlsx.writeBuffer();
   return new NextResponse(buffer as ArrayBuffer, {

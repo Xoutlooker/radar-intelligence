@@ -4,6 +4,7 @@
 // - daily digest: un messaggio al giorno, corto, quando esce il brief
 // Nessun altro evento genera notifiche.
 
+import { tr, trf } from '@/lib/tr';
 export function telegramConfigured(): boolean {
   return Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
 }
@@ -63,7 +64,7 @@ const appUrl = () => process.env.APP_URL ?? '';
 export async function notifyAlerts(projectName: string, items: { message: string; severity: string }[]) {
   if (items.length === 0) return;
   const lines = items.map((a) => `${a.severity === 'alta' ? '🔴' : '🟠'} ${a.message}`).join('\n');
-  const text = `<b>⚠️ ${projectName}</b>\n${lines}${appUrl() ? `\n\n<a href="${appUrl()}/alerts">Apri gli alert →</a>` : ''}`;
+  const text = `<b>⚠️ ${projectName}</b>\n${lines}${appUrl() ? `\n\n<a href="${appUrl()}/alerts">${tr('Apri gli alert →')}</a>` : ''}`;
   const loud = items.some((a) => a.severity === 'alta');
   await (loud ? sendWithSound(text) : sendTelegram(text));
 }
@@ -74,6 +75,6 @@ export async function notifyDailyDigest(projectName: string, stats: {
 }) {
   const trend = stats.topTrend ? ` · trend: <i>${stats.topTrend}</i>` : '';
   await sendTelegram(
-    `☀️ <b>${projectName}</b> — brief di oggi pronto\n${stats.mentions24h} mention nelle ultime 24h · sentiment ${stats.sentiment}${trend}${appUrl() ? `\n<a href="${appUrl()}/brief">Leggi il brief →</a>` : ''}`,
+    `☀️ <b>${projectName}</b> — ${tr('brief di oggi pronto')}\n${trf('{0} mention nelle ultime 24h · sentiment {1}', stats.mentions24h, (({ positive: tr('positive'), negative: tr('negative'), neutral: tr('neutral'), analyzing: tr('analyzing') } as Record<string, string>)[stats.sentiment] ?? stats.sentiment))}${trend}${appUrl() ? `\n<a href="${appUrl()}/brief">${tr('Leggi il brief →')}</a>` : ''}`,
   );
 }

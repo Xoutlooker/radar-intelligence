@@ -1,4 +1,4 @@
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { studioCharts } from '@/lib/db/schema';
@@ -258,7 +258,7 @@ export async function runStudio(projectId: number, spec: StudioSpec): Promise<St
 
   const x = dimExpr(spec.source, spec.x);
   const y = measureExpr(spec.source, spec.y, spec.yAgg);
-  if (!x || !y) throw new Error('Campi non validi per questa sorgente');
+  if (!x || !y) throw new Error(tr("Campi non validi per questa sorgente"));
 
   // Z può essere una seconda dimensione (una serie per colore) oppure una
   // seconda misura (la dimensione della bolla): dipende dal tipo di grafico.
@@ -393,8 +393,8 @@ export async function resolveStudioBlocks(
  */
 export function studioFacts(chart: StudioRendered): string {
   if (!chart.rows.length) return '';
-  const n = (v: number) => (Number.isInteger(v) ? v.toLocaleString('it-IT')
-    : v.toLocaleString('it-IT', { maximumFractionDigits: 2 }));
+  const n = (v: number) => (Number.isInteger(v) ? v.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')
+    : v.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { maximumFractionDigits: 2 }));
 
   const total = chart.rows.reduce((s, r) => s + r.y, 0);
   const lines = [

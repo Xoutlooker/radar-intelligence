@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import type { SheetDossier, SheetGroup } from '@/lib/import-agent';
 
 // ---------------------------------------------------------------------------
@@ -126,7 +127,7 @@ export function sheetRelations(
       if (a.sheet === b.sheet && a.signature === b.signature) {
         out.push({
           kind: 'doppio-caricamento', a: a.sheet, b: b.sheet,
-          note: 'Lo stesso foglio risulta caricato due volte: importandoli entrambi ogni conto viene doppio. Tienine uno.',
+          note: tr("Lo stesso foglio risulta caricato due volte: importandoli entrambi ogni conto viene doppio. Tienine uno."),
         });
         continue;
       }
@@ -150,7 +151,7 @@ export function sheetRelations(
             kind: 'stessi-soggetti', a: a.sheet, b: b.sheet, column: ca.name,
             shared: shared.length,
             examples: shared.slice(0, 4),
-            note: `"${ca.name}" contiene gli stessi ${shared.length} valori in entrambi: le due tabelle si possono mettere in relazione.`,
+            note: trf("\"{0}\" contiene gli stessi {1} valori in entrambi: le due tabelle si possono mettere in relazione.", ca.name, shared.length),
           });
           break;
         }
@@ -166,12 +167,12 @@ export function sheetRelations(
             kind: 'stesso-periodo', a: a.sheet, b: b.sheet,
             from: ra.from < rb.from ? ra.from : rb.from,
             to: ra.to > rb.to ? ra.to : rb.to,
-            note: 'Stesse colonne e periodo sovrapposto: se sono la stessa misura vista due volte, sommarli raddoppia tutto.',
+            note: tr("Stesse colonne e periodo sovrapposto: se sono la stessa misura vista due volte, sommarli raddoppia tutto."),
           });
         } else if (!sovrapposti && a.signature === b.signature) {
           out.push({
             kind: 'periodi-consecutivi', a: a.sheet, b: b.sheet,
-            note: 'Stesse colonne e periodi che non si sovrappongono: è probabile che siano la stessa serie divisa per periodo, da mettere in fila.',
+            note: tr("Stesse colonne e periodi che non si sovrappongono: è probabile che siano la stessa serie divisa per periodo, da mettere in fila."),
           });
         }
       }
@@ -192,7 +193,7 @@ export function sheetRelations(
           out.push({
             kind: 'scala-diversa', a: a.sheet, b: b.sheet, column: ca.name,
             ratio: Math.round(ratio),
-            note: `"${ca.name}" ha valori ${Math.round(ratio)} volte più grandi in un foglio che nell'altro: quasi sempre è la stessa cosa scritta in unità diverse.`,
+            note: trf("\"{0}\" ha valori {1} volte più grandi in un foglio che nell'altro: quasi sempre è la stessa cosa scritta in unità diverse.", ca.name, Math.round(ratio)),
           });
           break;
         }

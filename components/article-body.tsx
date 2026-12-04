@@ -1,5 +1,5 @@
 'use client';
-import { tr } from '@/lib/tr';
+import { tr, trf } from '@/lib/tr';
 
 import { useMemo, useState } from 'react';
 import { ChevronDown, FileText } from 'lucide-react';
@@ -56,7 +56,7 @@ export function ArticleBody({ text, query = [], keywords = [], label, hideLabel 
         <FileText className="size-3.5" />
         {open ? (hideLabel ?? tr("Hide the article")) : (label ?? tr("Read the full article"))}
         <span className="text-slate-600">
-          · {Math.round(text.length / 1000)}{tr("k chars")}{hits > 0 && `, ${hits} matches`}
+          · {Math.round(text.length / 1000)}{tr("k chars")}{hits > 0 && trf(", {0} matches", hits)}
         </span>
         <ChevronDown className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>

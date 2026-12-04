@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { and, desc, eq, gte, ilike, or, sql, type SQL } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -16,8 +17,8 @@ Rules:
 
 export async function POST(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
-  if (!await claudeAvailable()) return NextResponse.json({ error: 'Claude API key not configured' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
+  if (!await claudeAvailable()) return NextResponse.json({ error: tr("Claude API key not configured") }, { status: 400 });
 
   const { question, history } = await req.json() as { question: string; history?: { q: string; a: string }[] };
   if (!question?.trim()) return NextResponse.json({ error: 'empty question' }, { status: 400 });
@@ -76,6 +77,6 @@ export async function POST(req: Request) {
     `${historyText ? historyText + '\n\n' : ''}DATA:\n${JSON.stringify(context).slice(0, 14000)}\n\nQUESTION: ${question}`,
     1000, true,
   );
-  if (!answer) return NextResponse.json({ error: 'spend cap reached or API error' }, { status: 429 });
+  if (!answer) return NextResponse.json({ error: tr("spend cap reached or API error") }, { status: 429 });
   return NextResponse.json({ answer });
 }

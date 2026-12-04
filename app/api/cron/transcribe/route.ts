@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getMeta, setMeta } from '@/lib/db';
 import { runTranscription } from '@/lib/podcast-transcribe';
@@ -17,7 +18,7 @@ const LOCK_TTL_MS = 10 * 60_000;
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: 'non autorizzato' }, { status: 401 });
+    return NextResponse.json({ error: tr("non autorizzato") }, { status: 401 });
   }
   const held = await getMeta<string>(LOCK);
   if (held && Date.now() - new Date(held).getTime() < LOCK_TTL_MS) {

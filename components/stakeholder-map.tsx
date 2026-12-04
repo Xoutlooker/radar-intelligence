@@ -106,7 +106,7 @@ function Cloud({ nodes, height = 460 }: { nodes: Node[]; height?: number }) {
               <text x={x} y={r > 26 ? y + 16 : y - r + 10} textAnchor="middle" fill="#7c8cab" fontSize="10">
                 {node.kind === 'voce'
                   ? trf("{0} posts · {1} · eng {2}", node.posts, SOURCE_META[node.source ?? '']?.label ?? node.source, node.value.toLocaleString(uiLocale()))
-                  : `${node.value} mentions`}
+                  : trf("{0} mentions", node.value)}
               </text>
             )}
           </g>

@@ -15,9 +15,9 @@ export function RefreshButton() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const router = useRouter();
 
-  const phase = progress < 35 ? 'Querying sources…'
-    : progress < 75 ? 'AI analysis running…'
-    : 'Almost done…';
+  const phase = progress < 35 ? tr("Querying sources…")
+    : progress < 75 ? tr("AI analysis running…")
+    : tr("Almost done…");
 
   async function refresh() {
     setBusy(true);

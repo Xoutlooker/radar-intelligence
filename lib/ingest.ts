@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import { eq, sql } from 'drizzle-orm';
 import { getDb, setMeta, getMeta } from '@/lib/db';
 import { backfillCountries, countryFromDomain, countryFromUrl, toCountryCode } from '@/lib/country-codes';
@@ -205,7 +206,7 @@ async function runJobs(jobs: Job[]): Promise<{ job: Job; mentions: RawMention[];
           // già in archivio" — due cause opposte con rimedi opposti.
           const label = `${job.connectorId}/${job.scope}${job.label ? ` "${job.label}"` : ''}`;
           if (s.status === 'fulfilled') console.log(`[ingest] ${label}: ${s.value.length} grezze`);
-          else console.error(`[ingest] ${label}: ERRORE ${String((s.reason as Error)?.message ?? s.reason).slice(0, 120)}`);
+          else console.error(trf("[ingest] {0}: ERRORE {1}", label, String((s.reason as Error)?.message ?? s.reason).slice(0, 120)));
           out.push(s.status === 'fulfilled'
             ? { job, mentions: s.value }
             : { job, mentions: [], error: s.reason });
@@ -274,7 +275,7 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
       enabled = [];
       status.talkwalker = {
         ok: false, count: 0,
-        error: `Budget Talkwalker del giorno esaurito: ~${spent} credits su ${budget}. Riprende domani, oppure alza TALKWALKER_DAILY_CREDITS.`,
+        error: trf("Budget Talkwalker del giorno esaurito: ~{0} credits su {1}. Riprende domani, oppure alza TALKWALKER_DAILY_CREDITS.", spent, budget),
         at: new Date().toISOString(), lastOkAt: status.talkwalker?.lastOkAt,
       };
       await setMeta('source_status', status);
@@ -357,7 +358,7 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
     // tre rimedi diversi, che il solo totale finale confonde fra loro.
     if (r.mentions.length !== afterDate.length) {
       const lbl = `${job.connectorId}/${job.scope}${job.label ? ` "${job.label}"` : ''}`;
-      console.log(`[ingest] ${lbl}: ${r.mentions.length} grezze → ${afterBoolean.length} dopo NOT → ${afterDate.length} dopo data`);
+      console.log(trf("[ingest] {0}: {1} grezze → {2} dopo NOT → {3} dopo data", lbl, r.mentions.length, afterBoolean.length, afterDate.length));
     }
     const rows = afterDate
       .map((m) => ({
@@ -423,7 +424,7 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
     }
     if (deduped.length > 0 && count !== deduped.length) {
       const lbl = `${job.connectorId}/${job.scope}${job.label ? ` "${job.label}"` : ''}`;
-      console.log(`[ingest] ${lbl}: ${deduped.length} valide → ${count} inserite (${deduped.length - count} già in archivio)`);
+      console.log(trf("[ingest] {0}: {1} valide → {2} inserite ({3} già in archivio)", lbl, deduped.length, count, deduped.length - count));
     }
     inserted += count;
     agg.set(job.connectorId, { ok: true, count: prevAgg.count + count });
@@ -438,7 +439,7 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
       0,
     );
     await addTalkwalkerCredits(spent);
-    console.log(`[ingest] Talkwalker: ~${spent} credits spesi in questo giro (${await talkwalkerCreditsSpentToday()}/${talkwalkerDailyBudget()} oggi)`);
+    console.log(trf("[ingest] Talkwalker: ~{0} credits spesi in questo giro ({1}/{2} oggi)", spent, await talkwalkerCreditsSpentToday(), talkwalkerDailyBudget()));
   }
 
   const nowIso = new Date().toISOString();
@@ -456,9 +457,9 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   // indirizzo: ogni giro ne recupera un blocco, finché non ne restano.
   try {
     const recuperate = await backfillCountries(project.id);
-    if (recuperate) console.log(`[ingest] paese dedotto dal dominio per ${recuperate} mention già in archivio`);
+    if (recuperate) console.log(trf("[ingest] paese dedotto dal dominio per {0} mention già in archivio", recuperate));
   } catch (e) {
-    console.warn('[ingest] recupero dei paesi non riuscito:', (e as Error).message);
+    console.warn(tr("[ingest] recupero dei paesi non riuscito:"), (e as Error).message);
   }
 
   return { inserted, status };

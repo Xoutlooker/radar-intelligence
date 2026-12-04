@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/tr';
 import type { ColumnProfile } from '@/lib/import-profile';
 import type { MetricMap } from '@/lib/import-metrics';
 
@@ -136,13 +137,13 @@ export function classifySheet(
       return {
         archetype: 'person-posts', people: true,
         reason: sheetIsPerson
-          ? `Il foglio si chiama "${sheetName}": i contenuti sono di una persona.`
-          : `La colonna "${authorCol?.name}" contiene sempre le stesse poche persone.`,
+          ? trf("Il foglio si chiama \"{0}\": i contenuti sono di una persona.", sheetName)
+          : trf("La colonna \"{0}\" contiene sempre le stesse poche persone.", authorCol?.name),
       };
     }
     return {
       archetype: 'platform-posts', people: false,
-      reason: 'Righe con un testo e le metriche native di un canale.',
+      reason: tr("Righe con un testo e le metriche native di un canale."),
     };
   }
 
@@ -155,7 +156,7 @@ export function classifySheet(
   if (dims.some((d) => BREAKDOWN_DIM.test(d)) || has(BREAKDOWN_DIM)) {
     return {
       archetype: 'audience-breakdown', people: false,
-      reason: 'Percentuali ripartite per azienda, ruolo o luogo: è la composizione di un pubblico.',
+      reason: tr("Percentuali ripartite per azienda, ruolo o luogo: è la composizione di un pubblico."),
     };
   }
   if (audienceMetrics >= Math.max(1, metrics.length * 0.5)) {
@@ -165,14 +166,14 @@ export function classifySheet(
       archetype: 'audience-series',
       people: peopleCols >= Math.max(2, metrics.length * 0.4),
       reason: peopleCols >= 2
-        ? 'Una colonna di follower per ogni persona seguita.'
-        : 'Serie di follower o iscritti nel tempo.',
+        ? tr("Una colonna di follower per ogni persona seguita.")
+        : tr("Serie di follower o iscritti nel tempo."),
     };
   }
   if (publishMetrics >= Math.max(1, metrics.length * 0.5)) {
     return {
       archetype: 'publishing-series', people: false,
-      reason: 'Conteggi di contenuti pubblicati, canale per canale.',
+      reason: tr("Conteggi di contenuti pubblicati, canale per canale."),
     };
   }
 
@@ -184,12 +185,12 @@ export function classifySheet(
     return {
       archetype: 'performance-series', people: entityIsPerson,
       reason: entityIsPerson
-        ? 'Aggregati periodici di una persona: impression, interazioni, medie.'
-        : 'Aggregati periodici: impression, interazioni, medie.',
+        ? tr("Aggregati periodici di una persona: impression, interazioni, medie.")
+        : tr("Aggregati periodici: impression, interazioni, medie."),
     };
   }
   void valuesOf;
-  return { archetype: 'unknown', people: false, reason: 'Forma non riconosciuta.' };
+  return { archetype: 'unknown', people: false, reason: tr("Forma non riconosciuta.") };
 }
 
 /** Etichette leggibili, usate nell'interfaccia. */

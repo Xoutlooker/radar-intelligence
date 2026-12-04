@@ -131,9 +131,9 @@ export async function listTalkwalkerTopics(projectId: string): Promise<{ id: str
   // Demo pubblica: topic di fantasia, nessuna chiamata a Talkwalker.
   if (process.env.DEMO_MODE === '1') {
     return [
-      { id: 'brand', label: 'Brand – all mentions' }, { id: 'leadership', label: 'CEO & leadership' },
-      { id: 'esg', label: 'ESG & sustainability' }, { id: 'crisis', label: 'Crisis watch' },
-      { id: 'products', label: 'Products & launches' },
+      { id: 'brand', label: tr("Brand – all mentions") }, { id: 'leadership', label: tr("CEO & leadership") },
+      { id: 'esg', label: tr("ESG & sustainability") }, { id: 'crisis', label: tr("Crisis watch") },
+      { id: 'products', label: tr("Products & launches") },
     ];
   }
   const token = cfg('TALKWALKER_ACCESS_TOKEN');
@@ -148,7 +148,7 @@ export async function listTalkwalkerTopics(projectId: string): Promise<{ id: str
     const res = await fetch(url.toString(), { headers: { accept: 'application/json' } });
     const body = await res.json().catch(() => null) as
       { status_message?: string; result_topics?: unknown; result_resources?: unknown } | null;
-    if (!res.ok) throw new Error(`Talkwalker ${res.status}: ${body?.status_message ?? 'richiesta rifiutata'}`);
+    if (!res.ok) throw new Error(`Talkwalker ${res.status}: ${body?.status_message ?? tr("richiesta rifiutata")}`);
     return body;
   };
 
@@ -209,7 +209,7 @@ export const talkwalker: Connector = {
       | null;
     if (!res.ok) {
       // Il messaggio dell'API è più utile del codice: 401 = token, 403 = progetto.
-      throw new Error(`Talkwalker ${res.status}: ${body?.status_message ?? 'chiamata rifiutata'}`);
+      throw new Error(`Talkwalker ${res.status}: ${body?.status_message ?? tr("chiamata rifiutata")}`);
     }
     const items = (body?.result_content?.data ?? []) as { data?: TalkwalkerDoc }[];
     return items

@@ -1,6 +1,6 @@
 'use server';
 
-import { tr } from '@/lib/tr';
+import { tr, trf } from '@/lib/tr';
 import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
@@ -26,23 +26,23 @@ async function editable(projectId: number) {
 /** Dalla richiesta scritta alla proposta di piano (AI, o regole se l'AI manca). */
 export async function buildPlanAction(projectId: number, brief: string): Promise<BuildResult | { error: string }> {
   const p = await editable(projectId);
-  if (!p) return { error: 'Non puoi modificare questo progetto.' };
-  if (brief.trim().length < 8) return { error: 'Scrivi che cosa vuoi monitorare, anche in poche parole.' };
+  if (!p) return { error: tr("Non puoi modificare questo progetto.") };
+  if (brief.trim().length < 8) return { error: tr("Scrivi che cosa vuoi monitorare, anche in poche parole.") };
   try {
     return await buildPlan(brief, { name: p.name, languages: p.languages, countries: p.countries ?? [] });
   } catch (e) {
-    return { plan: planFromRules(brief), warnings: [`Proposta non riuscita (${(e as Error).message}): lettura a regole.`] };
+    return { plan: planFromRules(brief), warnings: [trf("Proposta non riuscita ({0}): lettura a regole.", (e as Error).message)] };
   }
 }
 
 /** La prova sul campo di un piano non ancora salvato. */
 export async function probePlanAction(projectId: number, plan: QueryPlan): Promise<PlanProbe | { error: string }> {
   const p = await editable(projectId);
-  if (!p) return { error: 'Non puoi modificare questo progetto.' };
+  if (!p) return { error: tr("Non puoi modificare questo progetto.") };
   try {
     return await probePlan(validatePlan(plan).plan, { name: p.name, languages: p.languages, countries: p.countries ?? [] });
   } catch (e) {
-    return { error: `Prova non riuscita: ${(e as Error).message}` };
+    return { error: trf("Prova non riuscita: {0}", (e as Error).message) };
   }
 }
 
@@ -53,17 +53,17 @@ export async function probePlanAction(projectId: number, plan: QueryPlan): Promi
  */
 export async function savePlanAction(projectId: number, plan: QueryPlan): Promise<{ ok: true; warnings: string[]; plan: QueryPlan } | { error: string }> {
   const p = await editable(projectId);
-  if (!p) return { error: 'Non puoi modificare questo progetto.' };
-  if (p.mode === 'upload') return { error: 'Un progetto che importa file non ha query.' };
+  if (!p) return { error: tr("Non puoi modificare questo progetto.") };
+  if (p.mode === 'upload') return { error: tr("Un progetto che importa file non ha query.") };
   if (process.env.DEMO_MODE === '1') return { error: tr("Public demo: saving is off. Self-host Radar to activate your own queries.") };
   try {
     const saved = await savePlan(projectId, plan);
     after(async () => {
       const n = await retagMentions(projectId, saved.plan).catch((e) => {
-        console.error('[query] rietichettatura non riuscita:', e);
+        console.error(tr("[query] rietichettatura non riuscita:"), e);
         return 0;
       });
-      console.log(`[query] progetto ${projectId}: ${n} etichette assegnate alle menzioni dell'ultimo mese`);
+      console.log(trf("[query] progetto {0}: {1} etichette assegnate alle menzioni dell'ultimo mese", projectId, n));
     });
     revalidatePath('/', 'layout');
     return { ok: true, warnings: saved.warnings, plan: saved.plan };

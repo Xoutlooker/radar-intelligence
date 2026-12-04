@@ -55,7 +55,7 @@ export default async function MessagesPage() {
           <div className="panel px-4 py-3" title={tr("The message with the widest pick-up in the period")}>
             <p className="text-[11px] uppercase tracking-wide text-slate-500">{tr("Best performer")}</p>
             <p className="mt-1 truncate text-sm font-semibold text-slate-200">{data.messages[0]?.text ?? '—'}</p>
-            <p className="text-xs text-slate-500">{data.messages[0] ? `${fmtNum(data.messages[0].mentions)} pick-ups` : ''}</p>
+            <p className="text-xs text-slate-500">{data.messages[0] ? trf("{0} pick-ups", fmtNum(data.messages[0].mentions)) : ''}</p>
           </div>
         </div>
       )}

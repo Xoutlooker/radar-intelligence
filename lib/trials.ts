@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
+import { trTo } from '@/lib/tr';
 import { getDb } from '@/lib/db';
 import { clinicalTrials, mentions, projects, type TrialNews } from '@/lib/db/schema';
 
@@ -202,8 +203,8 @@ export function phaseRank(phases: string[]): number {
 }
 
 export function phaseLabel(phases: string[], lang: 'it' | 'en' | 'hu' = 'it'): string {
-  if (!phases.length || phases.every((p) => p === 'NA')) return lang === 'it' ? 'senza fase' : 'no phase';
-  return phases.map((p) => (p === 'EARLY_PHASE1' ? (lang === 'it' ? 'fase 1 precoce' : 'early phase 1') : p.replace('PHASE', lang === 'it' ? 'fase ' : 'phase '))).join(' / ');
+  if (!phases.length || phases.every((p) => p === 'NA')) return lang === 'it' ? 'senza fase' : trTo(lang, 'no phase');
+  return phases.map((p) => (p === 'EARLY_PHASE1' ? (lang === 'it' ? 'fase 1 precoce' : trTo(lang, 'early phase 1')) : p.replace('PHASE', lang === 'it' ? 'fase ' : lang === 'hu' ? 'fázis ' : 'phase '))).join(' / ');
 }
 
 export const STATUS_LABEL: Record<string, string> = {

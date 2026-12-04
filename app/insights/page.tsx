@@ -100,7 +100,7 @@ export default async function InsightsHubPage() {
       const spec = r.spec as unknown as StudioSpec;
       const src = spec.source === 'metrics' ? 'metrics' : 'mentions';
       const parts = [
-        `${fieldLabel(src, spec.y)} per ${fieldLabel(src, spec.x)}`,
+        trf("{0} per {1}", fieldLabel(src, spec.y), fieldLabel(src, spec.x)),
         ...(spec.z ? [trf("diviso per {0}", fieldLabel(src, spec.z))] : []),
         trf("ultimi {0} giorni", spec.days),
       ];

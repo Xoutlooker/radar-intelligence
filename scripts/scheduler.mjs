@@ -20,9 +20,13 @@ const DAILY_AT = process.env.RADAR_DAILY_AT ?? '05:00';
 const REPORTS_AT = process.env.RADAR_REPORTS_AT ?? '07:00';
 const TZ = process.env.RADAR_TZ ?? 'Europe/Budapest';
 const TRANSCRIBE_MIN = Math.max(5, Number(process.env.RADAR_TRANSCRIBE_MINUTES) || 10);
+// Naplóüzenetek a telepítés nyelvén (RADAR_UI_LANG=hu → magyarul, egyébként az eredeti olasz).
+const HU = process.env.RADAR_UI_LANG === 'hu';
+const msg = (it, hu) => (HU ? hu : it);
 
 if (!SECRET) {
-  console.warn('[scheduler] CRON_SECRET non impostato: gli endpoint cron sono aperti a chiunque raggiunga il server.');
+  console.warn(msg('[scheduler] CRON_SECRET non impostato: gli endpoint cron sono aperti a chiunque raggiunga il server.',
+    '[scheduler] A CRON_SECRET nincs beállítva: a cron végpontokat bárki meghívhatja, aki eléri a szervert.'));
 }
 
 /** Ora locale "HH:MM" e data "YYYY-MM-DD" nel fuso configurato. */
@@ -39,7 +43,7 @@ const running = new Set();
 /** Chiama un endpoint; restituisce false se la pipeline era occupata (lock) o la chiamata è fallita. */
 async function call(path) {
   if (running.has(path)) {
-    console.log(`[scheduler] ${path}: il giro precedente è ancora in corso, salto`);
+    console.log(msg(`[scheduler] ${path}: il giro precedente è ancora in corso, salto`, `[scheduler] ${path}: az előző kör még fut, kihagyom`));
     return false;
   }
   running.add(path);
@@ -53,7 +57,7 @@ async function call(path) {
     console.log(`[scheduler] ${path} → ${res.status} in ${Math.round((Date.now() - started) / 1000)}s ${body.slice(0, 300)}`);
     return res.ok && !/"skipped"\s*:\s*true/.test(body);
   } catch (e) {
-    console.error(`[scheduler] ${path} fallito:`, e instanceof Error ? e.message : e);
+    console.error(msg(`[scheduler] ${path} fallito:`, `[scheduler] ${path} sikertelen:`), e instanceof Error ? e.message : e);
     return false;
   } finally {
     running.delete(path);
@@ -103,7 +107,10 @@ async function tick() {
   if (time >= REPORTS_AT) lastRun.reports = date;
 }
 
-console.log(`[scheduler] ${BASE} — raccolta ogni ${EVERY_MIN} min, podcast ogni ${TRANSCRIBE_MIN} min, giornaliero ${DAILY_AT}, report ${REPORTS_AT} (${TZ})`);
+console.log(msg(
+  `[scheduler] ${BASE} — raccolta ogni ${EVERY_MIN} min, podcast ogni ${TRANSCRIBE_MIN} min, giornaliero ${DAILY_AT}, report ${REPORTS_AT} (${TZ})`,
+  `[scheduler] ${BASE} — gyűjtés ${EVERY_MIN} percenként, podcast ${TRANSCRIBE_MIN} percenként, napi futás ${DAILY_AT}, jelentések ${REPORTS_AT} (${TZ})`,
+));
 // Prima trascrizione dopo due minuti.
 lastTranscribe = Date.now() - TRANSCRIBE_MIN * 60_000 + 120_000;
 // Prima raccolta dopo un minuto: si lascia all'app il tempo di avviarsi.

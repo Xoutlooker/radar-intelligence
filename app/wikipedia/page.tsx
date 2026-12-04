@@ -57,7 +57,7 @@ export default async function WikipediaPage() {
                     </span>
                   )}
                   <span className="ml-auto text-xs text-slate-500">
-                    {p.lastFetchedAt ? `checked ${fmtDate(p.lastFetchedAt)}` : ''}
+                    {p.lastFetchedAt ? trf("checked {0}", fmtDate(p.lastFetchedAt)) : ''}
                   </span>
                   <form action={removeWikiPageAction}>
                     <input type="hidden" name="id" value={p.id} />

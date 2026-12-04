@@ -41,7 +41,7 @@ export function TeamSearch({ competitions }: { competitions: { code: string; lab
       const res = await fetch(`/api/sport/lookup-team?competition=${encodeURIComponent(comp)}&q=${encodeURIComponent(q)}`);
       const data = await res.json();
       if (seq !== requestSeq.current) return; // risposta di una ricerca superata, ignorala
-      if (!res.ok) throw new Error(data.error || 'search failed');
+      if (!res.ok) throw new Error(data.error || tr("search failed"));
       setResults(data.teams ?? []);
       setKeyMissing(Boolean(data.keyMissing));
       setSearched(true);

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { XMLParser } from 'fast-xml-parser';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -90,15 +91,15 @@ Request: ${text}`;
   if (parsed && typeof parsed === 'object') {
     const { plan, warnings } = validatePlan({ ...(parsed as object), brief: text, origin: 'ai' });
     if (plan.queries.length) return { plan, warnings };
-    warnings.push('La proposta dell’AI non conteneva query utilizzabili: uso una lettura a regole.');
+    warnings.push(tr("La proposta dell’AI non conteneva query utilizzabili: uso una lettura a regole."));
     const fallback = planFromRules(text);
     return { plan: fallback, warnings };
   }
   const fallback = planFromRules(text);
   return {
     plan: fallback,
-    warnings: ['L’AI non ha risposto: questa è una prima lettura a regole, da rifinire a mano.'],
-    aiFailure: failure ?? { why: 'empty', message: 'Risposta non leggibile.' },
+    warnings: [tr("L’AI non ha risposto: questa è una prima lettura a regole, da rifinire a mano.")],
+    aiFailure: failure ?? { why: 'empty', message: tr("Risposta non leggibile.") },
   };
 }
 
@@ -257,7 +258,7 @@ export async function projectPlan(projectId: number): Promise<{ plan: QueryPlan;
  */
 export async function savePlan(projectId: number, input: unknown): Promise<{ plan: QueryPlan; warnings: string[] }> {
   const { plan, warnings } = validatePlan(input);
-  if (!plan.queries.some((q) => q.enabled)) throw new Error('Serve almeno una query attiva.');
+  if (!plan.queries.some((q) => q.enabled)) throw new Error(tr("Serve almeno una query attiva."));
   const db = await getDb();
   const legacy = legacyFields(plan);
   const [current] = await db.select({ mode: projects.mode }).from(projects).where(eq(projects.id, projectId));

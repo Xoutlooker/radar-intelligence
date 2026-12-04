@@ -1,6 +1,6 @@
 'use client';
 
-import { trf } from '@/lib/tr';
+import { trf, tr, uiLang } from '@/lib/tr';
 import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
@@ -42,14 +42,14 @@ export function useIsNew(id: string, latest: string | null | undefined): boolean
   return isNew;
 }
 
-export function NewBadge({ id, latest, label = 'dati nuovi' }: {
+export function NewBadge({ id, latest, label = tr("dati nuovi") }: {
   id: string; latest: string | null | undefined; label?: string;
 }) {
   const isNew = useIsNew(id, latest);
   if (!isNew) return null;
   return (
     <span
-      title={trf("Aggiornato al {0}: non c'era l'ultima volta che hai guardato", latest ? new Date(latest).toLocaleDateString('it-IT') : '')}
+      title={trf("Aggiornato al {0}: non c'era l'ultima volta che hai guardato", latest ? new Date(latest).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT') : '')}
       className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
       <Sparkles className="size-2.5" /> {label}
     </span>

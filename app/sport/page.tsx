@@ -69,7 +69,7 @@ export default async function SportPage() {
                 </div>
                 <span className="ml-auto flex items-center gap-3 text-xs text-slate-500">
                   {s.totalMatches > 0 && <span>{fmtNum(s.totalMatches)} {tr("matches on record")}</span>}
-                  <span className="hidden sm:inline">{s.lastFetchedAt ? `checked ${fmtDate(s.lastFetchedAt)}` : tr("not checked yet")}</span>
+                  <span className="hidden sm:inline">{s.lastFetchedAt ? trf("checked {0}", fmtDate(s.lastFetchedAt)) : tr("not checked yet")}</span>
                 </span>
                 <form action={removeSportSourceAction}>
                   <input type="hidden" name="id" value={s.id} />

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { and, eq } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { importFiles } from '@/lib/db/schema';
@@ -511,7 +512,7 @@ export async function readFile(
   d: Dossier,
 ): Promise<{ reading: AgentReading } | { failure: AiFailure }> {
   if (!d.sheets.length) {
-    return { failure: { why: 'empty', message: 'Non c’è ancora nessun foglio da leggere.' } };
+    return { failure: { why: 'empty', message: tr("Non c’è ancora nessun foglio da leggere.") } };
   }
   const payload = brief(d);
   const { text, failure } = await callClaudeDetailed(
@@ -519,13 +520,13 @@ export async function readFile(
   );
   if (!text) {
     return {
-      failure: failure ?? { why: 'empty', message: 'Il modello non ha risposto.' },
+      failure: failure ?? { why: 'empty', message: tr("Il modello non ha risposto.") },
     };
   }
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start < 0) {
-    return { failure: { why: 'empty', message: 'Il modello non ha risposto in un formato leggibile. Riprova.' } };
+    return { failure: { why: 'empty', message: tr("Il modello non ha risposto in un formato leggibile. Riprova.") } };
   }
   try {
     return { reading: validateReading(JSON.parse(text.slice(start, end + 1)), d) };
@@ -538,8 +539,8 @@ export async function readFile(
     return {
       failure: {
         why: 'empty',
-        message: 'Il modello ha risposto più del previsto e la risposta è arrivata tagliata. '
-          + 'Riprova: se succede ancora, importa i fogli in due volte.',
+        message: tr("Il modello ha risposto più del previsto e la risposta è arrivata tagliata. ")
+          + tr("Riprova: se succede ancora, importa i fogli in due volte."),
       },
     };
   }
@@ -553,12 +554,12 @@ export type ApplyResult = { changed: number; note: string };
 export async function applyAction(
   projectId: number, action: AgentAction,
 ): Promise<ApplyResult> {
-  if (action.do === 'nothing') return { changed: 0, note: 'Niente da cambiare.' };
+  if (action.do === 'nothing') return { changed: 0, note: tr("Niente da cambiare.") };
 
   const db = await getDb();
   const d = await buildDossier(projectId);
   const targets = d.sheets.filter((s) => action.sheets.includes(s.sheet));
-  if (!targets.length) return { changed: 0, note: 'Nessun foglio corrispondente.' };
+  if (!targets.length) return { changed: 0, note: tr("Nessun foglio corrispondente.") };
 
   const { updateKind, updateMapping, updateMetricMap, deleteFile } =
     await import('@/lib/import-store');
@@ -622,10 +623,10 @@ export async function applyAction(
 
   const what: Record<string, string> = {
     kind: `Letti come ${action.do === 'kind' && action.kind === 'metrics' ? 'misure' : 'contenuti'}`,
-    entityFromSheet: 'Il nome del foglio diventa un campo su ogni riga',
-    dateColumn: 'Colonna della data assegnata',
+    entityFromSheet: tr("Il nome del foglio diventa un campo su ogni riga"),
+    dateColumn: tr("Colonna della data assegnata"),
     contentColumn: 'Colonna del testo assegnata',
-    skip: 'Fogli tolti dal progetto',
+    skip: tr("Fogli tolti dal progetto"),
   };
   return { changed, note: `${what[action.do] ?? 'Fatto'}: ${changed} fogli.` };
 }

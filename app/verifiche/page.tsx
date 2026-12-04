@@ -35,7 +35,7 @@ export default async function FactChecksPage() {
   await hydrateConnectorCredentials();
   const [d, user, creds] = await Promise.all([factCheckData(project.id), getCurrentUser(), getConnectorCredStatuses()]);
   const admin = isAdmin(user);
-  const date = (s?: string | Date | null) => (s ? new Date(s).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
+  const date = (s?: string | Date | null) => (s ? new Date(s).toLocaleDateString(lang === 'it' ? 'it-IT' : lang === 'hu' ? 'hu-HU' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
   const hot = d.claims.filter((c) => c.signal === 'debunked-growing' || c.signal === 'debunked-circulating');
 
   return (

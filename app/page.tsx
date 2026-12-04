@@ -67,7 +67,7 @@ export default async function DashboardPage() {
         <KpiCard
           label={t('dash.kpi.sentiment', 'Average sentiment')}
           value={sentimentLabel}
-          hint={data.kpi.avgSentiment !== null ? `score ${data.kpi.avgSentiment.toFixed(2)}` : tr("awaiting analysis")}
+          hint={data.kpi.avgSentiment !== null ? trf("score {0}", data.kpi.avgSentiment.toFixed(2)) : tr("awaiting analysis")}
         />
         <KpiCard label={t('dash.kpi.sources', 'Active sources')} value={String(data.kpi.sources)} />
         <KpiCard label={t('dash.kpi.topics', 'Topics detected')} value={String(data.topTopics.length)} />

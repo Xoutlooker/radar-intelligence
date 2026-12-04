@@ -18,6 +18,7 @@
 // frequenza dichiarato. Per questo si interroga al massimo una volta al giorno
 // (stesso principio già usato per Alpha Vantage) e ogni fallimento è silenzioso
 // per il resto della pipeline — è un arricchimento, non una fonte critica.
+import { tr } from '@/lib/tr';
 
 const UA = 'SocialRadar/1.0 (monitoraggio media; contatto: admin@example.com)';
 const MAX_TERMS = 5; // limite reale imposto dal sito stesso, non nostro
@@ -61,7 +62,7 @@ export async function fetchSearchInterest(terms: string[], days = '3-m'): Promis
     widgets?: { token: string; request: unknown }[];
   };
   const widget = exploreData.widgets?.[0];
-  if (!widget) throw new Error('Google Trends: nessun widget nella risposta');
+  if (!widget) throw new Error(tr("Google Trends: nessun widget nella risposta"));
 
   const dataRes = await fetch(
     `https://trends.google.com/trends/api/widgetdata/multiline?hl=en-US&tz=0&req=${encodeURIComponent(JSON.stringify(widget.request))}&token=${widget.token}`,

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -12,12 +13,12 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 async function guard(projectId: number) {
-  if (!isAdmin(await getCurrentUser())) return 'Solo gli amministratori';
-  if (!projectId) return 'Progetto mancante';
+  if (!isAdmin(await getCurrentUser())) return tr("Solo gli amministratori");
+  if (!projectId) return tr("Progetto mancante");
   const db = await getDb();
   const [p] = await db.select({ id: projects.id, mode: projects.mode }).from(projects).where(eq(projects.id, projectId));
-  if (!p) return 'Progetto non trovato';
-  if (p.mode !== 'upload') return 'Questo progetto non è di tipo import';
+  if (!p) return tr("Progetto non trovato");
+  if (p.mode !== 'upload') return tr("Questo progetto non è di tipo import");
   return null;
 }
 
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   try {
     const dossier = await buildDossier(projectId, true);
     if (!dossier.sheets.length) {
-      return NextResponse.json({ error: 'Non c’è ancora nessun foglio da leggere.' }, { status: 400 });
+      return NextResponse.json({ error: tr("Non c’è ancora nessun foglio da leggere.") }, { status: 400 });
     }
     // Quello che si è CALCOLATO viaggia comunque, anche se il modello non
     // risponde: le relazioni fra le tabelle sono aritmetica, non un parere, e

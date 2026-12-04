@@ -1,3 +1,4 @@
+import { trf } from '@/lib/tr';
 import { XMLParser } from 'fast-xml-parser';
 import type { Connector, RawMention } from './types';
 import { fetchText, truncate } from './util';
@@ -80,7 +81,7 @@ export const arxiv: Connector = {
       try {
         out.push(...await searchArxiv(term));
       } catch (e) {
-        console.error(`[arxiv] ricerca fallita per "${term}":`, e);
+        console.error(trf("[arxiv] ricerca fallita per \"{0}\":", term), e);
       }
       if (terms.indexOf(term) < terms.length - 1) await sleep(3000);
     }

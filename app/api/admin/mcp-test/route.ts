@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
@@ -13,10 +14,10 @@ export const maxDuration = 60;
  * con il token sbagliato o l'endpoint spento.
  */
 export async function POST(req: Request) {
-  if (!isAdmin(await getCurrentUser())) return NextResponse.json({ error: 'solo amministratori' }, { status: 403 });
+  if (!isAdmin(await getCurrentUser())) return NextResponse.json({ error: tr("solo amministratori") }, { status: 403 });
   await hydrateConnectorCredentials();
   const token = mcpToken();
-  if (!token) return NextResponse.json({ error: 'L’endpoint è spento: genera prima un token.' }, { status: 400 });
+  if (!token) return NextResponse.json({ error: tr("L’endpoint è spento: genera prima un token.") }, { status: 400 });
 
   const endpoint = new URL('/api/mcp', req.url).toString();
   const call = async (id: number, method: string, params: Record<string, unknown> = {}) => {

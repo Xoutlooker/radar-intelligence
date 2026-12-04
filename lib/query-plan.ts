@@ -1,4 +1,4 @@
-import { trf } from './tr';
+import { tr, trf } from './tr';
 import { hasTermFolded } from '@/lib/text-match';
 // ---------------------------------------------------------------------------
 // Il piano d'ascolto: le query costruite a mattoncini.
@@ -312,17 +312,17 @@ export function planFromLegacy(
   const subject: Concept = {
     id: slugId(project.name, taken), label: project.name, role: 'subject',
     terms: project.keywords.length ? project.keywords : own?.keywords ?? [project.name],
-    note: 'Dai termini “almeno uno” della vecchia query.',
+    note: tr("Dai termini “almeno uno” della vecchia query."),
   };
   concepts.push(subject);
   const contexts = (project.allTerms ?? []).map((t) => ({
     id: slugId(t, taken), label: t, role: 'context' as const, terms: [t],
-    note: 'Termine “tutti richiesti” della vecchia query.',
+    note: tr("Termine “tutti richiesti” della vecchia query."),
   }));
   concepts.push(...contexts);
   let noise: Concept | null = null;
   if ((project.excludeTerms ?? []).length) {
-    noise = { id: slugId('rumore', taken), label: 'Rumore', role: 'noise', terms: project.excludeTerms!, note: 'Termini esclusi della vecchia query.' };
+    noise = { id: slugId('rumore', taken), label: tr('Rumore'), role: 'noise', terms: project.excludeTerms!, note: tr("Termini esclusi della vecchia query.") };
     concepts.push(noise);
   }
   const qtaken = new Set<string>();

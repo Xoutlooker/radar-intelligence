@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { getDb, getMeta, setMeta } from '@/lib/db';
 import { factChecks, mentions, projects, type Circulation, type FactReview } from '@/lib/db/schema';
@@ -127,10 +128,10 @@ async function searchClaims(query: string, key: string, languageCode?: string): 
     // nel testo: l'API spenta nel progetto, o la chiave limitata ad altre API
     // (il caso della chiave YouTube riusata, verificato dal vivo).
     throw new Error(/not been used|disabled/i.test(body)
-      ? 'Fact Check Tools API non abilitata nel progetto Google di questa chiave: abilitala in Google Cloud → API e servizi'
+      ? tr("Fact Check Tools API non abilitata nel progetto Google di questa chiave: abilitala in Google Cloud → API e servizi")
       : /blocked/i.test(body)
-        ? 'La chiave Google è limitata ad altre API: aggiungi "Fact Check Tools API" alle sue restrizioni, o usa una chiave dedicata'
-        : 'Fact Check: chiave rifiutata (403)');
+        ? tr("La chiave Google è limitata ad altre API: aggiungi \"Fact Check Tools API\" alle sue restrizioni, o usa una chiave dedicata")
+        : tr("Fact Check: chiave rifiutata (403)"));
   }
   if (!res.ok) throw new Error(`Fact Check: HTTP ${res.status}`);
   const data = await res.json() as { claims?: ApiClaim[] };

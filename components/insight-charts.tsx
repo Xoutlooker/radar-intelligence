@@ -1,5 +1,5 @@
 'use client';
-import { tr, trf, uiLocale } from '@/lib/tr';
+import { tr, trf, uiLang, uiLocale } from '@/lib/tr';
 
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import {
@@ -25,11 +25,11 @@ export function TopicSentimentBubble({ data }: { data: TopicPoint[] }) {
       <ScatterChart margin={{ top: 20, right: 30, bottom: 30, left: 10 }}>
         <XAxis type="number" dataKey="sentiment" name="Sentiment" domain={[-1, 1]}
           tick={{ fill: '#7c8cab', fontSize: 11 }} tickLine={false}
-          label={{ value: '← negative    Sentiment    positive →', position: 'bottom', fill: '#64748b', fontSize: 11 }} />
+          label={{ value: tr("← negative    Sentiment    positive →"), position: 'bottom', fill: '#64748b', fontSize: 11 }} />
         <YAxis type="number" dataKey="growth" name="Peso relativo" unit="%"
           domain={['dataMin', 'dataMax']}
           tick={{ fill: '#7c8cab', fontSize: 11 }} tickLine={false}
-          label={{ value: '← in calo    peso relativo    in crescita →', angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 11 }} />
+          label={{ value: tr("← in calo    peso relativo    in crescita →"), angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 11 }} />
         <ZAxis type="number" dataKey="volume" range={[120, 2200]} name="Volume" />
         <ReferenceLine x={0} stroke="#334155" strokeDasharray="4 4" />
         <ReferenceLine y={0} stroke="#334155" strokeDasharray="4 4" />
@@ -53,7 +53,7 @@ export function TopicSentimentBubble({ data }: { data: TopicPoint[] }) {
 }
 
 // ── 3. Heatmap giorno × ora ───────────────────────────────────────────────
-const DAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+const DAYS = uiLang() === 'hu' ? ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'] : ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 // grid è indicizzato con dow Postgres (0=Dom); riordino Lun→Dom
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -81,7 +81,7 @@ export function Heatmap({ grid }: { grid: number[][] }) {
             <div className="flex flex-1 gap-px">
               {grid[dow].map((n, h) => (
                 <div key={h} className="group relative h-6 flex-1 rounded-sm" style={{ backgroundColor: color(n) }}
-                  title={`${DAYS[i]} ${h}:00 — ${n} mention`} />
+                  title={trf("{0} {1}:00 — {2} mention", DAYS[i], h, n)} />
               ))}
             </div>
           </div>
@@ -104,10 +104,10 @@ export function SentimentWaterfall({ steps }: { steps: WFStep[] }) {
           tick={{ fill: '#7c8cab', fontSize: 11 }} tickLine={false} />
         {/* asse dx: contributo netto del giorno (barre) */}
         <YAxis yAxisId="delta" orientation="right" width={44} tick={{ fill: '#7c8cab', fontSize: 11 }} tickLine={false}
-          label={{ value: 'daily net (pos − neg)', angle: 90, position: 'insideRight', fill: '#64748b', fontSize: 10 }} />
+          label={{ value: tr("daily net (pos − neg)"), angle: 90, position: 'insideRight', fill: '#64748b', fontSize: 10 }} />
         {/* asse sx: saldo cumulato (linea) */}
         <YAxis yAxisId="cum" orientation="left" width={44} tick={{ fill: '#38bdf8', fontSize: 11 }} tickLine={false}
-          label={{ value: 'cumulative balance', angle: -90, position: 'insideLeft', fill: '#38bdf8', fontSize: 10 }} />
+          label={{ value: tr("cumulative balance"), angle: -90, position: 'insideLeft', fill: '#38bdf8', fontSize: 10 }} />
         <ReferenceLine yAxisId="delta" y={0} stroke="#475569" />
         <Tooltip contentStyle={TOOLTIP} cursor={{ fill: '#ffffff08' }}
           content={({ payload, label }) => {
@@ -338,7 +338,7 @@ export function SankeyFlow({ nodes, links, sourceColors }: {
   const nodeTip = (nd: FlowNode): { title: string; lines: string[] } => {
     if (nd.kind === 'source') {
       const outs = srcOut.get(nd.key); const tot = (outs ?? []).reduce((s, x) => s + x.v, 0);
-      return { title: `${nd.label} · source`, lines: [trf("{0} mentions across {1} topics", tot, (outs ?? []).length), trf("Top topics: {0}", topList(outs))] };
+      return { title: trf("{0} · source", nd.label), lines: [trf("{0} mentions across {1} topics", tot, (outs ?? []).length), trf("Top topics: {0}", topList(outs))] };
     }
     if (nd.kind === 'topic') {
       const inflow = topicIn.get(nd.key) ?? 0;
@@ -347,18 +347,18 @@ export function SankeyFlow({ nodes, links, sourceColors }: {
       const split = ['positive', 'neutral', 'negative'].map((s) => {
         const v = sents.find((x) => x.k === `x:${s}`)?.v ?? 0; return `${s} ${Math.round((v / tot) * 100)}%`;
       }).join(' · ');
-      return { title: `${nd.label} · topic`, lines: [`${inflow} mentions`, trf("From: {0}", topList(inSrc.get(nd.key))), trf("Sentiment: {0}", split)] };
+      return { title: trf("{0} · topic", nd.label), lines: [trf("{0} mentions", inflow), trf("From: {0}", topList(inSrc.get(nd.key))), trf("Sentiment: {0}", split)] };
     }
     const tops = sentIn.get(nd.key); const tot = (tops ?? []).reduce((s, x) => s + x.v, 0);
-    return { title: `${nd.label} · sentiment`, lines: [`${tot} mentions`, trf("Driven by: {0}", topList(tops))] };
+    return { title: trf("{0} · sentiment", nd.label), lines: [trf("{0} mentions", tot), trf("Driven by: {0}", topList(tops))] };
   };
   const linkTip = (l: FlowLink): { title: string; lines: string[] } => {
     if (l.target.startsWith('t:')) {
       const share = Math.round((l.value / (topicIn.get(l.target) ?? l.value)) * 100);
-      return { title: `${labelOf(l.source)} → ${labelOf(l.target)}`, lines: [`${l.value} mentions`, trf("{0}% of “{1}” comes from here", share, labelOf(l.target))] };
+      return { title: `${labelOf(l.source)} → ${labelOf(l.target)}`, lines: [trf("{0} mentions", l.value), trf("{0}% of “{1}” comes from here", share, labelOf(l.target))] };
     }
     const share = Math.round((l.value / (topicOut.get(l.source) ?? l.value)) * 100);
-    return { title: `${labelOf(l.source)} → ${labelOf(l.target)}`, lines: [`${l.value} mentions`, trf("{0}% of “{1}” is {2}", share, labelOf(l.source), labelOf(l.target))] };
+    return { title: `${labelOf(l.source)} → ${labelOf(l.target)}`, lines: [trf("{0} mentions", l.value), trf("{0}% of “{1}” is {2}", share, labelOf(l.source), labelOf(l.target))] };
   };
 
   const srcOff = new Map<string, number>();
@@ -502,7 +502,7 @@ export function ShareOfVoiceStream({ entities, days }: { entities: string[]; day
   return (
     <div>
       <div className="mb-2 flex items-center gap-1.5">
-        {([['volume', 'Volume'], ['share', 'Share (100%)']] as const).map(([k, label]) => (
+        {([['volume', 'Volume'], ['share', tr("Share (100%)")]] as const).map(([k, label]) => (
           <button key={k} onClick={() => setMode(k)}
             className={`rounded-full border px-3 py-1 text-xs transition ${
               mode === k ? 'border-sky-500 bg-sky-500/15 text-sky-200' : 'border-[var(--border)] text-slate-500 hover:text-slate-300'
@@ -689,9 +689,9 @@ const QUAD_COLOR: Record<string, string> = {
 };
 
 const QUAD_LABEL: Record<string, string> = {
-  'Rising stars': 'big and still growing',
-  'Emerging': 'small but surging',
-  'Steady': 'big but flat',
+  'Rising stars': tr("big and still growing"),
+  'Emerging': tr("small but surging"),
+  'Steady': tr("big but flat"),
   'Declining': 'fading',
 };
 
@@ -703,11 +703,11 @@ export function MomentumQuadrant({ points }: { points: QuadrantPoint[] }) {
       <ScatterChart margin={{ top: 20, right: 30, bottom: 30, left: 10 }}>
         <XAxis type="number" dataKey="volume" name="Volume" domain={[0, 'dataMax']}
           tick={{ fill: '#7c8cab', fontSize: 11 }} tickLine={false}
-          label={{ value: '← smaller    Volume (mentions, 14d)    bigger →', position: 'bottom', fill: '#64748b', fontSize: 11 }} />
+          label={{ value: tr("← smaller    Volume (mentions, 14d)    bigger →"), position: 'bottom', fill: '#64748b', fontSize: 11 }} />
         <YAxis type="number" dataKey="acceleration" name="Acceleration" unit="%"
           domain={['dataMin', 'dataMax']}
           tick={{ fill: '#7c8cab', fontSize: 11 }} tickLine={false}
-          label={{ value: '← declining    Acceleration    accelerating →', angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 11 }} />
+          label={{ value: tr("← declining    Acceleration    accelerating →"), angle: -90, position: 'insideLeft', fill: '#64748b', fontSize: 11 }} />
         <ZAxis type="number" dataKey="volume" range={[120, 2000]} name="Volume" />
         <ReferenceLine x={medianVol} stroke="#334155" strokeDasharray="4 4" />
         <ReferenceLine y={0} stroke="#334155" strokeDasharray="4 4" />
@@ -844,7 +844,7 @@ export function Sparkline({ values }: { values: number[] }) {
 // ── 2b. Emotion Radar ─────────────────────────────────────────────────────
 type EmotionSlice = { emotion: string; value: number; share: number };
 const EMOTION_LABEL: Record<string, string> = {
-  joy: 'Joy', trust: 'Trust', fear: 'Fear', anger: 'Anger', sadness: 'Sadness', surprise: 'Surprise',
+  joy: tr("Joy"), trust: tr("Trust"), fear: tr("Fear"), anger: tr("Anger"), sadness: tr("Sadness"), surprise: tr("Surprise"),
 };
 
 export function EmotionRadar({ data }: { data: EmotionSlice[] }) {
@@ -885,7 +885,7 @@ export function GeoBubbleMap({ points }: { points: GeoPoint[] }) {
   // legenda per-lingua, non spalmato sui confini.
   const maxShare = Math.max(1, ...points.map((p) => p.share));
   const fmtShare = (s: number) => s < 0.1 ? '<0.1%' : `${s}%`;
-  const sentLabel = (s: number | null) => s === null ? 'n/a' : s > 0.15 ? `positive (${s})` : s < -0.15 ? `negative (${s})` : `neutral (${s})`;
+  const sentLabel = (s: number | null) => s === null ? 'n/a' : s > 0.15 ? trf("positive ({0})", s) : s < -0.15 ? trf("negative ({0})", s) : trf("neutral ({0})", s);
 
   // Ogni paese → la lingua con più volume che lo "rappresenta" (dove è parlata).
   const claim = new Map<string, GeoPoint>();

@@ -1,5 +1,5 @@
 'use client';
-import { tr } from '@/lib/tr';
+import { tr, uiLang } from '@/lib/tr';
 
 import { useMemo, useState } from 'react';
 import {
@@ -33,7 +33,7 @@ type Card = {
   worst: { title: string; engagement: number; date: string } | null;
 };
 
-const num = (n: number) => n.toLocaleString('it-IT');
+const num = (n: number) => n.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT');
 const pct = (n: number) => `${n >= 0 ? '+' : ''}${n}%`;
 
 /** La classifica del team: una riga per persona, tre numeri confrontabili. */
@@ -108,7 +108,7 @@ const fmt = (n: number) => {
   if (a > 0 && a < 1) return n.toFixed(2);
   return String(Math.round(n));
 };
-const monthTick = (d: string) => new Date(d).toLocaleDateString('it-IT', { month: 'short', year: '2-digit' });
+const monthTick = (d: string) => new Date(d).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { month: 'short', year: '2-digit' });
 
 /**
  * Il confronto: una linea per persona sullo stesso grafico.
@@ -179,8 +179,8 @@ export function PeopleTrend({ series, focus, onFocus }: {
           <XAxis dataKey="date" tickFormatter={monthTick} stroke={AXIS} fontSize={11} tickLine={false} />
           <YAxis tickFormatter={fmt} stroke={AXIS} fontSize={11} tickLine={false} axisLine={false} width={52} />
           <Tooltip contentStyle={TOOLTIP}
-            labelFormatter={(d) => new Date(String(d)).toLocaleDateString('it-IT')}
-            formatter={(v) => [indexed ? `${Number(v)} (base 100)` : Number(v).toLocaleString('it-IT'), '']} />
+            labelFormatter={(d) => new Date(String(d)).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}
+            formatter={(v) => [indexed ? `${Number(v)} (base 100)` : Number(v).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'), '']} />
           {shown.length > 1 && <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />}
           {shown.map((s) => (
             <Line key={s.name} type="monotone" dataKey={s.name} connectNulls
@@ -212,7 +212,7 @@ export function PersonRhythm({ s }: { s: PersonSeries }) {
           <XAxis dataKey="date" tickFormatter={monthTick} stroke={AXIS} fontSize={11} tickLine={false} />
           <YAxis tickFormatter={fmt} stroke={AXIS} fontSize={11} tickLine={false} axisLine={false} width={40} />
           <Tooltip contentStyle={TOOLTIP} cursor={{ fill: 'rgba(255,255,255,0.03)' }}
-            labelFormatter={(d) => new Date(String(d)).toLocaleDateString('it-IT')}
+            labelFormatter={(d) => new Date(String(d)).toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}
             formatter={(v) => [`${Number(v)} contenuti`, '']} />
           <Bar dataKey="value" fill={entityColor(2)} radius={[4, 4, 0, 0]} barSize={14} />
         </BarChart>

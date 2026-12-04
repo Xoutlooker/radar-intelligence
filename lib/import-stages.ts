@@ -20,6 +20,7 @@
 // l'archivista, e chiederglielo prima che le colonne siano lette non avrebbe
 // senso. E soprattutto: si vede sempre a chi tocca adesso.
 // ---------------------------------------------------------------------------
+import { tr, trf, uiLang } from '@/lib/tr';
 
 export type StageId = 'archivio' | 'colonne' | 'scienza' | 'qualita' | 'analisi';
 
@@ -53,7 +54,7 @@ export type StageInput = {
   working: boolean;
 };
 
-const N = (n: number) => n.toLocaleString('it-IT');
+const N = (n: number) => n.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT');
 
 /**
  * A che punto è il lavoro.
@@ -71,35 +72,35 @@ export function stages(input: StageInput): Stage[] {
     {
       id: 'archivio',
       role: 'Archivista',
-      does: 'Apre i file e cataloga i fogli',
+      does: tr("Apre i file e cataloga i fogli"),
       state: 'todo',
-      outcome: files ? `${files} fogli in archivio, righe grezze conservate` : undefined,
+      outcome: files ? trf("{0} fogli in archivio, righe grezze conservate", files) : undefined,
     },
     {
       id: 'colonne',
       role: 'Jr Data Analyst',
-      does: 'Guarda le colonne di ogni foglio e propone che cosa sono',
+      does: tr("Guarda le colonne di ogni foglio e propone che cosa sono"),
       state: 'todo',
-      outcome: files && !incomplete ? 'Tutti i fogli hanno le colonne assegnate' : undefined,
+      outcome: files && !incomplete ? tr("Tutti i fogli hanno le colonne assegnate") : undefined,
     },
     {
       id: 'scienza',
       role: 'Data Scientist',
-      does: 'Legge tutti i fogli insieme, trova le trappole e chiede solo dove serve',
+      does: tr("Legge tutti i fogli insieme, trova le trappole e chiede solo dove serve"),
       state: 'todo',
-      outcome: readByScientist ? 'File letti nel loro insieme' : undefined,
+      outcome: readByScientist ? tr("File letti nel loro insieme") : undefined,
     },
     {
       id: 'qualita',
       role: 'Controllo qualità',
-      does: 'Importa e verifica che in archivio ci sia quello che c’è nel file',
+      does: tr("Importa e verifica che in archivio ci sia quello che c’è nel file"),
       state: 'todo',
-      outcome: imported ? `${N(inArchive)} righe importate e verificabili riga per riga` : undefined,
+      outcome: imported ? trf("{0} righe importate e verificabili riga per riga", N(inArchive)) : undefined,
     },
     {
       id: 'analisi',
       role: 'Analista',
-      does: 'Prende in mano il progetto: grafici, insight, report',
+      does: tr("Prende in mano il progetto: grafici, insight, report"),
       state: 'todo',
       outcome: undefined,
     },

@@ -212,6 +212,25 @@ az egyedi riport és az időszakos riport.
 A tárolt AI-szövegek (napi összefoglaló, Álláspont, kommentárok) azon a nyelven maradnak, amelyen készültek.
 A korábban elmentett riasztások szövege is változatlan; az újak már magyarul készülnek.
 
+## 6. fázis: a maradék olasz és angol szövegek
+
+A 4. és az 5. fázis után néhány helyen még olasz (ritkábban angol) szöveg maradt. Ezek most magyarul jelennek meg:
+
+| Terület | Változás |
+|---|---|
+| Hibaüzenetek | Az API-végpontok és a szerveroldali műveletek üzenetei (pl. „Progetto non trovato”, „not authorized”, „Invalid name or email.”) magyarul jelennek meg: felhasználó felvétele, jelszócsere, beállítások, importálás, Studio Graph, riportok, AI-hibák (hiányzó kulcs, költségkorlát, időtúllépés). |
+| Fájlimportálás | A munkafolyamat lépései, az állapotok, a figyelmeztetések, az oszlopok felismerésének indoklása és a normalizált export (Excel/CSV) oszlopfejlécei és munkalapnevei. |
+| Grafikonok | A Studio Graph diagramtípus-leírásai, a hőtérkép napjai, az érzelmek, a tengelyfeliratok és az eszköztippek. |
+| Dátumok és számok | Ahol a kód rögzítetten olasz formátumot használt (`it-IT`, pl. „gen 26”), most magyar formátum van. |
+| Napló (PowerShell) | A `docker compose logs` kimenetében a gyűjtés, a feldolgozás és az ütemező (scheduler) üzenetei magyarul jelennek meg. Az ütemező a `RADAR_UI_LANG` beállítást a `docker-compose.yml`-ből kapja. |
+| Telegram | A riasztási és a napi összefoglaló-értesítés szövege. |
+
+Változatlan maradt (szándékosan):
+
+- Az AI-nak szóló utasítások (promptok) és az AI-nak átadott adatsorok; az AI a tartalomnyelv beállítása szerint válaszol.
+- A demóadatok és a szövegfelismeréshez használt olasz kulcsszólisták.
+- A már elmentett tartalmak (riportkommentárok, lekérdezés-jegyzetek) azon a nyelven maradnak, amelyen készültek.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.

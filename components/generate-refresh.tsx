@@ -1,4 +1,5 @@
 'use client';
+import { tr, trf } from '@/lib/tr';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -24,14 +25,14 @@ export function GenerateRefresh({ endpoint, label, busyLabel }: {
         throw new Error(
           d?.error
           ?? (res.status === 504 || res.status === 408
-            ? 'it took too long and timed out — try again in a moment'
-            : `the server returned ${res.status}${res.statusText ? ` ${res.statusText}` : ''}`),
+            ? tr("it took too long and timed out — try again in a moment")
+            : trf("the server returned {0}{1}", res.status, res.statusText ? ` ${res.statusText}` : '')),
         );
       }
       router.refresh();
     } catch (e) {
       const m = (e as Error).message;
-      setError(/fetch|network/i.test(m) ? 'network error — check your connection and retry' : m);
+      setError(/fetch|network/i.test(m) ? tr("network error — check your connection and retry") : m);
     } finally {
       setBusy(false);
     }

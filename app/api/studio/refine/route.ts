@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { callClaude, claudeAvailable, MODELS } from '@/lib/claude';
@@ -13,11 +14,11 @@ const FORMAT_LABEL: Record<string, string> = {
 
 export async function POST(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
-  if (!await claudeAvailable()) return NextResponse.json({ error: 'Claude API key not configured' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
+  if (!await claudeAvailable()) return NextResponse.json({ error: tr("Claude API key not configured") }, { status: 400 });
 
   const { text, instruction, format } = await req.json() as { text: string; instruction: string; format: string };
-  if (!text?.trim() || !instruction?.trim()) return NextResponse.json({ error: 'missing data' }, { status: 400 });
+  if (!text?.trim() || !instruction?.trim()) return NextResponse.json({ error: tr("missing data") }, { status: 400 });
 
   const revised = await callClaude(
     MODELS.haiku, 'studio_refine',
@@ -26,6 +27,6 @@ ${project.brandVoice ? `Brand tone of voice: ${project.brandVoice}\n` : ''}Respo
     `Current text:\n${text}\n\nInstruction: ${instruction}`,
     900, true,
   );
-  if (!revised) return NextResponse.json({ error: 'spend cap reached or API error' }, { status: 429 });
+  if (!revised) return NextResponse.json({ error: tr("spend cap reached or API error") }, { status: 429 });
   return NextResponse.json({ text: revised.trim() });
 }

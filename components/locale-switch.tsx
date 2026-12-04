@@ -48,7 +48,7 @@ export function LocaleSwitch({ current, compact = false, publicPage = false }: {
             disabled={pending}
             aria-label={l.label}
             title={active
-              ? `${l.label} — active`
+              ? trf("{0} — active", l.label)
               : trf("Switch to {0}: interface and newly generated AI content (briefs, narratives, Point of View). Collected data is never translated.", l.label)}
             className={`rounded px-1 text-base leading-none transition ${
               active ? 'opacity-100' : 'opacity-40 grayscale hover:opacity-80 hover:grayscale-0'

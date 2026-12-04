@@ -24,7 +24,7 @@ export function WikiPageSearch() {
     try {
       const res = await fetch(`/api/wikipedia/lookup-page?q=${encodeURIComponent(q)}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'search failed');
+      if (!res.ok) throw new Error(data.error || tr("search failed"));
       setResults(data.pages ?? []);
     } catch (e) {
       setError((e as Error).message);

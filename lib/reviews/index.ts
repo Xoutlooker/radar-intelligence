@@ -1,3 +1,4 @@
+import { trf } from '@/lib/tr';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { reviewSources, reviews } from '@/lib/db/schema';
@@ -27,7 +28,7 @@ export async function ingestReviews(projectId: number): Promise<{ tried: number;
       else if (src.type === 'googleplaces') raw = await fetchGooglePlacesReviews(src.identifier);
       else if (src.type === 'yelp') raw = await fetchYelpReviews(src.identifier);
     } catch (e) {
-      console.error(`[reviews] fetch fallita per la fonte #${src.id} (${src.type} · ${src.identifier}):`, e);
+      console.error(trf("[reviews] fetch fallita per la fonte #{0} ({1} · {2}):", src.id, src.type, src.identifier), e);
     }
     if (raw.length) {
       fetched += raw.length;

@@ -1,5 +1,5 @@
 'use client';
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -47,14 +47,14 @@ type Result = {
 type Saved = { id: number; title: string; spec: Spec };
 
 const CHARTS: { id: Spec['chart']; label: string; icon: typeof LineIcon; when: string }[] = [
-  { id: 'line', label: tr("Linea"), icon: LineIcon, when: 'un andamento nel tempo' },
-  { id: 'area', label: tr("Area"), icon: AreaIcon, when: 'un andamento di cui conta anche il volume' },
-  { id: 'bar', label: tr("Barre"), icon: BarChart3, when: 'confronto fra categorie o periodi' },
-  { id: 'hbar', label: tr("Barre orizzontali"), icon: BarChart3, when: 'una classifica con nomi lunghi' },
-  { id: 'scatter', label: tr("Dispersione"), icon: ScatterIcon, when: 'la relazione fra due misure' },
-  { id: 'bubble', label: tr("Bolle"), icon: ScatterIcon, when: 'due misure più una terza nella dimensione' },
-  { id: 'pie', label: tr("Torta"), icon: PieIcon, when: 'quanto pesa ciascuna voce, se sono poche' },
-  { id: 'map', label: tr("Mappa"), icon: Globe, when: 'dove: il colore dice una misura, l’asse Z la scomposizione paese per paese' },
+  { id: 'line', label: tr("Linea"), icon: LineIcon, when: tr("un andamento nel tempo") },
+  { id: 'area', label: tr("Area"), icon: AreaIcon, when: tr("un andamento di cui conta anche il volume") },
+  { id: 'bar', label: tr("Barre"), icon: BarChart3, when: tr("confronto fra categorie o periodi") },
+  { id: 'hbar', label: tr("Barre orizzontali"), icon: BarChart3, when: tr("una classifica con nomi lunghi") },
+  { id: 'scatter', label: tr("Dispersione"), icon: ScatterIcon, when: tr("la relazione fra due misure") },
+  { id: 'bubble', label: tr("Bolle"), icon: ScatterIcon, when: tr("due misure più una terza nella dimensione") },
+  { id: 'pie', label: tr("Torta"), icon: PieIcon, when: tr("quanto pesa ciascuna voce, se sono poche") },
+  { id: 'map', label: tr("Mappa"), icon: Globe, when: tr("dove: il colore dice una misura, l’asse Z la scomposizione paese per paese") },
 ];
 
 const AGGS: { id: string; label: string; hint: string }[] = [
@@ -108,9 +108,9 @@ function NoCountries({ unplaced, onRecovered }: {
     try {
       const res = await fetch('/api/studio/countries', { method: 'POST' });
       const d = await res.json();
-      if (!res.ok) { setMsg(d.error ?? 'Non riuscito'); return; }
+      if (!res.ok) { setMsg(d.error ?? tr("Non riuscito")); return; }
       if (d.recovered > 0) { onRecovered(); return; }
-      setMsg('Nessun paese da ricavare: in queste mention non c’è un indirizzo o un dominio che lo dica.');
+      setMsg(tr("Nessun paese da ricavare: in queste mention non c’è un indirizzo o un dominio che lo dica."));
     } catch (e) { setMsg((e as Error).message); }
     finally { setBusy(false); }
   };
@@ -119,7 +119,7 @@ function NoCountries({ unplaced, onRecovered }: {
     <div className="px-6 py-10 text-center">
       <Globe className="mx-auto mb-3 size-7 text-slate-700" />
       <p className="mb-1 text-sm text-slate-300">
-        {tr("Di queste")} {unplaced.n.toLocaleString('it-IT')} {tr("mention non si sa il paese.")}
+        {tr("Di queste")} {unplaced.n.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')} {tr("mention non si sa il paese.")}
       </p>
       <p className="mx-auto mb-3 max-w-md text-xs leading-relaxed text-slate-500">
         {tr("Il paese si conosce quando la fonte lo dichiara (le notizie di GDELT) o quando l’indirizzo ha un dominio nazionale (")}<span className="text-slate-400">.it</span>,{' '}
@@ -140,7 +140,7 @@ function NoCountries({ unplaced, onRecovered }: {
       <div className="mx-auto flex max-w-md flex-wrap justify-center gap-1.5">
         {unplaced.sources.map((s) => (
           <span key={s.source} className="rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] text-slate-500">
-            {s.source} <span className="text-slate-600">{s.n.toLocaleString('it-IT')}</span>
+            {s.source} <span className="text-slate-600">{s.n.toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')}</span>
           </span>
         ))}
       </div>
@@ -194,7 +194,7 @@ export function StudioGraph({ initial, preset }: {
     const res = await fetch(`/api/studio?source=${spec.source}`);
     const d = await res.json();
     if (res.ok) { setFields(d.fields ?? []); setSaved(d.saved ?? []); }
-    else setError(d.error ?? 'Errore');
+    else setError(d.error ?? tr("Errore"));
   }, [spec.source]);
 
   useEffect(() => { loadFields(); }, [loadFields]);
@@ -212,7 +212,7 @@ export function StudioGraph({ initial, preset }: {
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
         if (!alive) return;
-        if (!ok) { setResult(null); setComment(null); setError(d.error ?? 'Errore'); return; }
+        if (!ok) { setResult(null); setComment(null); setError(d.error ?? tr("Errore")); return; }
         setResult(d);
         // Il commento salvato vale solo se descrive QUESTI numeri: l'impronta
         // la calcola il server, che è l'unico a poterla confrontare.
@@ -241,14 +241,14 @@ export function StudioGraph({ initial, preset }: {
     });
     const d = await res.json();
     if (res.ok) { setSavedId(d.id); loadFields(); }
-    else setError(d.error ?? 'Salvataggio fallito');
+    else setError(d.error ?? tr("Salvataggio fallito"));
   };
 
   const set = <K extends keyof Spec>(k: K, v: Spec[K]) => setSpec((s) => ({ ...s, [k]: v }));
 
   /** Chiede il commento all'AI. Vive attaccato al grafico salvato. */
   const askComment = async () => {
-    if (!savedId) { setError('Salva prima il grafico: il commento resta attaccato a lui.'); return; }
+    if (!savedId) { setError(tr("Salva prima il grafico: il commento resta attaccato a lui.")); return; }
     setCommenting(true); setError('');
     try {
       const res = await fetch('/api/studio/comment', {
@@ -256,7 +256,7 @@ export function StudioGraph({ initial, preset }: {
         body: JSON.stringify({ id: savedId, spec, title }),
       });
       const d = await res.json();
-      if (!res.ok) { setError(d.error ?? 'Commento non riuscito'); return; }
+      if (!res.ok) { setError(d.error ?? tr("Commento non riuscito")); return; }
       setComment(d.comment);
     } catch (e) { setError((e as Error).message); }
     finally { setCommenting(false); }
@@ -310,7 +310,7 @@ export function StudioGraph({ initial, preset }: {
         </div>
 
         <div className="mt-3">
-          <Axis label={tr("Asse Z")} sub={spec.chart === 'bubble' ? 'la dimensione della bolla' : 'come lo divido in serie'}
+          <Axis label={tr("Asse Z")} sub={spec.chart === 'bubble' ? tr("la dimensione della bolla") : tr("come lo divido in serie")}
             value={spec.z ?? ''} onChange={(v) => set('z', v || undefined)}
             options={spec.chart === 'bubble' ? measures : dims} allowEmpty
             field={fieldOf(spec.z)} />
@@ -353,7 +353,7 @@ export function StudioGraph({ initial, preset }: {
           {tr("periodo")}<select value={spec.days} onChange={(e) => set('days', Number(e.target.value))}
             className="rounded border border-[var(--border)] bg-[var(--panel-2)] px-1.5 py-0.5 text-slate-300">
             {[7, 30, 90, 180, 365, 1095].map((d) => (
-              <option key={d} value={d}>{d >= 365 ? `${Math.round(d / 365)} anni` : `${d} giorni`}</option>
+              <option key={d} value={d}>{d >= 365 ? trf("{0} anni", Math.round(d / 365)) : trf("{0} giorni", d)}</option>
             ))}
           </select>
           max
@@ -369,7 +369,7 @@ export function StudioGraph({ initial, preset }: {
         <div className="panel px-5 py-4">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <input value={title} onChange={(e) => setTitle(e.target.value)}
-              placeholder={result ? `${result.yLabel} per ${result.xLabel}` : tr("Titolo del grafico")}
+              placeholder={result ? trf("{0} per {1}", result.yLabel, result.xLabel) : tr("Titolo del grafico")}
               className="min-w-[12rem] flex-1 rounded-lg border border-[var(--border)] bg-white/[0.03] px-3 py-1.5 text-sm text-slate-100" />
             {busy && <Loader2 className="size-4 animate-spin text-sky-400" />}
             <button onClick={save} disabled={!result}
@@ -403,7 +403,7 @@ export function StudioGraph({ initial, preset }: {
                   <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-violet-300">
                     <Sparkles className="size-3" /> {tr("Commento · AI")}
                     <span className="font-normal normal-case tracking-normal text-slate-600">
-                      {tr("scritto il")} {new Date(comment.at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}
+                      {tr("scritto il")} {new Date(comment.at).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { dateStyle: 'short', timeStyle: 'short' })}
                     </span>
                     <button onClick={dropComment} title={tr("Togli il commento")}
                       className="ml-auto text-slate-600 hover:text-red-300"><X className="size-3.5" /></button>
@@ -423,7 +423,7 @@ export function StudioGraph({ initial, preset }: {
                   </button>
                   <span className="text-[11px] text-slate-600">
                     {comment?.stale
-                      ? trf("I dati sono cambiati dal {0}: il commento è stato tolto.", new Date(comment.at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }))
+                      ? trf("I dati sono cambiati dal {0}: il commento è stato tolto.", new Date(comment.at).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT', { dateStyle: 'short', timeStyle: 'short' }))
                       : savedId
                         ? tr("L’AI legge solo le cifre di questo grafico, mai le righe.")
                         : tr("Salva il grafico e potrai farlo commentare.")}
@@ -525,7 +525,7 @@ function Chart({ spec, result }: { spec: Spec; result: Result }) {
       <XAxis dataKey="x" stroke={AXIS} fontSize={11} tickLine={false}
         interval="preserveStartEnd" minTickGap={20} />
       <YAxis tickFormatter={fmt} stroke={AXIS} fontSize={11} tickLine={false} axisLine={false} width={52} />
-      <Tooltip contentStyle={TOOLTIP} formatter={(v) => [Number(v).toLocaleString('it-IT'), '']} />
+      <Tooltip contentStyle={TOOLTIP} formatter={(v) => [Number(v).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'), '']} />
       {names.length > 1 && <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />}
     </>
   );
@@ -548,7 +548,7 @@ function Chart({ spec, result }: { spec: Spec; result: Result }) {
     return (
       <ResponsiveContainer width="100%" height={H}>
         <PieChart>
-          <Tooltip contentStyle={TOOLTIP} formatter={(v) => [Number(v).toLocaleString('it-IT'), '']} />
+          <Tooltip contentStyle={TOOLTIP} formatter={(v) => [Number(v).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'), '']} />
           <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
           <Pie data={rows} dataKey="y" nameKey="x" innerRadius="45%" outerRadius="75%" paddingAngle={2}>
             {rows.map((r, i) => (
@@ -585,7 +585,7 @@ function Chart({ spec, result }: { spec: Spec; result: Result }) {
           <YAxis type="category" dataKey="x" width={150} stroke={AXIS} fontSize={11}
             tickLine={false} axisLine={false} interval={0} />
           <Tooltip contentStyle={TOOLTIP} cursor={{ fill: 'rgba(255,255,255,0.03)' }}
-            formatter={(v) => [Number(v).toLocaleString('it-IT'), '']} />
+            formatter={(v) => [Number(v).toLocaleString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT'), '']} />
           {names.length > 1 && <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />}
           {names.map((n) => (
             <Bar key={n} dataKey={n} stackId={names.length > 1 ? 'a' : undefined}

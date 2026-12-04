@@ -85,7 +85,7 @@ export default async function ReviewsPage() {
                     {s.type === 'yelp' && !stats.yelpEnabled && (
                       <span className="text-amber-400">{tr("needs API key ↓")}</span>
                     )}
-                    <span className="hidden sm:inline">{s.lastFetchedAt ? `checked ${fmtDate(s.lastFetchedAt)}` : tr("not checked yet")}</span>
+                    <span className="hidden sm:inline">{s.lastFetchedAt ? trf("checked {0}", fmtDate(s.lastFetchedAt)) : tr("not checked yet")}</span>
                   </span>
                   <form action={removeReviewSourceAction}>
                     <input type="hidden" name="id" value={s.id} />

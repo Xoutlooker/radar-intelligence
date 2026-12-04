@@ -1,3 +1,4 @@
+import { trf } from '@/lib/tr';
 import { asc, eq } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { importRows } from '@/lib/db/schema';
@@ -224,8 +225,8 @@ export async function sheetStats(fileId: number, sample = 2000): Promise<SheetSt
     if (numCols.length >= 2 && big.length >= Math.ceil(numCols.length * 0.6)) {
       totalRow = {
         rowIndex: rows.length - 1,
-        evidence: `l'ultima riga ha ${big.length} valori molto più grandi della mediana`
-          + (textEmpty.length ? ` e ${textEmpty.length} colonne di testo vuote` : ''),
+        evidence: trf("l'ultima riga ha {0} valori molto più grandi della mediana", big.length)
+          + (textEmpty.length ? trf(" e {0} colonne di testo vuote", textEmpty.length) : ''),
       };
     }
   }

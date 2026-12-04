@@ -388,7 +388,7 @@ export function AuthorPyramidChart({ tiers }: {
 // ---------------------------------------------------------------------------
 // Quando si parla: griglia giorno × ora, celle che si accendono a cascata
 // ---------------------------------------------------------------------------
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS = [tr("Sun"), tr("Mon"), tr("Tue"), tr("Wed"), tr("Thu"), tr("Fri"), tr("Sat")];
 
 export function HeatGrid({ grid }: { grid: number[][] }) {
   const max = Math.max(1, ...grid.flat());

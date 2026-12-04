@@ -122,7 +122,7 @@ function KitCard({ format, label, Icon, pre, text, onUpdate }: {
 }) {
   const [instruction, setInstruction] = useState('');
   const [refining, setRefining] = useState(false);
-  const QUICK = ['more ironic', 'shorter', 'more formal', 'add a data point'];
+  const QUICK = [tr("more ironic"), 'shorter', tr("more formal"), tr("add a data point")];
 
   async function refine(inst: string) {
     if (!inst.trim() || refining) return;

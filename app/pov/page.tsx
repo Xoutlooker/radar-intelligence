@@ -110,7 +110,7 @@ export default async function PovPage() {
           <p className="text-[11px] uppercase tracking-wide text-slate-500">{tr("Research")}</p>
           <p className="mt-1 text-2xl font-bold">{research ? fmtNum(research.total) : '—'}</p>
           <p className="text-xs text-slate-500">
-            {research ? `papers${research.growthPct !== null ? ` · ${growth(research.growthPct)} in 3y` : ''}` : tr("no data")}
+            {research ? trf("papers{0}", research.growthPct !== null ? trf(" · {0} in 3y", growth(research.growthPct)) : '') : tr("no data")}
           </p>
         </div>
       </div>
@@ -154,7 +154,7 @@ export default async function PovPage() {
                           if (!w) return null;
                           return (
                             <a key={ri} href={w.url} target="_blank" rel="noopener noreferrer"
-                              title={`${w.title}\n${w.institution ?? 'unknown institution'} · ${w.year} · ${w.citations} citations`}
+                              title={trf("{0}\n{1} · {2} · {3} citations", w.title, w.institution ?? tr("unknown institution"), w.year, w.citations)}
                               className="rounded bg-violet-500/15 px-1 text-[10px] font-semibold text-violet-300 transition hover:bg-violet-500/30">
                               {w.year}
                             </a>
@@ -391,7 +391,7 @@ export default async function PovPage() {
                       <li key={w.url}>
                         <a href={w.url} target="_blank" rel="noopener noreferrer"
                           className="text-slate-300 transition hover:text-violet-300"
-                          title={`${w.institution ?? 'unknown institution'} · ${w.citations} citations${w.openAccess ? ' · open access' : ''}`}>
+                          title={trf("{0} · {1} citations{2}", w.institution ?? tr("unknown institution"), w.citations, w.openAccess ? tr(" · open access") : '')}>
                           {w.title}
                         </a>
                         <span className="ml-1 text-slate-600">{w.year} · {fmtNum(w.citations)} {tr("cit.")}</span>
@@ -411,7 +411,7 @@ export default async function PovPage() {
                   <li key={w.url}>
                     <a href={w.url} target="_blank" rel="noopener noreferrer"
                       className="text-slate-300 transition hover:text-violet-300"
-                      title={`${w.institution ?? 'unknown institution'} · ${w.citations} citations${w.openAccess ? ' · open access' : ''}`}>
+                      title={trf("{0} · {1} citations{2}", w.institution ?? tr("unknown institution"), w.citations, w.openAccess ? tr(" · open access") : '')}>
                       {w.title}
                     </a>
                     <span className="ml-1 text-slate-600">{w.year} · {fmtNum(w.citations)} {tr("cit.")}</span>

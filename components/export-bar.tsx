@@ -75,7 +75,7 @@ export function ExportBar() {
       const qs = new URLSearchParams({ sections: ids.join(','), days: String(days) });
       if (studioIds.length) qs.set('studio', studioIds.join(','));
       const res = await fetch(`/api/export/${format}?${qs}`);
-      if (!res.ok) throw new Error('export failed');
+      if (!res.ok) throw new Error(tr("export failed"));
       const blob = await res.blob();
       const name = res.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? `radar.${format}`;
       const url = URL.createObjectURL(blob);
@@ -86,7 +86,7 @@ export function ExportBar() {
       setToast(trf("{0} export downloaded.", format.toUpperCase()));
       setTimeout(() => setToast(null), 5000);
     } catch {
-      setToast('Export failed, please retry.');
+      setToast(tr("Export failed, please retry."));
       setTimeout(() => setToast(null), 5000);
     } finally {
       setBusy(false);

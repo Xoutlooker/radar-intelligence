@@ -26,7 +26,7 @@ const SENTIMENT_COLORS: Record<string, string> = {
 
 export async function GET(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
   const url = new URL(req.url);
   const { sections, days: rangeDays } = parseExportOptions(url);
   const has = (s: string) => sections.has(s as never);
@@ -541,7 +541,7 @@ export async function GET(req: Request) {
         s.addText(stat.value, { x: x + 0.25, y: 4.95, w: 3.45, h: 0.75, fontSize: 30, bold: true, color: kc });
         s.addText(stat.label, { x: x + 0.25, y: 5.7, w: 3.45, h: 0.55, fontSize: 11, color: MUTED });
       });
-      s.addText(`${b.confidence} confidence`, { x: 0.5, y: 6.5, w: 6, h: 0.3, fontSize: 10, color: MUTED });
+      s.addText(trf("{0} confidence", b.confidence), { x: 0.5, y: 6.5, w: 6, h: 0.3, fontSize: 10, color: MUTED });
     }
 
     // Contro-segnali + implicazioni

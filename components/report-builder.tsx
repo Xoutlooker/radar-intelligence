@@ -1,5 +1,5 @@
 'use client';
-import { tr, trf } from '@/lib/tr';
+import { tr, trf, uiLang } from '@/lib/tr';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -64,7 +64,7 @@ export function ReportBuilder() {
   const load = useCallback(async () => {
     const res = await fetch('/api/report/custom');
     const d = await res.json();
-    if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? 'Errore di caricamento' }); return; }
+    if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? tr("Errore di caricamento") }); return; }
     setReports(d.reports ?? []);
     setCurrent((c) => (c ? (d.reports ?? []).find((r: Report) => r.id === c.id) ?? c : (d.reports ?? [])[0] ?? null));
   }, []);
@@ -145,11 +145,11 @@ export function ReportBuilder() {
     setBusy('new');
     const res = await fetch('/api/report/custom', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: trf("Report {0}", new Date().toLocaleDateString('it-IT')), days: 30 }),
+      body: JSON.stringify({ title: trf("Report {0}", new Date().toLocaleDateString(uiLang() === 'hu' ? 'hu-HU' : 'it-IT')), days: 30 }),
     });
     const d = await res.json();
     setBusy('');
-    if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? 'Creazione fallita' }); return; }
+    if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? tr("Creazione fallita") }); return; }
     const res2 = await fetch('/api/report/custom');
     const all = (await res2.json()).reports as Report[];
     setReports(all);
@@ -166,7 +166,7 @@ export function ReportBuilder() {
       body: JSON.stringify({ id: current.id, title: current.title, days: current.days, pages: current.pages }),
     });
     setBusy('');
-    if (!res.ok) { setMsg({ kind: 'warn', text: (await res.json()).error ?? 'Salvataggio fallito' }); return; }
+    if (!res.ok) { setMsg({ kind: 'warn', text: (await res.json()).error ?? tr("Salvataggio fallito") }); return; }
     setDirty(false);
     setMsg({ kind: 'ok', text: tr("Report salvato.") });
     load();
@@ -189,7 +189,7 @@ export function ReportBuilder() {
     b.type === 'chart' ? b.section : b.type === 'studio' ? `studio:${b.chartId}` : null;
 
   const targetLabel = (key: string) => (key.startsWith('studio:')
-    ? studio.find((g) => g.id === Number(key.slice(7)))?.title ?? 'grafico di Studio Graph'
+    ? studio.find((g) => g.id === Number(key.slice(7)))?.title ?? tr("grafico di Studio Graph")
     : LABEL[key] ?? key);
 
   /**
@@ -244,7 +244,7 @@ export function ReportBuilder() {
         }),
       });
       const d = await res.json();
-      if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? 'Generazione fallita' }); return; }
+      if (!res.ok) { setMsg({ kind: 'warn', text: d.error ?? tr("Generazione fallita") }); return; }
 
       if (request === 'synthesis') {
         const text = d.synthesis as string | undefined;

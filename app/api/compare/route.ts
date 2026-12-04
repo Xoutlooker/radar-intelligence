@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { getDb, getMeta, setMeta } from '@/lib/db';
@@ -16,8 +17,8 @@ Max 300 words. Base it ONLY on the data; if a difference is small, don't call it
 
 export async function POST() {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
-  if (!await claudeAvailable()) return NextResponse.json({ error: 'Claude API key not configured' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
+  if (!await claudeAvailable()) return NextResponse.json({ error: tr("Claude API key not configured") }, { status: 400 });
 
   // Cache giornaliera: il confronto si paga al massimo una volta al giorno
   const cacheKey = `compare:${project.id}:${new Date().toISOString().slice(0, 10)}`;
@@ -62,7 +63,7 @@ export async function POST() {
     `Sector: ${project.name}\n\nVolume and sentiment by source:\n${JSON.stringify(bySource.rows)}\n\nCurrent-week topics:\n${JSON.stringify(topicsNow.rows)}\n\nPrevious-week topics:\n${JSON.stringify(topicsPrev.rows)}\n\nCommunities:\n${JSON.stringify(communities.rows)}`,
     900, true,
   );
-  if (!comparison) return NextResponse.json({ error: 'spend cap reached or API error' }, { status: 429 });
+  if (!comparison) return NextResponse.json({ error: tr("spend cap reached or API error") }, { status: 429 });
 
   await setMeta(cacheKey, comparison);
   return NextResponse.json({ comparison });

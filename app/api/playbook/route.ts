@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { and, desc, eq, gte } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
@@ -19,14 +20,14 @@ Max 450 words total. Base it ONLY on the provided data.`;
 
 export async function POST(req: Request) {
   const project = await getCurrentProject();
-  if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
-  if (!await claudeAvailable()) return NextResponse.json({ error: 'Claude API key not configured' }, { status: 400 });
+  if (!project) return NextResponse.json({ error: tr("no project") }, { status: 404 });
+  if (!await claudeAvailable()) return NextResponse.json({ error: tr("Claude API key not configured") }, { status: 400 });
 
   const { alertId } = await req.json() as { alertId: number };
   const db = await getDb();
   const [alert] = await db.select().from(alerts)
     .where(and(eq(alerts.id, alertId), eq(alerts.projectId, project.id)));
-  if (!alert) return NextResponse.json({ error: 'alert not found' }, { status: 404 });
+  if (!alert) return NextResponse.json({ error: tr("alert not found") }, { status: 404 });
 
   // Riuso: se il playbook esiste già, non si paga due volte
   const existing = (alert.data as Record<string, unknown> | null)?.playbook;
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
     }))).slice(0, 12000)}`,
     1300, true,
   );
-  if (!playbook) return NextResponse.json({ error: 'spend cap reached or API error' }, { status: 429 });
+  if (!playbook) return NextResponse.json({ error: tr("spend cap reached or API error") }, { status: 429 });
 
   await db.update(alerts)
     .set({ data: { ...(alert.data ?? {}), playbook } })

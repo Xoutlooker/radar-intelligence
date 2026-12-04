@@ -1,4 +1,5 @@
 'use server';
+import { tr } from '@/lib/tr';
 
 import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
@@ -24,7 +25,7 @@ export async function saveEvidenceTermsAction(formData: FormData) {
   await setMeta(`evidence_terms_note_${project.id}`, { notes, at: new Date().toISOString() });
   const db = await getDb();
   await db.update(projects).set({ evidenceTerms: terms }).where(eq(projects.id, project.id));
-  if (terms.length) await ingestTrials(project.id).catch((e) => console.error('[trials] prima raccolta fallita:', e));
+  if (terms.length) await ingestTrials(project.id).catch((e) => console.error(tr("[trials] prima raccolta fallita:"), e));
   revalidatePath('/evidenze');
   revalidatePath('/riscontri');
 }

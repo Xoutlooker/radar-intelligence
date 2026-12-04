@@ -1,4 +1,4 @@
-import { tr } from '@/lib/tr';
+import { tr, trf } from '@/lib/tr';
 import { getCurrentProject } from '@/lib/data';
 import { crisisAnatomy } from '@/lib/insights';
 import { conversationForecast } from '@/lib/forecast';
@@ -112,7 +112,7 @@ export default async function CrisisInsightPage() {
                   : <Minus className="size-3" />}
               {forecast.volumeTrend === 'flat'
                 ? tr("steady pace")
-                : `${forecast.volumePctPerWeek > 0 ? '+' : ''}${forecast.volumePctPerWeek}%/week`}
+                : trf("{0}{1}%/week", forecast.volumePctPerWeek > 0 ? '+' : '', forecast.volumePctPerWeek)}
             </span>
             <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${CONF_STYLE[forecast.confidence]}`}
               title={CONF_HINT[forecast.confidence]}>

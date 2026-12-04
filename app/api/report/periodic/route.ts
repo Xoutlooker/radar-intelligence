@@ -1,3 +1,4 @@
+import { tr } from '@/lib/tr';
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
@@ -12,9 +13,9 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 async function ctx() {
-  if (!isAdmin(await getCurrentUser())) return { error: 'Solo gli amministratori possono generare report' as const };
+  if (!isAdmin(await getCurrentUser())) return { error: tr("Solo gli amministratori possono generare report") };
   const project = await getCurrentProject();
-  if (!project) return { error: 'Nessun progetto selezionato' as const };
+  if (!project) return { error: tr("Nessun progetto selezionato") };
   return { project };
 }
 
@@ -29,14 +30,14 @@ export async function POST(req: Request) {
   const c = await ctx();
   if ('error' in c) return NextResponse.json({ error: c.error }, { status: 400 });
   const body = await req.json().catch(() => ({}));
-  if (!isCadence(body.cadence)) return NextResponse.json({ error: 'Cadenza non valida' }, { status: 400 });
+  if (!isCadence(body.cadence)) return NextResponse.json({ error: tr("Cadenza non valida") }, { status: 400 });
 
   try {
     const built = await buildPeriodicReport(c.project, body.cadence);
     const id = await saveEdition(c.project.id, body.cadence, built);
     return NextResponse.json({ id, provenance: built.provenance, pages: built.pages.length });
   } catch (e) {
-    console.error('[periodic] generazione fallita:', e);
+    console.error(tr("[periodic] generazione fallita:"), e);
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
 }
@@ -45,7 +46,7 @@ export async function DELETE(req: Request) {
   const c = await ctx();
   if ('error' in c) return NextResponse.json({ error: c.error }, { status: 400 });
   const id = Number(new URL(req.url).searchParams.get('id'));
-  if (!id) return NextResponse.json({ error: 'Edizione mancante' }, { status: 400 });
+  if (!id) return NextResponse.json({ error: tr("Edizione mancante") }, { status: 400 });
   await deleteEdition(id, c.project.id);
   return NextResponse.json({ ok: true });
 }
