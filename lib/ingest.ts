@@ -8,6 +8,8 @@ import { setTelegramChannels } from '@/lib/connectors/telegram';
 import { setRssFeeds } from '@/lib/connectors/rss';
 import { takeYoutubeQuotaHit, youtubeChannelsConfigured, youtubeSearchTerms } from '@/lib/connectors/youtube';
 import { markYoutubeQuotaExhausted, recordYoutubeSearches, youtubeAllowedFor, youtubeSearchAllowance } from '@/lib/youtube-quota';
+import { linkedinSearchTerms, takeTavilyQuotaHit } from '@/lib/connectors/linkedin-web';
+import { linkedinAllowedFor, markTavilyQuotaExhausted, recordTavilySearches, tavilySearchAllowance } from '@/lib/tavily-quota';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
 import type { RawMention, ListeningQuery } from '@/lib/connectors/types';
 import { RETENTION_DAYS } from '@/lib/retention';
@@ -270,6 +272,8 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
     .filter((c) => !DISABLED_SOURCES.has(c.id))
     // YOUTUBE_PROJECTS: a szűk YouTube-keret csak a megadott projekteké.
     .filter((c) => c.id !== 'youtube' || youtubeAllowedFor(project.id))
+    // LINKEDIN_PROJECTS: a havi Tavily-keret csak a megadott projekteké.
+    .filter((c) => c.id !== 'linkedin_web' || linkedinAllowedFor(project.id))
     .filter((c) => (project.mode === 'talkwalker' ? c.id === 'talkwalker' : c.id !== 'talkwalker'));
 
   if (project.mode === 'talkwalker') {
@@ -297,8 +301,22 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   const youtubeOn = enabled.some((c) => c.id === 'youtube');
   const youtubeAllowance = youtubeOn ? await youtubeSearchAllowance(project.id) : 0;
   const youtubeChannels = youtubeOn && youtubeChannelsConfigured();
+  // LinkedIn (web): a havi Tavily-keretet a hónap folyamán elosztva kapják a
+  // projektek (lib/tavily-quota.ts); ha nem jut keresés, a forrás ebben a körben kimarad.
+  let linkedinSearches = 0;
+  const linkedinAllowance = enabled.some((c) => c.id === 'linkedin_web') ? await tavilySearchAllowance(project.id) : 0;
   if (searchPlan) {
     for (const c of enabled) {
+      if (c.id === 'linkedin_web') {
+        const searchable = searchPlan.filter((cq) => linkedinSearchTerms(cq.anchor).length > 0);
+        for (const cq of await rotateQueries(searchable, `ingest_query_rotation_${project.id}_linkedin_web`, linkedinAllowance)) {
+          const anyTerms = await rotateTerms(cq.anchor, `ingest_rotation_project_${project.id}_linkedin_web_${cq.id}`);
+          const base: ListeningQuery = { ...q, anyTerms, allTerms: [], excludeTerms: cq.exclude, groups: cq.groups };
+          linkedinSearches++;
+          jobs.push({ connectorId: c.id, scope: 'query', label: cq.name, query: cq, fetch: () => c.fetchMentions(base) });
+        }
+        continue;
+      }
       if (c.id === 'youtube') {
         // Csak az a lekérdezés kap keresést, amelynek van kereshető kifejezése
         // (a 3 betűs rövidítések kimaradnak, lásd youtubeSearchTerms).
@@ -335,6 +353,13 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
     }
   }
   for (const c of searchPlan ? [] : enabled) {
+    if (c.id === 'linkedin_web') {
+      if (linkedinAllowance <= 0 || linkedinSearchTerms(q.anyTerms).length === 0) continue;
+      const anyTerms = await rotateTerms(q.anyTerms, `ingest_rotation_project_${project.id}_${c.id}`);
+      linkedinSearches++;
+      jobs.push({ connectorId: c.id, scope: 'project', fetch: () => c.fetchMentions({ ...q, anyTerms }) });
+      continue;
+    }
     if (c.id === 'youtube') {
       const search = youtubeAllowance > 0 && youtubeSearchTerms(q.anyTerms).length > 0;
       if (!search && !youtubeChannels) continue;
@@ -368,8 +393,10 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
 
   // A Google a hibás hívást is felszámolja: a kereséseket indításkor könyveljük.
   if (youtubeSearches) await recordYoutubeSearches(project.id, youtubeSearches);
+  if (linkedinSearches) await recordTavilySearches(project.id, linkedinSearches);
   const results = await runJobs(jobs);
   if (takeYoutubeQuotaHit()) await markYoutubeQuotaExhausted();
+  if (takeTavilyQuotaHit()) await markTavilyQuotaExhausted();
 
   // Più job possono condividere lo stesso connectorId (una volta per il
   // progetto, una volta per ogni concorrente): si aggregano in un'unica riga

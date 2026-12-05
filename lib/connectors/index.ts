@@ -121,7 +121,7 @@ export const SOURCE_META: Record<string, { label: string; color: string; note?: 
   tiktok: { label: tr("TikTok"), color: '#fe2c55' },
   linkedin: {
     label: tr("LinkedIn (page)"), color: '#0a66c2',
-    note: tr("Posts from your own company page via the official LinkedIn API: full text and real metrics, but only your page."),
+    note: tr("Posts from your own company page via the official LinkedIn API: full text, but only your page (needs an approved LinkedIn app and a page admin's token)."),
   },
   linkedin_web: {
     label: tr("LinkedIn (web)"), color: '#4c9ce8',

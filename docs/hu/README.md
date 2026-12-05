@@ -297,6 +297,41 @@ A `scheduler` konténer korábban egy üres node-képbe csatolta be a `scripts/s
 
 Ha egy régi, beragadt scheduler-konténer akadályozza az indítást: `docker rm -f radar-intelligence-scheduler-1`, utána `docker compose up -d scheduler`.
 
+## 9. fázis: LinkedIn (2026-12-05)
+
+Két LinkedIn-csatlakozó van, és mást tudnak:
+
+| | LinkedIn (web) | LinkedIn (oldal) |
+|---|---|---|
+| Mit lát | bárki **nyilvános** LinkedIn-posztját és -cikkét, amelyet a Tavily keresője indexelt | csak a **saját** céges oldal posztjait |
+| Hogyan | Tavily kereső-API (`include_domains: linkedin.com`), a LinkedInhez nem nyúl | a LinkedIn hivatalos Community Management API-ja |
+| Mit ad | címet, részletet, szerzőt, dátumot; engagement-mutatót nem | a poszt teljes szövegét |
+| Feltétel | ingyenes Tavily-kulcs | jóváhagyott LinkedIn-alkalmazás és az oldal adminisztrátorának tokenje |
+
+### LinkedIn (web) – ezt érdemes bekapcsolni
+
+- **Keret:** a Tavily ingyenes csomagja havi 1 000 kredit, egy alap keresés 1 kredit. A régi kód körönként és projektenként 2 keresést indított, ami 1–2 nap alatt elfogyasztotta volna a havi keretet. Most a havi keret (`TAVILY_MONTHLY_SEARCHES`, alapból 900) egyenlően oszlik el a projektek között, a hónap folyamán arányosan adagolva, körönként projektenként legfeljebb 1 keresés (`lib/tavily-quota.ts`). Két projektnél ez projektenként kb. napi 15 keresés. Egy lekérdezés így néhány óránként kerül sorra. Kerethiba (HTTP 432) után abban a hónapban nincs több keresés. A napló kiírja: „[linkedin] Tavily-keresések ebben a hónapban: 12/900”.
+- **`LINKEDIN_PROJECTS=3,5`** → csak a megadott projektek használják (javasolt: a két NKE-projekt).
+- A keresésbe a lekérdezés fő kifejezései kerülnek (pl. `"Kis Norbert" OR "Norbert Kis"`). A további feltételeket (pl. „NKE-kapcsolat”) a Radar központi szűrője alkalmazza a találatokra. A legfeljebb 3 betűs rövidítések (NKE) kimaradnak a keresésből, mint a YouTube-nál.
+- A dátumot most a Tavily-tól kérjük le (`include_published_date`). Korábban minden poszt a lekérés idejével került be.
+- **Bekötés:** app.tavily.com → regisztráció (bankkártya nem kell) → API key. Utána a Radarban: Beállítások → Források → LinkedIn (web) → Tavily API-kulcs. Végül a `.env`-be: `LINKEDIN_PROJECTS=3,5`, és `docker compose up -d`.
+- **Adatvédelem:** a Tavily amerikai szolgáltatás; csak a keresőkifejezés (a figyelt nevek és kifejezések) megy ki hozzá. A cégszabályzattal érdemes egyeztetni, mint a Groqnál.
+- **Korlát:** csak az látszik, amit a Tavily indexelt. A LinkedIn-posztok nagy része bejelentkezés mögött van, ezért ez a figyelés nem teljes körű.
+
+### LinkedIn (oldal) – csak a saját oldalhoz
+
+- Az NKE LinkedIn-oldalának saját posztjait hozza be. Ehhez egy LinkedIn-fejlesztői alkalmazás kell, amely jóváhagyott Community Management API-hozzáféréssel rendelkezik (a LinkedIn egyenként bírálja el; a Standard szinthez ellenőrzött szervezeti weboldal és az alkalmazás oldalhoz kötése kell). Kell továbbá egy olyan felhasználó hozzáférési tokenje, aki az NKE-oldal adminisztrátora vagy tartalom-adminisztrátora (`r_organization_social`). A token 60 nap után lejár.
+- A régi kód a 202409-es API-verziót kérte, amelyet a LinkedIn 2025 szeptemberében kivezetett. Most a `LINKEDIN_API_VERSION` állítja (alapból 202609). Egy verziót a LinkedIn legalább egy évig támogat, ezért **évente frissíteni kell**. Ha lejárt, a Források oldal ezt írja ki.
+- A hibák most érthetők: lejárt token (401), hiányzó jogosultság vagy szerep (403), elavult verzió.
+- **Hívásszám:** a Development tier alkalmazásonként napi 500, tagonként napi 100 hívást enged. A Radar az oldal posztjait 30 percig megtartja, és ezt minden projekt és lekérdezés közösen használja (napi kb. 48 hívás). A projekt kifejezéseire helyben szűr.
+- **Lépések (az NKE-oldal adminjaként):**
+  1. developer.linkedin.com → My apps → **Create app**: név (pl. „NKE Radar”), LinkedIn Page: az NKE hivatalos oldala, adatvédelmi tájékoztató URL-je, logó.
+  2. Az alkalmazás **Settings** fülén: **Verify** → a kapott linket az oldal adminja (te) megnyitja és jóváhagyja.
+  3. **Products** fül → **Community Management API** → Request access → kérőlap (egyetemi e-mail, felhasználás: a saját oldal posztjainak belső figyelése). A LinkedIn bírálja el; elutasítás esetén új alkalmazással lehet újra próbálkozni.
+  4. Jóváhagyás után: **Docs and tools → OAuth Token Tools → Token generator** → az alkalmazás kiválasztása → jogosultság: `r_organization_social` → bejelentkezés és jóváhagyás → a tokent ki kell másolni (60 napig érvényes).
+  5. **Organization ID:** az oldal adminfelületének címében lévő szám (`linkedin.com/company/12345678/admin/` → `12345678`).
+  6. A Radarban: Beállítások → Források → LinkedIn (oldal) → Access Token és Organization ID.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.
