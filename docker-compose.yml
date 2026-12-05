@@ -26,6 +26,8 @@ services:
 
   app:
     build: .
+    # A kép nevét a scheduler is használja (lásd lent).
+    image: radar-intelligence-app
     restart: unless-stopped
     env_file: .env
     environment:
@@ -40,12 +42,16 @@ services:
       db:
         condition: service_healthy
 
+  # Az ütemező az app képéből indul (abban benne van a scripts/scheduler.mjs),
+  # fájlcsatolás nélkül. Korábban egy node-képbe csatolta be a szkriptet a
+  # Windows-mappából, és a Docker Desktop fájlmegosztása ezen néha megakadt: a
+  # konténer „Created” állapotban ragadt (2026-12-05). Így a szkript változásai
+  # is a `docker compose up -d --build`-del kerülnek át, külön újraindítás nélkül.
   scheduler:
-    image: node:22-bookworm-slim
+    image: radar-intelligence-app
+    pull_policy: never
     restart: unless-stopped
-    command: ["node", "/scheduler.mjs"]
-    volumes:
-      - ./scripts/scheduler.mjs:/scheduler.mjs:ro
+    command: ["node", "scripts/scheduler.mjs"]
     env_file: .env
     environment:
       RADAR_URL: http://app:3000
