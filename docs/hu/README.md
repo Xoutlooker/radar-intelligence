@@ -289,6 +289,14 @@ A kulcs ingyenes, bankkártya nem kell hozzá. Számlázást csak akkor kér a G
 - Nyelvi szűrés a keresési találatokra: a videó akkor marad, ha a megadott nyelve a projekt nyelve, vagy magyar projektnél a szövege magyarnak látszik (jellegzetes szavak és ékezetek alapján). A figyelt csatornákra nincs nyelvi szűrés, mert azokat a felhasználó választotta.
 - Egyszeri takarítás: indulás után az első gyűjtési körben törlődnek a magyar nyelvű projektek azon YouTube-említései, amelyeknek az AI-elemzés szerinti nyelve nem magyar. A napló kiírja a számukat és a címüket („[youtube] egyszeri takarítás: …”). Az `youtube_lang_cleanup_v1` jelző miatt ez csak egyszer fut le.
 
+## 8d: az ütemező az app képéből indul (2026-12-05)
+
+A `scheduler` konténer korábban egy üres node-képbe csatolta be a `scripts/scheduler.mjs`-t a Windows-mappából. Egy `docker compose up -d` után a Docker Desktop fájlmegosztása ezen megakadt, a konténer „Created” állapotban ragadt, és a 15 percenkénti gyűjtés leállt. Most a scheduler az app képéből indul (`image: radar-intelligence-app`, `command: node scripts/scheduler.mjs`), fájlcsatolás nélkül. Ennek két következménye van:
+- a szkript változásai a `docker compose up -d --build`-del kerülnek át, a scheduler külön újraindítása nem kell;
+- a scheduler csak akkor indul el, ha az app képe már elkészült. Ezért az első indításnál és frissítéskor mindig `--build` kell.
+
+Ha egy régi, beragadt scheduler-konténer akadályozza az indítást: `docker rm -f radar-intelligence-scheduler-1`, utána `docker compose up -d scheduler`.
+
 ## Következő lépések
 
 - OCR a szkennelt PDF-oldalakhoz.
